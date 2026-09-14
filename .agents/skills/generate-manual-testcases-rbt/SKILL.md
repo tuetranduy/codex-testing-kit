@@ -1,6 +1,6 @@
 ---
 name: generate-manual-testcases-rbt
-description: Generate high quality manual test cases according to the 6-step AI-RBT process (Risk-Based Testing) from requirements.
+description: Use when generating high quality manual test cases according to the 6-step AI-RBT process from requirements, including website or UI exploration with Playwright MCP.
 ---
 
 > **REQUIRED (MANDATORY SKILL):** You MUST load and carefully read the content of the skill **`$rbt-manual-testing`** (at `.agents/skills/rbt-manual-testing/SKILL.md`) before starting to perform this task. Use **Mode FULL RBT** of skill. Additionally, refer to the skill **`$requirements-analyzer`** to understand how to analyze the interface if needed.
@@ -20,6 +20,12 @@ This Workflow uses **Mode FULL RBT** of skill `$rbt-manual-testing` — process 
 - **MUST stop** wait for user response at Step 2 (Q&A) and Step 4 (Review Scenarios)
 - If user has not provided requirements, ask user to provide before starting
 - All output in **English**
+
+## Mandatory UI exploration tool
+
+- When the task requires exploring or validating a website/UI, use **Playwright MCP** for browser navigation, DOM inspection, interaction, screenshots, and network evidence.
+- Do not substitute browser-act, generic web fetching, or guessed DOM descriptions when Playwright MCP is available. If Playwright MCP is unavailable, report the blocker instead of silently switching tools.
+- After the first Playwright navigation, immediately resize to `1920x1080`, then inspect the live page with a snapshot or screenshot. Prefer role, label, placeholder, text, and test-id locators; use CSS only as a last resort.
 
 ## Steps execute
 

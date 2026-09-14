@@ -148,3 +148,4 @@ exports/
 requirements/
 testcases/
 /working-dir
+/test-results
