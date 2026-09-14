@@ -1,54 +1,54 @@
 ---
 name: analyze-flaky-tests
-description: Phân tích automation tests không ổn định (flaky), xác định root cause và tự động khắc phục. Hỗ trợ 2 mode — ANALYZE (chỉ báo cáo) và FIX (báo cáo + tự sửa code).
+description: Analyze unstable automation tests (flaky), identify root causes and automatically fix them. Supports 2 modes — ANALYZE (report only) and FIX (report + self-correct code).
 ---
 
-# Workflow: Phân Tích & Khắc Phục Flaky Tests
+# Workflow: Analyze & Fix Flaky Tests
 
-> **BẮT BUỘC (MANDATORY SKILL):** Bạn PHẢI nạp và đọc kỹ nội dung của skill **`$flaky-test-analyzer`** (tại `.agents/skills/flaky-test-analyzer/SKILL.md`) trước khi bắt đầu. Ngoài ra, tham khảo thêm skill **`$smart-locator-agent`** và **`$locator-healer-agent`** khi cần sửa/thay locator.
+> **MANDATORY SKILL:** You MUST load and carefully read the content of skill **`$flaky-test-analyzer`** (at `.agents/skills/flaky-test-analyzer/SKILL.md`) before starting head. In addition, refer to the skills **`$smart-locator-agent`** and **`$locator-healer-agent`** when needing to repair/replace the locator.
 
-Workflow này giúp agent tự động phân tích các automation test không ổn định (lúc pass lúc fail), xác định root cause chính xác, và (tùy mode) tự động sửa code để stabilize test.
+This workflow helps the agent automatically analyze unstable automation tests (sometimes pass and sometimes fail), determine the exact root cause, and (depending on mode) automatically fix the code to stabilize the test.
 
-## ⚠️ Nguyên tắc thực thi
+## ⚠️ Execution principles
 
-- **Tất cả output bằng Tiếng Việt**
-- **KHÔNG đoán** nguyên nhân — phải phân tích log, code, và DOM thực tế
-- **Phải chờ user xác nhận** danh sách fix tại Bước 3 trước khi sửa code (Mode FIX)
-- Nếu user chưa cung cấp test file/error log → hỏi trước khi bắt đầu
-- ⚠️ Sau khi user xác nhận fix → agent tự sửa + verify, KHÔNG hỏi lại trong quá trình fix
+- **All output in English**
+- **Do not guess** the cause — must analyze log, code, and actual DOM
+- **Must wait user confirms** list of fixes in Step 3 before fixing the code (Mode FIX)
+- If the user has not provided a test file/error log → ask before starting
+- ⚠️ After the user confirms the fix → agent self-corrects + verify, DO NOT ask again during the fix process
 
-## 2 Chế độ (Mode)
+## 2 Mode (Mode)
 
-| Mode | Khi nào sử dụng | Output |
+| Mode | When to use | Output |
 |---|---|---|
-| **ANALYZE** (mặc định) | User cần hiểu nguyên nhân flaky, chưa muốn sửa code | Báo cáo phân tích + Đề xuất fix |
-| **FIX** | User muốn agent tự sửa code luôn | Như ANALYZE + Code đã sửa + Kết quả verify |
+| **ANALYZE** (default) | Users need to understand the cause of flaky, do not want to edit the code | Analysis report + Fix suggestions |
+| **FIX** | The user wants the agent to fix the code itself | Like ANALYZE + Corrected code + Verification results |
 
-> Nếu user nói "sửa luôn", "fix giùm", "khắc phục test này", hoặc yêu cầu agent sửa code → tự động chuyển sang **Mode FIX**.
+> If the user says "fix it now", "fix it for me", "fix this test", or ask the agent to fix the code → automatically switch to **Mode FIX**.
 
-## Input cần thu thập
+## Input to collect
 
-Agent cần ít nhất **1 trong các input** sau từ user:
+Agent needs at least **1 of the following input** from user:
 
-| Input | Cách lấy | Độ ưu tiên |
+| Input | How to get | Priority |
 |---|---|---|
-| **Test file path** | User cung cấp hoặc agent tìm trong project | ⭐ Bắt buộc |
-| **Error log / stack trace** | User paste hoặc agent chạy test để thu thập | ⭐ Bắt buộc |
-| **CI/CD log** | User cung cấp URL hoặc file log | Tùy chọn |
-| **Test report** (HTML/JSON) | Playwright report, Allure, TestNG report | Tùy chọn |
-| **Lịch sử fail** | Số lần fail / tổng số lần chạy | Tùy chọn |
+| **Test file path** | User provided or agent found in project | ⭐ Required |
+| **Error log / stack trace** | User paste or agent runs test to collect | ⭐ Required |
+| **CI/CD log** | User provides URL or log file | Options |
+| **Test report** (HTML/JSON) | Playwright report, Allure, TestNG report | Options |
+| **Fail history** | Number of failures / total number of runs | Options |
 
-## Các bước thực hiện
+## Steps to implement
 
-### Bước 1: Thu thập thông tin & Tái hiện lỗi (Detect & Reproduce)
+### Step 1: Collect information & Reproduce errors (Detect & Reproduce)
 
-1. **Đọc test file** bằng `view_file`:
-   - Xác định framework (Playwright / Selenium / Appium / Pytest / TestNG)
-   - Ghi nhận cấu trúc: Page Objects, fixtures, helper functions
-   - Đánh dấu các vùng code nghi ngờ (waits, locators, assertions, setup/teardown)
+1. **Read test file** using `view_file`:
+   - Determine framework (Playwright / Selenium / Appium / Pytest / TestNG)
+   - Record structure: Page Objects, fixtures, helper functions
+   - Mark suspicious code areas (waits, locators, assertions, setup/teardown)
 
-2. **Chạy test** để tái hiện lỗi (nếu chưa có error log):
-   - Chạy test **3 lần liên tiếp** bằng `run_command`:
+2. **Run test** to reproduce the error (if there is no error log):
+   - Run test **3 times in a row** with `run_command`:
      ```bash
      # Playwright
      npx playwright test <test_file> --retries=0 --reporter=list
@@ -59,101 +59,101 @@ Agent cần ít nhất **1 trong các input** sau từ user:
      # Maven/TestNG
      mvn test -Dtest=<TestClass> -Dsurefire.rerunFailingTestsCount=0
      ```
-   - Ghi nhận pattern: Fail lần nào? Fail ở step nào? Error message giống hay khác nhau?
+   - Record pattern: Fail which time? Fail at which step? Error messages are the same or different?
 
-3. **Thu thập evidence:**
-   - Error log / stack trace từ mỗi lần chạy
-   - Screenshots (nếu test có capture on failure)
-   - Console log / Network log (nếu liên quan đến API calls)
+3. **Collect evidence:**
+   - Error log / stack trace from each run
+   - Screenshots (if test has capture on failure)
+   - Console log / Network log (if related to API calls)
 
-### Bước 2: Phân tích Root Cause (Inspect & Classify)
+### Step 2: Analyze Root Cause (Inspect & Classify)
 
-1. **Đọc error log** và phân loại theo bảng root cause:
+1. **Read error log** and classify according to the root cause table:
 
-| Category | Dấu hiệu nhận biết | Ví dụ Error |
+| Category | Identification signs | For example Error |
 |---|---|---|
-| 🎯 **Locator không ổn định** | `ElementNotFound`, `No matching element`, selector chứa dynamic class/index | `Locator('.css-1a2b3c')` fail vì class thay đổi mỗi build |
-| ⏱️ **Timing / Race condition** | `Timeout`, `Element not visible`, test pass khi chạy chậm (debug mode) | `expect(element).toBeVisible()` timeout vì animation chưa xong |
-| 📊 **Test data conflict** | `Duplicate key`, `Already exists`, fail khi chạy parallel | 2 test cùng tạo user `test@email.com` |
-| 🔄 **State dependency** | Pass khi chạy độc lập, fail khi chạy cùng suite | Test B phụ thuộc data mà Test A tạo ra |
-| 🌐 **Environment / Network** | `ECONNREFUSED`, `503`, `CORS error`, fail trên CI nhưng pass local | API server chậm, CDN timeout |
-| 🖼️ **UI Animation / Transition** | `Element is not clickable`, `intercept`, fail ngẫu nhiên khi click | Modal animation chưa hoàn thành, overlay che button |
-| 📱 **Viewport / Responsive** | Element bị ẩn, scroll không tới, fail ở resolution khác | Button nằm ngoài viewport trên CI (headless 800x600) |
-| 🧹 **Cleanup / Teardown** | Fail ở lần chạy thứ 2+, pass lần đầu | Test không cleanup data → lần sau bị conflict |
+| 🎯 **Locator unstable** | `ElementNotFound`, `No matching element`, selector contains dynamic class/index | `Locator('.css-1a2b3c')` fails because the class changes every build |
+| ⏱️ **Timing / Race condition** | `Timeout`, `Element not visible`, test pass when running slowly (debug mode) | `expect(element).toBeVisible()` timeout because animation is not finished |
+| 📊 **Test data conflict** | `Duplicate key`, `Already exists`, fail when running parallel | 2 tests create user `test@email.com` |
+| 🔄 **State dependency** | Pass when run independently, fail when run with suite | Test B depends on the data that Test A generates |
+| 🌐 **Environment / Network** | `ECONNREFUSED`, `503`, `CORS error`, fail on CI but pass locally | Slow API server, CDN timeout |
+| 🖼️ **UI Animation / Transition** | `Element is not clickable`, `intercept`, fail randomly when clicked | Modal animation not completed, overlay covers button |
+| 📱 **Viewport / Responsive** | Element is hidden, doesn't scroll, fails at other resolutions | Button is outside viewport on CI (headless 800x600) |
+| 🧹 **Cleanup / Teardown** | Fail on 2nd run+, pass first time | Test does not cleanup data → next time there will be conflict |
 
-2. **Inspect code** chi tiết, kiểm tra từng anti-pattern:
+2. **Inspect code** in detail, check each anti-pattern:
 
    **Locator check:**
-   - [ ] Có dùng dynamic class (`css-xxx`, `sc-xxx`, `MuiXxx-root`)? → ❌
-   - [ ] Có dùng positional xpath (`//div[3]/button[2]`)? → ❌
-   - [ ] Locator có unique không? (kiểm tra trên DOM thực tế nếu cần)
+   - [ ] Does dynamic class (`css-xxx`, `sc-xxx`, `MuiXxx-root`) use? → ❌
+   - [ ] Does positional xpath (`//div[3]/button[2]`) use? → ❌
+   - [ ] Is Locator unique? (check on actual DOM if needed)
 
    **Wait strategy check:**
-   - [ ] Có `waitForTimeout()` / `Thread.sleep()` / `time.sleep()`? → ❌
-   - [ ] Có `waitForSelector()` khi `expect()` đã đủ? → ⚠️
-   - [ ] Assertion có timeout phù hợp không?
+   - [ ] Yes `waitForTimeout()` / `Thread.sleep()` / `time.sleep()`? → ❌
+   - [ ] Is there `waitForSelector()` when `expect()` is enough? → ⚠️
+   - [ ] Does Assertion have an appropriate timeout?
 
    **Test data check:**
-   - [ ] Data có hardcoded không? (`test@email.com`, `user123`)
-   - [ ] Data có unique per run không? (timestamp / random)
-   - [ ] Có cleanup data sau test không?
+   - [ ] Is the data hardcoded? (`test@email.com`, `user123`)
+   - [ ] Is the data unique per run? (timestamp / random)
+   - [ ] Is there a data cleanup after testing?
 
    **Test independence check:**
-   - [ ] Test có phụ thuộc thứ tự chạy không?
-   - [ ] Test có share state qua global variable không?
-   - [ ] Setup/Teardown có đầy đủ không?
+   - [ ] Does the test depend on the running order?
+   - [ ] Does the test share state via global variables?
+   - [ ] Is Setup/Teardown complete?
 
-3. **Nếu cần inspect DOM thực tế** (locator issue):
-   - Mở browser bằng MCP: `browser_navigate` → `browser_resize(1920, 1080)` → `browser_snapshot`
-   - So sánh locator trong code vs DOM thực tế
-   - Xác định locator thay thế ổn định hơn (dùng skill `$smart-locator-agent`)
+3. **If you need to inspect the actual DOM** (locator issue):
+   - Open browser with MCP: `browser_navigate` → `browser_resize(1920, 1080)` → `browser_snapshot`
+   - Compare the locator in the code with the actual DOM
+   - Identify a more stable alternative locator (using skill `$smart-locator-agent`)
 
-### Bước 3: Lập báo cáo & Đề xuất fix (Report — CHECKPOINT)
+### Step 3: Make a report & Propose a fix (Report — CHECKPOINT)
 
-1. **Tạo artifact** `flaky_analysis.md` với cấu trúc:
+1. **Create artifact** `flaky_analysis.md` with structure Bamboo:
 
    ```markdown
-   # Báo Cáo Phân Tích Flaky Test
+   # Flaky Test Analysis Report
 
-   ## Tổng quan
+   ## Overview
    - **Test file:** <path>
    - **Framework:** Playwright / Selenium / ...
-   - **Tần suất fail:** X/Y lần chạy
-   - **Mức độ nghiêm trọng:** 🔴 Critical / 🟡 Medium / 🟢 Low
+   - **Failure frequency:** X/Y runs
+   - **Severity:** 🔴 Critical / 🟡 Medium / 🟢 Low
 
    ## Root Cause Analysis
 
-   | # | Vị trí (Line) | Category | Mô tả vấn đề | Mức độ |
+   | # | Position (Line) | Category | Problem Description | Level |
    |---|---|---|---|---|
-   | 1 | test.ts:45 | ⏱️ Timing | waitForTimeout(3000) thay vì smart wait | 🔴 |
+   | 1 | test.ts:45 | ⏱️ Timing | waitForTimeout(3000) instead of smart wait | 🔴 |
    | 2 | page.ts:12 | 🎯 Locator | .css-1abc dynamic class | 🟡 |
 
-   ## Đề xuất Fix
+   ## Recommended Fix
 
-   | # | Vấn đề | Code hiện tại | Code đề xuất | Lý do |
+   | # | Problem | Current code | Recommended code | Reason |
    |---|---|---|---|---|
-   | 1 | Hard sleep | `waitForTimeout(3000)` | `expect(el).toBeVisible()` | Smart wait tự retry |
-   | 2 | Dynamic class | `.css-1abc` | `getByRole('button', {name: 'Submit'})` | Semantic, không phụ thuộc CSS |
+   | 1 | Hard sleep | `waitForTimeout(3000)` | `expect(el).toBeVisible()` | Smart wait self-retry |
+   | 2 | Dynamic class | `.css-1abc` | `getByRole('button', {name: 'Submit'})` | Semantic, no CSS dependencies |
    ```
 
-2. **⏸️ DỪNG LẠI — Trình bày cho user review:**
-   - Danh sách root causes đã xác định
-   - Bảng đề xuất fix (code cũ → code mới)
-   - Hỏi: "Bạn đồng ý với phân tích này không? Tôi tiến hành sửa code luôn hay chỉ cần báo cáo?"
+2. **⏸️ STOP — Presented to user review:**
+   - List of identified root causes
+   - Fix proposal table (old code → new code)
+   - Ask: "Do you agree with this analysis? Should I proceed with fixing the code or just report?"
 
-3. Nếu user chọn **Mode ANALYZE** → **KẾT THÚC** tại đây
-4. Nếu user đồng ý fix → chuyển sang Bước 4
+3. If the user selects **Mode ANALYZE** → **END** here
+4. If the user agrees to fix → move to Step 4
 
-### Bước 4: Tự động sửa code (Auto-Fix — Mode FIX)
+### Step 4: Automatically fix the code (Auto-Fix — Mode FIX)
 
-> Chỉ thực hiện khi ở **Mode FIX** và user đã xác nhận
+> Only done when in **Mode FIX** and the user has confirmed
 
-1. **Sửa code** theo thứ tự ưu tiên (fix nghiêm trọng nhất trước):
+1. **Fix code** in order of priority (fix most serious first):
 
    **Fix Locator:**
-   - Dùng skill `$locator-healer-agent` để thay thế locator hỏng
-   - Tuân thủ locator priority trong `.agents/rules/locator_strategy.md`
-   - Verify locator mới trên DOM thực tế trước khi commit vào code
+   - Use skill `$locator-healer-agent` to replace broken locator
+   - Comply with locator priority in `.agents/rules/locator_strategy.md`
+   - Verify new locator on actual DOM before committing to code
 
    **Fix Timing:**
    ```
@@ -171,18 +171,18 @@ Agent cần ít nhất **1 trong các input** sau từ user:
    ```
 
    **Fix Test Independence:**
-   - Thêm setup/teardown để tạo và cleanup data riêng
-   - Loại bỏ dependency giữa các test cases
-   - Đảm bảo mỗi test tự tạo precondition riêng
+   - Add setup/teardown to create and cleanup separate data
+   - Remove dependencies between test cases
+   - Make sure each test creates its own precondition
 
-2. **Sử dụng** `replace_file_content` hoặc `multi_replace_file_content` để áp dụng thay đổi
-3. **Ghi chú** mỗi thay đổi vào artifact `flaky_analysis.md`
+2. **Use Use** `replace_file_content` or `multi_replace_file_content` to apply change
+3. **Note** per change to artifact `flaky_analysis.md`
 
-### Bước 5: Verify & Đảm bảo ổn định (Verify Stability)
+### Step 5: Verify & Ensure Stability (Verify Stability)
 
-> Chỉ thực hiện khi ở **Mode FIX**
+> Only execute when in **Mode FIX**
 
-1. **Chạy test 3 lần liên tiếp** sau khi fix:
+1. **Run test 3 times consecutively** after fixing:
    ```bash
    # Playwright
    npx playwright test <test_file> --retries=0 --repeat-each=3
@@ -191,51 +191,51 @@ Agent cần ít nhất **1 trong các input** sau từ user:
    python -m pytest <test_file> -v --count=3
 
    # Maven
-   mvn test -Dtest=<TestClass> (chạy 3 lần thủ công)
+   mvn test -Dtest=<TestClass> (run 3 times manually)
    ```
 
-2. **Đánh giá kết quả:**
+2. **Result review:**
 
-   | Kết quả | Hành động |
+   | Results | Action |
    |---|---|
-   | ✅ **3/3 PASS** | Test đã ổn định → cập nhật artifact, báo cáo thành công |
-   | ⚠️ **2/3 PASS** | Vẫn còn flaky → quay lại Bước 2 phân tích lần fail, fix tiếp (tối đa 3 vòng) |
-   | ❌ **0-1/3 PASS** | Fix sai hướng → rollback, phân tích lại root cause |
+   | ✅ **3/3 PASS** | Test is stable → artifact update, success report |
+   | ⚠️ **2/3 PASS** | Still flaky → go back to Step 2 analyze failed attempts, fix again (maximum 3 rounds) |
+   | ❌ **0-1/3 PASS** | Fix wrong direction → rollback, re-analyze root cause |
 
-3. **Stability Checklist** (phải đạt toàn bộ trước khi kết thúc):
-   - [ ] Locator unique và ổn định qua nhiều lần reload
-   - [ ] Không có hard sleep / fixed delay
-   - [ ] Test data unique + traceable mỗi lần chạy
-   - [ ] Test độc lập — không phụ thuộc thứ tự chạy
-   - [ ] Test pass **3+ lần liên tiếp**
-   - [ ] Không còn debug log / commented code
+3. **Stability Checklist** (must reach all before ending):
+   - [ ] Locator unique and stable over multiple reloads
+   - [ ] No hard sleep / fixed delay
+   - [ ] Test unique + traceable data each time run
+   - [ ] Test independently — regardless of running order
+   - [ ] Test pass **3+ times in a row**
+   - [ ] No more debugging log / commented code
 
-4. **Cập nhật artifact** `flaky_analysis.md`:
-   - Thêm section "Kết quả sau fix" với bảng kết quả chạy
-   - Đánh dấu trạng thái: ✅ STABILIZED / ⚠️ PARTIALLY FIXED / ❌ STILL FLAKY
+4. **Update artifact** `flaky_analysis.md`:
+   - Add section "Results after fix" to the results table of running
+   - Mark status: ✅ STABILIZED / ⚠️ PARTIALLY FIXED / ❌ STILL FLAKY
 
-## Xử lý các tình huống đặc biệt
+## Handling special situations
 
-| Tình huống | Cách xử lý |
+| Situation | How to handle |
 |---|---|
-| **Test chỉ fail trên CI** | So sánh env CI vs local (viewport, timezone, headless, resources). Kiểm tra viewport `1920x1080` có được set trên CI không |
-| **Test fail khi chạy parallel** | Kiểm tra test data isolation, shared state, database locks. Đề xuất unique data per worker |
-| **Test fail sau deploy mới** | Kiểm tra DOM changes, API response changes. Dùng `$locator-healer-agent` để update locators |
-| **Test fail ngẫu nhiên không pattern** | Thu thập thêm data (chạy 10+ lần), kiểm tra memory leak, resource exhaustion |
-| **Multiple tests cùng flaky** | Tìm common factor (shared fixture, shared page object, shared config) |
-| **Test fail do external API** | Đề xuất mock/stub external dependencies, retry logic cho API calls |
+| **Test only fails on CI** | Compare CI vs local env (viewport, timezone, headless, resources). Check if viewport `1920x1080` is set on CI |
+| **Test fails when running parallel** | Check test data isolation, shared state, database locks. Recommended unique data per worker |
+| **Test fails after new deployment** | Check DOM changes, API response changes. Use `$locator-healer-agent` to update locators |
+| **Test fails randomly without pattern** | Collect more data (run 10+ times), check memory leak, resource exhaustion |
+| **Multiple tests with flaky** | Find common factor (shared fixture, shared page object, shared config) |
+| **Test failed due to external API** | Propose mock/stub external dependencies, retry logic for API calls |
 
 ## Output
 
 ### Mode ANALYZE
 - Artifact `flaky_analysis.md`:
-  - Tổng quan test (file, framework, tần suất fail)
-  - Root Cause Analysis (bảng phân loại)
-  - Đề xuất fix chi tiết (code cũ → code mới)
+  - Test overview (files, framework, failure frequency)
+  - Root Cause Analysis (classification table)
+  - Detailed fix recommendations (old code → new code)
   - Stability checklist
 
 ### Mode FIX
-- Tất cả output của Mode ANALYZE, cộng thêm:
-  - Code đã được sửa (các file đã thay đổi)
-  - Kết quả verify (3 lần chạy PASS/FAIL)
-  - Trạng thái cuối: STABILIZED / PARTIALLY FIXED / STILL FLAKY
+- All output of Mode ANALYZE, plus:
+  - Corrected code (changed files)
+  - Verification results (3 runs PASS/FAIL)
+  - Final status: STABILIZED / PARTIALLY FIXED / STILL FLAKY

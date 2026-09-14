@@ -22,7 +22,7 @@
 
 ## Working expectations
 
-- Communicate and report results in concise, clear Vietnamese.
+- Communicate and report results in concise, clear English.
 - Preserve the current local code state. Do not run state-changing Git commands such as `git pull`, `git checkout`, `git merge`, `git rebase`, or `git reset` unless the user explicitly requests them. Read-only Git inspection is allowed.
 - Prefer stable semantic locators and smart waits; do not introduce fixed sleeps unless the user explicitly requires them.
 - Keep test data unique, traceable, deterministic when seeded, and free of real personal information.

@@ -1,6 +1,6 @@
 ---
 name: flaky-test-analyzer
-description: Skill phân tích và khắc phục các automation test không ổn định (flaky tests), xác định root cause và đề xuất fix.
+description: Skill in analyzing and troubleshooting unstable automation tests (flaky tests), identifying root causes and suggesting fixes.
 ---
 
 # Flaky Test Analyzer

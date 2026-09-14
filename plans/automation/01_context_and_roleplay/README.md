@@ -1,30 +1,30 @@
-# Bước 1: Khởi tạo ngữ cảnh (Context & Role-play)
+# Step 1: Initialize context (Context & Role-play)
 
 **Workflow:** `$generate-automation-from-testcases`
 **Skill:** `$qa-automation-engineer`
 
 ---
 
-## Mục đích
+## Purpose
 
-Định hình cho AI vai trò **Senior Automation Engineer** và nạp bối cảnh kỹ thuật. Bước này giúp AI biết chính xác:
-- Framework nào (Playwright / Selenium / Appium)
-- Ngôn ngữ nào (TypeScript / Java)
-- Kiến trúc project ra sao
-- Các nguyên tắc code phải tuân thủ
+Configure the AI ​​role **Senior Automation Engineer** and load the technical context. This step helps AI know exactly:
+- Which framework (Playwright / Selenium / Appium)
+- Which language (TypeScript / Java)
+- What is the project architecture
+- Code principles must comply with
 
-## Cách sử dụng
+## How to use
 
-1. Mở file `prompt.txt`.
-2. Thay thế các phần trong `[...]`:
-   - **Tech Stack:** Chọn framework, ngôn ngữ, build tool
-   - **Mục tiêu:** Hệ thống/tính năng cần tự động hóa
-   - **Bối cảnh:** Kiến trúc web, công nghệ frontend, đặc thù element
-   - **Kiến trúc:** Copy từ `project_architecture/README.md` hoặc mô tả project hiện có
-3. Gửi cho AI và chờ xác nhận → sang Bước 2.
+1. Open file `prompt.txt`.
+2. Replace parts in `[...]`:
+   - **Tech Stack:** Choose framework, language, build tool
+   - **Goal:** System/feature to automate
+   - **Context:** Web architecture, frontend technology, element specifics
+   - **Architecture:** Copy from `project_architecture/README.md` or existing project description
+3. Send to AI and wait for confirmation → go to Step 2.
 
-## Lưu ý
+## Note
 
-- Chọn đúng framework từ đầu — AI sẽ sinh code theo cú pháp framework đó xuyên suốt.
-- Nếu project đã tồn tại, mô tả cấu trúc hiện có để AI sinh code vào đúng thư mục.
-- Bước này chỉ cần chạy **1 lần** đầu conversation.
+- Choose the right framework from the beginning — AI will generate code according to that framework syntax throughout.
+- If the project already exists, describe the existing structure so that AI will generate code in the correct folder.
+- This step only needs to run **once** at the beginning of the conversation.

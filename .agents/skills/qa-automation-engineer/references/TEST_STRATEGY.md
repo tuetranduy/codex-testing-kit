@@ -1,22 +1,22 @@
 # Test Strategy
 
-## Hướng Dẫn Sử Dụng
+## User Guide
 
-File này định nghĩa chiến lược testing cho dự án. Agent tham khảo file này để hiểu scope, ưu tiên, và approach khi sinh test cases hoặc automation scripts.
+This file defines the testing strategy for the project. Agents refer to this file to understand scope, priorities, and approach when generating test cases or automation scripts.
 
-> ⚠️ **Bạn cần cập nhật file này** cho mỗi dự án cụ thể. Dưới đây là template.
+> ⚠️ **You need to update this file** for each specific project. Below is the template.
 
 ---
 
 ## Testing Objectives
 
-- Đảm bảo chất lượng phần mềm qua các cấp độ test
-- Phát hiện lỗi sớm trong development lifecycle
-- Duy trì regression suite ổn định cho CI/CD
+- Ensuring software quality through testing levels
+- Detecting errors early in the development lifecycle
+- Maintaining a stable regression suite for CI/CD
 
 ## Scope of Testing
 
-| Loại Test | Áp dụng | Tool/Framework |
+| Test Type | Apply | Tool/Framework |
 |-----------|---------|----------------|
 | UI Functional Testing | ✅ | Selenium / Playwright |
 | API Testing | ✅ | REST Assured / Postman |
@@ -36,26 +36,26 @@ File này định nghĩa chiến lược testing cho dự án. Agent tham khảo
 - **Reporting:** Allure / ExtentReports
 
 ### Automation Scope
-- Smoke tests: Bao phủ happy path của các chức năng chính
-- Regression tests: Bao phủ tất cả test cases đã pass
-- Data-driven tests: Sử dụng external data sources (Excel, CSV, JSON)
+- Smoke tests: Cover the happy path of main functions
+- Regression tests: Cover all passed test cases
+- Data-driven tests: Use external data sources (Excel, CSV, JSON)
 
 ## Test Data Management
 
-- Sử dụng random data có prefix + timestamp để traceable
-- Tách biệt test data khỏi test logic
-- Không hard-code credentials trong code
+- Use random data with prefix + timestamp to be traceable
+- Separate test data from test logic
+- No hard-code credentials in code
 
 ## Execution Plan
 
-| Phase | Mô tả | Trigger |
+| Phase | Description | Triggers |
 |-------|--------|---------|
-| Smoke Test | Happy path chính | Mỗi build |
-| Regression | Full suite | Trước release |
-| Integration | API + UI | Hàng ngày |
+| Smoke Test | Happy main path | Each build |
+| Regression | Full suite | Before release |
+| Integration | API + UI | Daily |
 
 ## Test Environment
 
-- Test chạy trên môi trường Staging
-- CI/CD pipeline chạy headless mode
-- Local debug chạy headed mode (viewport 1920x1080)
+- Test runs on Staging environment
+- CI/CD pipeline runs headless mode
+- Local debug runs headed mode (viewport 1920x1080)

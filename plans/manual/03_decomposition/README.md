@@ -1,29 +1,29 @@
-# Bước 3: Phân rã hệ thống (Decomposition Strategy)
+# Step 3: System Decomposition (Decomposition Strategy)
 
 
 ---
 
-## Mục đích
+## Purpose
 
-Hướng dẫn AI chia nhỏ hệ thống / tính năng phức tạp thành nhiều **Module** hoặc **Sub-module** dễ quản lý. Tránh tình trạng AI bị "ngợp" thông tin → viết test case thiếu sót.
+Guide AI to break down a complex system / feature into many easy-to-manage **Module** or **Sub-module** . Avoid the situation where AI is "overwhelmed" with information → writing flawed test cases.
 
-## Cách sử dụng
+## How to use
 
-1. Đảm bảo các câu hỏi ở Bước 2 đã được trả lời đầy đủ.
-2. Gửi file `prompt.txt` cho AI.
-3. AI sẽ trả về:
-   - Danh sách **Modules / Sub-modules** với mô tả chức năng
-   - **Dependencies** (mối quan hệ phụ thuộc giữa các module)
-4. Review nhanh kết quả → sang Bước 4.
+1. Make sure the questions in Step 2 have been fully answered.
+2. Send file `prompt.txt` to AI.
+3. AI will return:
+   - List of **Modules / Sub-modules** with function description
+   - **Dependencies** (dependency relationships between modules)
+4. Quickly review the results → go to Step 4.
 
-## Chiến lược phân rã
+## Decomposition strategy
 
-Có 3 cách phân rã, tùy theo dự án:
+There are 3 ways to decompose, depending on the project:
 
-| Cách | Phù hợp khi | Ví dụ |
+| How | Suitable when | Example |
 |------|-------------|-------|
-| **Theo UI** | Trang có nhiều section rõ ràng | Header, Sidebar, Data Table, Form Popup |
-| **Theo luồng** | Tính năng có nhiều CRUD operations | Flow Tạo mới, Flow Chỉnh sửa, Flow Xóa |
-| **Theo đối tượng** | Hệ thống có nhiều entity | Quản lý User, Quản lý Product, Quản lý Order |
+| **According to UI** | The page has many clear sections | Header, Sidebar, Data Table, Form Popup |
+| **By thread** | Features many CRUD operations | Flow Create, Flow Edit, Flow Delete |
+| **By object** | The system has many entities | User Management, Product Management, Order Management |
 
-Tùy chỉnh phần `[Gợi ý]` trong prompt.txt để AI phân rã theo cách phù hợp nhất.
+Customize the `[Hint]` section in prompt.txt so that the AI ​​decomposes in the most appropriate way.

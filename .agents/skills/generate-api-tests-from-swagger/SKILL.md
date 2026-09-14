@@ -1,186 +1,186 @@
 ---
 name: generate-api-tests-from-swagger
-description: Sinh API test cases và automation scripts từ Swagger/OpenAPI specification. Hỗ trợ 2 mode — SPEC (chỉ test cases) và FULL (test cases + automation scripts).
+description: Generate API test cases and automation scripts from Swagger/OpenAPI specification. Supports 2 modes — SPEC (test cases only) and FULL (test cases + automation scripts).
 ---
 
-# Workflow: Sinh API Tests từ Swagger/OpenAPI
+# Workflow: Generate API Tests from Swagger/OpenAPI
 
-> **BẮT BUỘC (MANDATORY SKILL & RULES):** Bạn PHẢI nạp và đọc kỹ nội dung của skill **`$qa-automation-engineer`** (tại `.agents/skills/qa-automation-engineer/SKILL.md`) và quy tắc **`api_rules.md`** (tại `.agents/rules/api_rules.md`) trước khi bắt đầu. Ngoài ra, tham khảo thêm skill **`$test-data-generator`** để sinh test data đúng chuẩn.
+> **REQUIRED (MANDATORY SKILL & RULES):** You MUST load and carefully read the content of the skill **`$qa-automation-engineer`** (at `.agents/skills/qa-automation-engineer/SKILL.md`) and rule **`api_rules.md`** (at `.agents/rules/api_rules.md`) before starting. In addition, refer to the skill **`$test-data-generator`** to generate standard test data.
 
-Workflow này giúp agent phân tích Swagger/OpenAPI specification, xác định các endpoints, sinh API test cases có cấu trúc, và (tùy mode) tự động sinh automation scripts hoàn chỉnh.
+This workflow helps agents analyze the Swagger/OpenAPI specification, identify endpoints, generate structured API test cases, and (depending on mode) automatically generate complete automation scripts.
 
-## ⚠️ Nguyên tắc thực thi
+## ⚠️
 
-- **Tất cả output bằng Tiếng Việt**
-- **KHÔNG đoán** schema/endpoint — phải đọc spec thực tế (JSON/YAML)
-- **Phải chờ user xác nhận** scope tại Bước 2 trước khi sinh chi tiết
-- Nếu user chưa cung cấp Swagger URL/file → hỏi trước khi bắt đầu
-- ⚠️ **Rule E3:** Khi test FAIL → tự đọc log → phân tích → sửa → chạy lại. KHÔNG hỏi user trong quá trình fix lỗi
+- **All output in English**
+- **DO NOT guess** schema/endpoint — must read actual spec (JSON/YAML)
+- **Must wait for user to confirm** scope in Step 2 before generating details
+- If user has not provided Swagger URL/file → ask before starting
+- ⚠️ **Rule E3:** When testing FAIL → read log yourself → analyze check → edit → run again. DO NOT ask the user during the process of fixing error
 
-## 2 Chế độ (Mode)
+## 2 Mode
 
-| Mode | Khi nào sử dụng | Output |
+| Mode | When to use | Output |
 |---|---|---|
-| **SPEC** (mặc định) | User cần API test cases dưới dạng tài liệu | API Test Cases (Markdown) + Test Data Matrix |
-| **FULL** | User yêu cầu cả automation scripts | Như SPEC + Automation Scripts + Project Structure |
+| **SPEC** (default) | User needs API test cases in document form | API Test Cases (Markdown) + Test Data Matrix |
+| **FULL** | User requires automation scripts | Like SPEC + Automation Scripts + Project Structure |
 
-> Nếu user nói "generate automation", "viết code test API", hoặc yêu cầu scripts → tự động chuyển sang **Mode FULL**.
+> If user says "generate automation", "write API test code", or request scripts → automatically switch to **Mode FULL**.
 
-## Các bước thực hiện
+## Steps to implement
 
-### Bước 1: Tiếp nhận & Phân tích Spec (Parse & Analyze)
+### Step 1: Receive & Analyze Spec (Parse & Analyze)
 
-1. **Thu thập Swagger/OpenAPI spec** từ user:
-   - **URL trực tiếp** (VD: `https://api.example.com/swagger.json`) → dùng `read_url_content` để fetch
-   - **File local** (JSON/YAML) → dùng `view_file` để đọc
-   - **Swagger UI URL** → trích xuất URL spec gốc (thường là `/v2/api-docs` hoặc `/v3/api-docs`)
-   - **Scalar API Reference URL** → inspect HTML để tìm `data-configuration` chứa URL spec (thường là `/swagger/json`, `/reference/json`, hoặc relative path trong attribute `url`). VD: `https://book.anhtester.com/swagger` → spec tại `https://book.anhtester.com/swagger/json`
-   - **Các dạng API Doc khác** (Redoc, Stoplight, RapiDoc) → tìm URL spec trong page source hoặc network requests
-2. **Parse spec** và trích xuất thông tin:
+1. **Collect Swagger/OpenAPI spec** from user:
+   - **URL directly** (Example: `https://api.example.com/swagger.json`) → use `read_url_content` to fetch
+   - **File local** (JSON/YAML) → use `view_file` to read
+   - **Swagger UI URL** → extract original spec URL (usually `/v2/api-docs` or `/v3/api-docs`)
+   - **Scalar API Reference URL** → inspect HTML to find `data-configuration` containing spec URL (usually `/swagger/json`, `/reference/json`, or relative path in attribute `url`). For example: `https://book.anhtester.com/swagger` → spec at `https://book.anhtester.com/swagger/json`
+   - **Other Doc API types** (Redoc, Stoplight, RapiDoc) → find spec URL in page source or network requests
+2. **Parse spec** and Extract information:
    - Base URL, API version, authentication scheme (Bearer, API Key, OAuth2, Basic)
-   - Danh sách tất cả endpoints: `method + path`
+   - List of all endpoints: `method + path`
    - Request parameters: path, query, header, body (schema + required fields)
    - Response schemas: status codes, response body structure
    - Models/Definitions: reusable data models
-3. **Phân loại endpoints** theo nhóm:
+3. **Classify endpoints** by group:
    - **CRUD operations** — Create, Read, Update, Delete
    - **Authentication** — Login, Register, Token refresh
-   - **Business Logic** — Các API xử lý nghiệp vụ phức tạp
+   - **Business Logic** — Complex business processing APIs
    - **Utility** — Health check, config, metadata
 
-### Bước 2: Xác nhận Scope & Tech Stack (CHECKPOINT — ⏸️ DỪNG LẠI)
+### Step 2: Confirm Scope & Tech Stack (CHECKPOINT — ⏸️ STOP)
 
-1. **Trình bày tóm tắt** cho user review:
-   - Tổng số endpoints phát hiện (phân nhóm)
+1. **Summary presentation** for user review:
+   - Total number of detected endpoints (grouping)
    - Authentication method
-   - Danh sách endpoint groups + số lượng API mỗi nhóm
-   - Mode đề xuất (SPEC hay FULL)
-2. **Hỏi user xác nhận:**
-   - "Bạn muốn test tất cả endpoints hay chỉ tập trung vào nhóm nào?"
-   - "Bạn muốn output là test cases (SPEC) hay cả automation scripts (FULL)?"
-   - Nếu Mode FULL: "Tech stack mong muốn?" (mặc định theo bảng bên dưới)
-3. **Chờ user xác nhận** scope trước khi sang Bước 3
+   - List of endpoint groups + number of APIs per group
+   - Recommended mode (SPEC or FULL)
+2. **Ask user to confirm:**
+   - "Do you want to test all endpoints or just focus on certain groups?"
+   - "Do you want the output to be test cases (SPEC) or automation scripts (FULL)?"
+   - If Mode FULL: "Desired Tech stack?" (default according to the table below)
+3. **Wait for user to confirm** scope before going to Step 3
 
-**Tech Stack mặc định (Mode FULL):**
+**Tech Default Stack (Mode FULL):**
 
-| Framework | Ngôn ngữ | Khi nào dùng |
+| Frameworks | Language | When to use |
 |---|---|---|
-| **REST Assured** | Java | Mặc định cho Java projects, TestNG runner |
-| **Playwright API Testing** | TypeScript | Khi user dùng Playwright hoặc TypeScript stack |
-| **Supertest + Jest** | TypeScript/JS | Khi user dùng Node.js backend |
-| **Requests + Pytest** | Python | Khi user dùng Python stack |
+| **REST Assured** | Java | Default for Java projects, TestNG runner |
+| **Playwright API Testing** | TypeScript | When user uses Playwright or TypeScript stack |
+| **Supertest + Jest** | TypeScript/JS | When users use Node.js backend |
+| **Requests + Pytest** | Python | When the user uses Python stack |
 
-### Bước 3: Sinh API Test Scenarios & Test Data
+### Step 3: Generate API Test Scenarios & Test Data
 
-1. **Với mỗi endpoint** trong scope đã xác nhận, sinh test scenarios theo 7 loại:
-   - **✅ Happy Path** — Request hợp lệ, response đúng schema + status code
-   - **❌ Negative — Validation** — Thiếu required fields, sai data type, vượt max length
-   - **❌ Negative — Auth** — Không có token, token hết hạn, token sai role
+1. **For each endpoint** in the confirmed scope, generate test scenarios according to 7 types:
+   - **✅ Happy Path** — Valid request, correct response schema + status code
+   - **❌ Negative — Validation** — Missing required fields, wrong data type, exceeding max length
+   - **❌ Negative — Auth** — No token, expired token, wrong token role
    - **🔲 Boundary** — Min/max values, empty string, null, special characters
    - **⚡ Edge Cases** — Concurrent requests, duplicate creation, large payload, unicode/emoji
-   - **🔒 Security** — SQL injection, XSS, IDOR, sensitive data exposure (xem mục 5 bên dưới)
-   - **📄 Pagination & Filtering** — Phân trang, sắp xếp, tìm kiếm (xem mục 6 bên dưới)
+   - **🔒 Security** — SQL injection, XSS, IDOR, sensitive data exposure (see section 5 below)
+   - **📄 Pagination & Filtering** — Paging, sorting, searching (see section 6 below)
 
-2. **Với mỗi scenario**, xác định rõ:
-   - **Request:** Method, URL, Headers, Body/Params (giá trị cụ thể)
+2. **For each scenario**, specify:
+   - **Request:** Method, URL, Headers, Body/Params (specific values)
    - **Expected Response:** Status code, Response body structure, Error message
    - **Priority:** P1 (Critical) / P2 (High) / P3 (Medium) / P4 (Low)
 
-3. **Sinh Test Data Matrix** (sử dụng skill `$test-data-generator`):
-   - Data valid cho Happy Path
-   - Data invalid cho Negative cases (mỗi field 1 bộ negative)
-   - Boundary values theo schema constraints (minLength, maxLength, min, max, pattern)
-   - Data phải **unique + traceable** (VD: `auto_api_1712049200@test.com`)
+3. **Generate Test Data Matrix** (using skill `$test-data-generator`):
+   - Valid data for Happy Path
+   - Invalid data for Negative cases (each field has 1 set of negatives)
+   - Boundary values ​​according to schema constraints (minLength, maxLength, min, max, pattern)
+   - Right data **unique + traceable** (Example: `auto_api_1712049200@test.com`)
 
-4. **Field-Level Validation cho Request Body (BẮT BUỘC):**
+4. **Field-Level Validation for Request Body (REQUIRED):**
 
-   Với mỗi endpoint có request body (POST/PUT/PATCH), agent **PHẢI liệt kê từng field** trong body và sinh negative TCs riêng cho TỪNG field:
+   For each endpoint with request body (POST/PUT/PATCH), agent **MUST list each field** in the body and generate separate negative TCs for EACH field:
 
-   | Loại Field | Validation cần test |
+   | Field Type | Validation needs testing |
    |---|---|
-   | **String (name, title...)** | Required → gửi thiếu · Empty string `""` · Chỉ whitespace `"   "` · Vượt maxLength · Dưới minLength · Ký tự đặc biệt `<>&"'` · Unicode/Emoji · XSS payload `<script>alert(1)</script>` · SQL injection `' OR 1=1--` |
-   | **Email** | Format sai (thiếu `@`, thiếu domain) · Email trùng (nếu unique) · Max length · Case sensitivity |
-   | **Number (age, price...)** | Kiểu string thay vì number · Số âm · Số 0 · Số thập phân (nếu integer) · Overflow (`999999999999`) · Min/Max value |
-   | **Boolean** | Gửi string `"true"` thay vì boolean `true` · Gửi `null` · Gửi số `1`/`0` |
-   | **Date/DateTime** | Format sai · Ngày không tồn tại (`2024-02-31`) · Ngày tương lai/quá khứ (tùy rule) · Timezone khác nhau |
-   | **Enum** | Giá trị ngoài enum · Case sensitivity · Empty string |
-   | **Array** | Mảng rỗng `[]` · Mảng quá nhiều phần tử · Phần tử sai type · Phần tử trùng lặp |
-   | **Object (nested)** | Thiếu required sub-fields · Extra fields không có trong schema · Nested object `null` |
-   | **File (multipart)** | Sai MIME type · Quá dung lượng · File rỗng (0 bytes) · Tên file ký tự đặc biệt |
+   | **String (name, title...)** | Required → missing submission · Empty string `""` · Whitespace only `"   "` · Exceed maxLength · Below minLength · Special character `<>&"'` · Unicode/Emoji · XSS payload `<script>alert(1)</script>` · SQL injection `' OR 1=1--` |
+   | **Email** | Wrong format (missing `@`, missing domain) · Duplicate email (if unique) · Max length · Case sensitivity |
+   | **Number (age, price...)** | String type instead of number · Negative number · Number 0 · Decimal number (if integer) · Overflow (`999999999999`) · Min/Max value |
+   | **Boolean** | Send string `"true"` instead of boolean `true` · Send `null` · Send number `1`/`0` |
+   | **Date/DateTime** | Wrong format · Date does not exist (`2024-02-31`) · Future/past date (depending on rule) · Different timezone |
+   | **Enum** | Value outside enum · Case sensitivity · Empty string |
+   | **Array** | Empty array `[]` · Array too many elements · Elements of wrong type · Duplicate elements |
+   | **Object (nested)** | Missing required sub-fields · Extra fields not in schema · Nested object `null` |
+   | **File (multipart)** | Wrong MIME type · Over capacity · Empty file (0 bytes) · File name with special characters |
 
-   **Ví dụ — POST /api/customers `{ name, email, phone, age }`:**
+   **Example — POST /api/customers `{ name, email, phone, age }`:**
    ```
    → Field "name" (string, required, maxLength: 100):
-     TC: Gửi thiếu field name → 400 + error message
+     TC: Sending missing field name → 400 + error message
      TC: name = "" (empty) → 400
      TC: name = "   " (whitespace) → 400
-     TC: name = 101 ký tự → 400 (vượt max)
-     TC: name = "<script>alert(1)</script>" → 400 hoặc sanitized
+     TC: name = 101 characters → 400 (max exceeded)
+     TC: name = "<script>alert(1)</script>" → 400 or sanitized
    
    → Field "email" (string, required, format: email):
      TC: email = "invalid" → 400
      TC: email = "test@" → 400
-     TC: email trùng user khác → 409 Conflict
+     TC: email duplicates another user → 409 Conflict
    
    → Field "age" (integer, min: 0, max: 150):
      TC: age = "abc" → 400 (sai type)
-     TC: age = -1 → 400 (dưới min)
-     TC: age = 151 → 400 (vượt max)
-     TC: age = 18.5 → 400 (decimal thay vì integer)
+     TC: age = -1 → 400 (under min)
+     TC: age = 151 → 400 (exceeds max)
+     TC: age = 18.5 → 400 (decimal instead of integer)
    ```
 
-   > **Nguyên tắc:** Mỗi field có schema riêng → validation TCs riêng. KHÔNG gộp nhiều fields vào 1 TC. Ưu tiên test từng field độc lập trước, sau đó test kết hợp.
+   > **Principle:** Each field has its own schema → separate validation TCs. DO NOT combine multiple fields into 1 document. Prioritize testing each field independently first, then test in combination.
 
 5. **API Security Testing:**
 
-   Sinh test cases bảo mật cho mỗi endpoint:
+   Generate security test cases for each endpoint:
 
-   | Loại | Test Scenarios |
+   | Type | Test Scenarios |
    |---|---|
-   | **Injection** | SQL injection trong query params (`?id=1 OR 1=1`) · SQL injection trong body fields · XSS trong input fields · Command injection (nếu API xử lý shell) |
-   | **IDOR** | Truy cập resource của user khác bằng ID (`GET /users/999` khi user chỉ có quyền xem user 123) · Thay đổi ID trong PUT/DELETE để sửa/xóa resource không phải của mình |
-   | **Auth Bypass** | Gọi API không có token → phải 401 · Token hết hạn → 401 · Token của role thấp gọi API role cao → 403 · Token bị tamper (sửa payload) → 401 |
-   | **Sensitive Data** | Response không trả về password/secret · Response không leak internal IDs/stack traces · Headers không leak server info (`X-Powered-By`, `Server`) |
-   | **Rate Limiting** | Gửi nhiều request liên tục → phải bị giới hạn (429) · Brute force login → lock account |
-   | **CORS** | Kiểm tra `Access-Control-Allow-Origin` header · Kiểm tra preflight request (OPTIONS) |
+   | **Injection** | SQL injection in query params (`?id=1 OR 1=1`) · SQL injection in body fields · XSS in input fields · Command injection (if API handles shell) |
+   | **IDOR** | Access another user's resource by ID (`GET /users/999` when the user only has permission to view user 123) · Change ID in PUT/DELETE to edit/delete resources that are not yours |
+   | **Auth Bypass** | Call API without token → must 401 · Expired token → 401 · Low role token calls high role API → 403 · Token tampered (fix payload) → 401 |
+   | **Sensitive Data** | Response does not return password/secret · Response does not leak internal IDs/stack traces · Headers do not leak server info (`X-Powered-By`, `Server`) |
+   | **Rate Limiting** | Sending multiple requests continuously → must be limited (429) · Brute force login → lock account |
+   | **CORS** | Check `Access-Control-Allow-Origin` header · Check preflight request (OPTIONS) |
 
-6. **Pagination & Filtering Tests (cho GET List endpoints):**
+6. **Pagination & Filtering Tests (for GET List endpoints):**
 
    | Test Type | Scenarios |
    |---|---|
-   | **Pagination** | Không truyền page/limit → dùng default · `page=1&limit=10` → đúng 10 items · `page=999` → trả mảng rỗng (không lỗi) · `limit=0` hoặc `limit=-1` → xử lý hợp lý · `limit=10000` (quá lớn) → giới hạn hoặc lỗi |
-   | **Sorting** | `sort=name&order=asc` → kết quả đúng thứ tự · `sort=invalid_field` → lỗi hoặc ignore · Case sensitivity trong sort |
-   | **Filtering** | Filter theo từng field hỗ trợ · Filter với giá trị không tồn tại → trả mảng rỗng · Filter với ký tự đặc biệt · Kết hợp nhiều filter cùng lúc |
-   | **Search** | Tìm kiếm partial match · Tìm kiếm case-insensitive · Tìm kiếm với ký tự đặc biệt · Tìm kiếm empty string |
+   | **Pagination** | Don't pass page/limit → use default · `page=1&limit=10` → exactly 10 items · `page=999` → return empty array (no error) · `limit=0` or `limit=-1` → handle properly · `limit=10000` (too large) → limit or error |
+   | **Sorting** | `sort=name&order=asc` → result in correct order · `sort=invalid_field` → error or ignore · Case sensitivity in sort |
+   | **Filtering** | Filter by each supported field · Filter with non-existent values ​​→ return empty array · Filter with special characters · Combine multiple filters at the same time |
+   | **Search** | Search partial match · Search case-insensitive · Search with special characters · Search empty string |
 
-7. **Phân biệt PUT vs PATCH (nếu API có cả 2):**
+7. **Distinguishing PUT vs PATCH (if API has both):**
 
    | Method | Test Focus |
    |---|---|
-   | **PUT** | Gửi đầy đủ tất cả fields → cập nhật toàn bộ · Gửi thiếu optional field → field đó bị reset/null · Gửi thiếu required field → 400 |
-   | **PATCH** | Gửi chỉ 1 field → chỉ field đó thay đổi, các field khác giữ nguyên · Gửi body rỗng `{}` → không thay đổi gì (hoặc 400) · Gửi field không tồn tại → ignore hoặc 400 |
+   | **PUT** | Submit all fields → update all · Submit missing optional field → that field is reset/null · Submit required field missing → 400 |
+   | **PATCH** | Send only 1 field → only that field changes, other fields remain the same · Send empty body `{}` → no change (or 400) · Send field that does not exist → ignore or 400 |
 
-### Bước 4: Đóng gói API Test Cases (Output — Mode SPEC)
+### Step 4: Packaging API Test Cases (Output — Mode SPEC)
 
-1. Tạo **artifact** `api_test_cases.md` với cấu trúc:
-   - **Tổng quan API** — Base URL, Version, Auth method, Tổng endpoints
-   - **Endpoint Catalog** — Bảng: `| # | Method | Path | Mô tả | Số Test Cases |`
-   - **Test Cases chi tiết** — Theo từng endpoint:
+1. Create **artifact** `api_test_cases.md` with structure:
+   - **Overview API** — Base URL, Version, Auth method, Total endpoints
+   - **Endpoint Catalog** — Table: `| # | Method | Path | Description | Number of Test Cases |`
+   - **Test Cases details** — By each endpoint:
 
    ```
-   | TC ID | Endpoint | Scenario | Request | Expected Response | Priority | Loại |
+   | TC ID | Endpoints | Scenario | Request | Expected Response | Priorities | Type |
    ```
 
-   - **Test Data Matrix** — Bảng data valid/invalid/boundary cho mỗi model
-   - **Dependencies & Execution Order** — Thứ tự chạy test (VD: phải tạo user trước khi test get user)
+   - **Test Data Matrix** — Valid/invalid/boundary data table for each model
+   - **Dependencies & Execution Order** — Order of running tests (eg: must create user before test gets user)
 
-2. Nếu user chọn **Mode SPEC** → **KẾT THÚC** tại đây
+2. If user selects **Mode SPEC** → **FINISH** here
 
-### Bước 5: Sinh Automation Scripts (Mode FULL)
+### Step 5: Generate Automation Scripts (Mode FULL)
 
-> Chỉ thực hiện khi ở **Mode FULL**
+> Only execute when in **Mode FULL**
 
-1. **Thiết kế project structure** phù hợp với framework:
+1. **Design project structure** in accordance with the framework:
 
    **REST Assured (Java):**
    ```
@@ -248,91 +248,91 @@ Workflow này giúp agent phân tích Swagger/OpenAPI specification, xác địn
    └── setup.ts                  # Global setup (auth token)
    ```
 
-2. **Sinh code** theo thứ tự:
+2. **Generate code** in order:
    - **Base API class** — Config baseURL, default headers, auth interceptor, request/response logging
-   - **Model/DTO classes** — Từ Swagger definitions/schemas
-   - **API client classes** — Methods cho mỗi endpoint (return typed response)
-   - **Test Data generators** — Data factory với random + traceable values
-   - **Test classes** — Gọi API client, assert status code + response body + schema
+   - **Model/DTO classes** — From Swagger definitions/schemas
+   - **API client classes** — Methods for each endpoint (return typed response)
+   - **Test Data generators** — Data factory with random + traceable values
+   - **Test classes** — Call API client, assert status code + response body + schema
 
-3. **Assertions bắt buộc** cho mỗi test:
+3. **Assertions required** for each test:
    - ✅ HTTP Status Code (exact match)
    - ✅ Response body — key fields matching expected values
-   - ✅ Response time < threshold (nếu có SLA)
-   - ✅ Response schema validation (đúng cấu trúc)
-   - ✅ Error message chính xác cho negative cases
-   - ✅ Headers check (Content-Type, CORS nếu relevant)
+   - ✅ Response time < threshold (if SLA exists)
+   - ✅ Response schema validation (correct structure)
+   - ✅ Error message correct for negative cases
+   - ✅ Headers check (Content-Type, CORS if relevant)
 
-4. **Best practices trong code:**
-   - Dùng **Builder pattern hoặc Factory** cho test data
-   - **Chaining requests** khi cần setup data (VD: create → get → update → delete)
-   - **Soft assertions** khi cần check nhiều fields cùng lúc
-   - **Parameterized tests** cho data-driven scenarios
-   - **Cleanup/teardown** — xóa test data đã tạo sau khi test xong
-   - Không hardcode token/credentials — đọc từ env hoặc config
+4. **Best practices in code:**
+   - Use **Builder pattern or Factory** for testing data
+   - **Chaining requests** when you need to set up data (eg: create → get → update → delete)
+   - **Soft assertions** when you need to check many fields at the same time
+   - **Parameterized tests** for data-driven scenarios
+   - **Cleanup/teardown** — delete created test data after testing is completed
+   - No hardcode tokens/credentials — read from env or config
 
-### Bước 6: Chạy thử nghiệm & Tự sửa lỗi (Execution & Auto-Heal)
+### Step 6: Run test & Auto-Heal (Execution & Auto-Heal)
 
-> Chỉ thực hiện khi ở **Mode FULL**
+> Only execute when in **Mode FULL**
 
-1. **Chạy test** bằng `run_command`:
+1. **Run test** with `run_command`:
    - REST Assured: `mvn test -Dtest=<TestClass>`
    - Playwright: `npx playwright test tests/api/`
    - Pytest: `python -m pytest tests/api/`
 
-2. **Theo dõi** kết quả qua `command_status`:
-   - Nếu **PASS** → cập nhật artifact, báo cáo kết quả
-   - Nếu **FAIL** → áp dụng vòng lặp Auto-Heal:
+2. **Tracking** results via `command_status`:
+   - If **PASS** → update artifact, report results
+   - If **FAIL** → apply loop Auto-Heal:
 
    ```
    WHILE test FAIL:
-     1. Đọc error log → xác định root cause
-     2. Phân loại lỗi:
-        - Schema mismatch → cập nhật model/assertion
-        - Auth failure → kiểm tra token flow
-        - 404/405 → kiểm tra lại endpoint path/method
-        - Timeout → tăng timeout hoặc kiểm tra server
-        - Data conflict → thay test data unique mới
-     3. Sửa code bằng `replace_file_content` hoặc `multi_replace_file_content`
-     4. Chạy lại test
-     5. Lặp cho đến khi PASS (tối đa 5 vòng)
+     1. Read error log → determine root cause
+     2. Error classification:
+        - Schema mismatch → update model/assertion
+        - Auth failure → check token flow
+        - 404/405 → check endpoint path/method
+        - Timeout → increase timeout or check server
+        - Data conflict → replace new unique data test
+     3. Edit code with `replace_file_content` or `multi_replace_file_content`
+     4. Rerun test
+     5. Repeat until PASS (maximum 5 rounds)
    ```
 
-3. **⚠️ Rule E3:** KHÔNG hỏi user trong quá trình fix lỗi. Chỉ hỏi khi:
-   - Server API không response (down/blocked)
-   - Business rule mâu thuẫn với spec
-   - Đã hết 5 vòng auto-heal mà vẫn fail
+3. **⚠️ Rule E3:** DO NOT ask the user during the error fixing process. Only ask when:
+   - Server API does not respond (down/blocked)
+   - Business rule conflicts with spec
+   - 5 auto-heal rounds have passed but still failed
 
-## Xử lý lỗi thường gặp
+## Handling common errors
 
-| Lỗi | Nguyên nhân | Cách xử lý |
+| Error | Cause | How to handle |
 |---|---|---|
-| Swagger URL trả về HTML | URL là Swagger UI, không phải spec | Tìm URL spec gốc (`/v2/api-docs`, `/v3/api-docs`, `/swagger.json`) |
-| Scalar URL trả về HTML | URL là Scalar API Reference UI | Inspect HTML tìm `data-configuration` → lấy field `url` → nối với base URL. Thử: `/swagger/json`, `/reference/json` |
-| Spec rỗng hoặc không parse được | File corrupt hoặc format không chuẩn | Hỏi user cung cấp lại, thử convert YAML ↔ JSON |
-| Auth endpoint không rõ | Spec không document auth flow | Hỏi user về auth method và cách lấy token |
-| Response schema khác spec | API thực tế không khớp với document | Note là known issue, adjust test theo response thực tế |
-| Rate limiting | API có giới hạn request/phút | Thêm delay giữa các test hoặc dùng retry logic |
-| CORS blocked | Browser chặn cross-origin request | Kiểm tra `Access-Control-Allow-Origin` header, test trực tiếp bằng HTTP client (không qua browser) |
-| 405 Method Not Allowed | Gọi sai HTTP method | Kiểm tra lại spec — xác nhận method đúng (PUT vs PATCH, POST vs PUT) |
-| SSL/TLS Certificate Error | Self-signed cert hoặc expired | Thêm option skip SSL verification trong test config (chỉ cho test environment) |
+| Swagger URL returns HTML | The URL is Swagger UI, not the spec | Find original spec URL (`/v2/api-docs`, `/v3/api-docs`, `/swagger.json`) |
+| Scalar URL returns HTML | The URL is Scalar API Reference UI | Inspect HTML to find `data-configuration` → get field `url` → connect to base URL. Try: `/swagger/json`, `/reference/json` |
+| Spec is empty or cannot be parsed | File corrupt or not in standard format | Ask the user to provide it again, try converting YAML ↔ JSON |
+| Auth endpoint unknown | Spec does not document auth flow | Ask the user about the auth method and how to get the token |
+| Response schema is different from spec | The actual API does not match the document | Note is a known issue, adjust test according to actual response |
+| Rate limiting | The API has a request/minute limit | Add delay between tests or use retry logic |
+| CORS blocked | Browser blocks cross-origin requests | Check `Access-Control-Allow-Origin` header, test directly with HTTP client (not through browser) |
+| 405 Method Not Allowed | Wrong call to HTTP method | Check the spec again — confirm the method is correct (PUT vs PATCH, POST vs PUT) |
+| SSL/TLS Certificate Error | Self-signed certificate or expired | Add option skip SSL verification in test config (test environment only) |
 
 ## Output
 
 ### Mode SPEC
 - Artifact `api_test_cases.md`:
   - API Overview (Base URL, Version, Auth)
-  - Endpoint Catalog (bảng tổng hợp)
-  - Test Cases chi tiết (phân nhóm theo endpoint)
+  - Endpoint Catalog (summary table)
+  - Detailed Test Cases (grouped by endpoint)
   - Test Data Matrix
   - Execution Order & Dependencies
 
 ### Mode FULL
-- Tất cả output của Mode SPEC, cộng thêm:
-  - Project structure (phù hợp với framework)
+- All Mode SPEC output, plus:
+  - Project structure (consistent with the framework)
   - Base API class + Auth helper
   - Model/DTO classes
   - API client classes (per resource)
-  - Test classes với assertions đầy đủ
+  - Test classes with full assertions
   - Test data generators
-  - Kết quả chạy test (PASS/FAIL report)
+  - Test run results (PASS/FAIL report)

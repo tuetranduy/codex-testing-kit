@@ -1,84 +1,84 @@
 # AI-DRIVEN CROSS-MODULE TESTING FRAMEWORK
 
-**Mục tiêu:**
-Phân tích và kiểm thử các tính năng phức tạp đi qua **nhiều modules nối tiếp nhau**, trong đó output phụ thuộc vào **bộ kết hợp điều kiện đa chiều** (Combinatorial Testing).
+**Goal:**
+Analyze and test complex features passing through **multiple modules in series**, where the output depends on **multi-dimensional condition combination set** (Combinatorial Testing).
 
-## 📌 Bài Toán Giải Quyết
+## 📌 Solving Problem
 
-Khi một tính năng **KHÔNG nằm gọn trong 1 module** mà phải đi qua chuỗi modules, với mỗi module có nhiều lựa chọn — và bộ kết hợp các lựa chọn quyết định output cuối cùng (template, công thức, business rules khác nhau).
+When a feature **does not fit into one module** but has to go through a series of modules, with each module having many options - and the combination of options determines the final output (different templates, formulas, business rules).
 
-**Ví dụ thực tế:**
+**Practical example:**
 
-| Tính năng | Các chiều kết hợp (dimensions) |
+| Features | Dimensions |
 |-----------|------|
-| Biên bản thanh toán đối tác | Loại đối tác × Loại thanh toán × Thuế × Công nợ × Nguồn tài sản |
-| Hợp đồng bảo hiểm | Loại BH × Đối tượng × Gói × Kỳ hạn × Phương thức TT |
-| Đơn hàng xuất khẩu | Thị trường × Loại hàng × Vận chuyển × Thanh toán × Chứng từ |
-| Quy trình phê duyệt | Loại yêu cầu × Phòng ban × Cấp × Số tiền → Flow phê duyệt khác nhau |
+| Partner payment minutes | Partner type × Payment type × Tax × Debt × Asset source |
+| Insurance contract | Insurance type × Subject × Package × Term × Payment method |
+| Export orders | Market × Product type × Shipping × Payment × Documents |
+| Approval process | Request Type × Department × Level × Amount → Different approval flow |
 
-**Nếu mỗi chiều có 3-5 giá trị →** Tổ hợp Full Cartesian dễ dàng lên **hàng trăm bộ kết hợp**.
+**If each dimension has 3-5 values ​​→** Full Cartesian combination easily **hundreds of combinations**.
 
 ---
 
-## 🚀 Quy Trình 2 Giai Đoạn
+## 🚀 2-Stage Process
 
-### Giai đoạn 1: Phân Tích & Sinh Ma Trận (`$generate-cross-module-test-plan`)
+### Phase 1: Analysis & Matrix Generation (`$generate-cross-module-test-plan`)
 
-| Bước | Tên | Mô tả | Chờ User? |
+| Step | Name | Description | Wait User? |
 |------|-----|-------|-----------|
-| **1** | Multi-Module Recon | AI mở browser khám phá từng module, thu thập fields + values | ❌ |
-| **2** | Data Flow Mapping | Xác định module A output gì → input module B | ✅ **Checkpoint** |
-| **3** | Dimension Extraction | Liệt kê tất cả "chiều" kết hợp + values + constraints | ❌ |
-| **4** | Combinatorial Matrix | Sinh ma trận kết hợp (Pairwise / Business-critical / Full) | ❌ |
-| **5** | Expected Output Mapping | Map expected template + công thức cho mỗi bộ | ✅ **Checkpoint** |
+| **1** | Multi-Module Recon | AI opens the browser to explore each module, collecting fields + values ​​| ❌ |
+| **2** | Data Flow Mapping | Determine what module A output → input module B | ✅ **Checkpoint** |
+| **3** | Dimension Extraction | List all combined "dimensions" + values ​​+ constraints | ❌ |
+| **4** | Combinatorial Matrix | Generating combination matrices (Pairwise / Business-critical / Full) | ❌ |
+| **5** | Expected Output Mapping | Map expected template + formula for each set | ✅ **Checkpoint** |
 
-**Output chính:** Bảng ma trận kết hợp — sẵn sàng import Excel/Jira.
+**Main output:** Combined matrix table — ready to import Excel/Jira.
 
-### Giai đoạn 2: Sinh Test Data (`$generate-combinatorial-test-data`)
+### Phase 2: Test Data Generation (`$generate-combinatorial-test-data`)
 
-| Mode | Khi nào dùng | Output |
+| Mode | When to use | Output |
 |------|-------------|--------|
-| **GENERATE** | Sinh data offline (JSON/CSV/Code) | File test data có cấu trúc |
-| **PIPELINE** | Chạy thật qua browser tạo data trên hệ thống | Data thật + IDs + screenshots |
+| **GENERATE** | Generate offline data (JSON/CSV/Code) | The test data file has the structure |
+| **PIPELINE** | Runs through the browser to create data on the system | Real data + IDs + screenshots |
 
 ---
 
-## 3 Chiến Lược Ma Trận
+## 3 Matrix Strategy
 
-| Chiến lược | Mô tả | Khi nào dùng | Ví dụ |
+| Strategy | Description | When to use | Example |
 |-----------|-------|-------------|-------|
-| **Pairwise** (Mặc định) | Cover 100% cặp giữa 2 dimensions bất kỳ | Tổ hợp lớn (>50) | 216 bộ → ~20 bộ |
-| **Business-Critical** | Chỉ chọn bộ quan trọng nhất theo risk | Cần focus, thời gian hạn chế | 216 bộ → ~10 bộ |
-| **Full Cartesian** | Test TẤT CẢ tổ hợp hợp lệ | Hệ thống critical (tài chính, y tế) | 216 bộ → 216 bộ |
+| **Pairwise** (Default) | Cover 100% of pairs between any 2 dimensions | Large combination (>50) | 216 sets → ~20 sets |
+| **Business-Critical** | Select only the most important set according to risk | Need focus, limited time | 216 sets → ~10 sets |
+| **Full Cartesian** | Test ALL valid combinations | Critical system (finance, health) | 216 sets → 216 sets |
 
-> 💡 **Pairwise Testing** giảm 80-90% số bộ kết hợp mà vẫn phát hiện phần lớn lỗi.
+> 💡 **Pairwise Testing** reduces the number of combinations by 80-90% while still detecting the majority of errors.
 
 ---
 
-## 🔗 Luồng End-to-End Hoàn Chỉnh
+## 🔗 Complete End-to-End Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    CROSS-MODULE TESTING FLOW                     │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                  │
-│  📋 Bước 0: Phân tích Requirements từng Module                  │
-│      Workflow: $generate-requirements-from-website (chạy N lần) │
+│ 📋 Step 0: Analyze Requirements for each Module │
+│ Workflow: $generate-requirements-from-website (run N times) │
 │                          ↓                                       │
-│  📊 Bước 1: Phân Tích Cross-Module & Sinh Ma Trận              │
-│      Workflow: $generate-cross-module-test-plan    ← MỚI        │
-│      Output: Data Flow Map + Ma trận kết hợp                    │
+│ 📊 Step 1: Analyze Cross-Module & Generate Matrix │
+│ Workflow: $generate-cross-module-test-plan ← NEW │
+│ Output: Data Flow Map + Combined Matrix │
 │                          ↓                                       │
-│  🗃️ Bước 2: Sinh Test Data Cho Ma Trận                         │
-│      Workflow: $generate-combinatorial-test-data   ← MỚI        │
-│      Output: Bộ test data (offline hoặc trên hệ thống)         │
+│ 🗃️ Step 2: Generate Test Data For Matrix │
+│ Workflow: $generate-combinatorial-test-data ← NEW │
+│ Output: Test data set (offline or on the system) │
 │                          ↓                                       │
-│  📝 Bước 3: Sinh Test Cases Chi Tiết                            │
+│ 📝 Step 3: Generate Detailed Test Cases │
 │      Workflow: $generate-manual-testcases-rbt (FULL RBT)        │
-│      Input: Ma trận + Requirements                              │
-│      Output: Test cases đầy đủ                                  │
+│ Input: Matrix + Requirements │
+│ Output: Full Test Cases │
 │                          ↓                                       │
-│  🤖 Bước 4: Sinh Automation Scripts                             │
+│ 🤖 Step 4: Generate Automation Scripts │
 │      Workflow: $generate-automation-from-testcases              │
 │      Output: Scripts PASS stable                                │
 │                                                                  │
@@ -87,23 +87,23 @@ Khi một tính năng **KHÔNG nằm gọn trong 1 module** mà phải đi qua c
 
 ---
 
-## 📁 Cấu trúc thư mục
+## 📁 Folder structure
 
 ```
 plans/cross-module/
-├── README.md              ← Giới thiệu + Tổng quan (bạn đang đọc file này)
-└── QUICK_START.md         ← Hướng dẫn sử dụng nhanh (prompt mẫu + luồng chạy)
+├── README.md ← Introduction + Overview (you are reading this file)
+└── QUICK_START.md ← Quick user guide (sample prompt + flow run)
 ```
 
-**Workflow skills tham chiếu:**
+**Workflow skills reference:**
 
 ```
 .agents/skills/
-├── generate-cross-module-test-plan/SKILL.md       ← Phân tích + Ma trận
-└── generate-combinatorial-test-data/SKILL.md      ← Sinh test data
+├── generate-cross-module-test-plan/SKILL.md ← Analysis + Matrix
+└── generate-combinatorial-test-data/SKILL.md ← Generate test data
 ```
 
-**Skill mở rộng:**
+**Extended skills:**
 
 ```
 .agents/skills/test-data-generator/SKILL.md   ← Multi-Step Pipeline + Combinatorial Data
@@ -111,6 +111,6 @@ plans/cross-module/
 
 ---
 
-## 📋 Hướng dẫn nhanh
+## 📋 Quick Start Guide
 
-Xem file `QUICK_START.md` trong thư mục này để bắt đầu nhanh.
+View file `QUICK_START.md` in this folder to get started quickly.

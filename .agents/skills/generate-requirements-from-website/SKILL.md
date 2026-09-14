@@ -5,36 +5,36 @@ description: Generate Requirements content from a provided website module
 
 # Workflow: Generate Requirements from Website Module
 
-> **BẮT BUỘC (MANDATORY SKILL):** Bạn PHẢI nạp và đọc kỹ nội dung của skill **`$requirements-analyzer`** (tại `.agents/skills/requirements-analyzer/SKILL.md`) để biết định dạng chuẩn của tài liệu Requirements trước khi bắt đầu thực hiện tác vụ này.
+> **REQUIRED (MANDATORY SKILL):** You MUST load and carefully read the content of the skill **`$requirements-analyzer`** (at `.agents/skills/requirements-analyzer/SKILL.md`) to know the standard format of the Requirements document before starting to perform this task.
 
-Workflow này giúp bạn phân tích một module hoặc trang web được cung cấp và sinh ra tài liệu Yêu cầu (Requirements) chi tiết, chuẩn xác, phục vụ cho quá trình kiểm thử hoặc phát triển. 
+This workflow helps you analyze a provided module or website and generate detailed, accurate Requirements documents for testing or development.
 
-## Các bước thực hiện:
+## Steps:
 
-1. **Tiếp nhận thông tin (Information Gathering):**
-   - Đọc kỹ hướng dẫn từ kỹ năng (skill) **`$requirements-analyzer`** để nắm bắt chuẩn đầu ra.
-   - Lấy thông tin URL của trang web, tên module, hoặc mô tả/hình ảnh mà người dùng cung cấp.
-   - Nếu cần thiết, hỏi người dùng về thông tin đăng nhập hoặc các trạng thái đặc biệt cần lưu ý.
+1. **Information Gathering:**
+   - Carefully read the instructions from skill **`$requirements-analyzer`** to grasp the output standards.
+   - Gets the website's URL, module name, or description/image provided by the user.
+   - If necessary, ask the user about login information or special statuses that need attention.
 
-2. **Khảo sát hệ thống (Recon & Investigation):**
-   - Sử dụng các công cụ duyệt web (Browser tools/MCP) hoặc `read_url_content` để truy cập vào module trang web được yêu cầu.
-   - Inspect kỹ lưỡi cấu trúc HTML, DOM, các form nhập liệu, các nút tương tác (buttons, links), và các thông báo lỗi (validation messages).
-   - *Lưu ý: Không tự đoán các trường thông tin nếu không nhìn thấy trên giao diện thực tế.*
+2. **System Survey (Recon & Investigation):**
+   - Use web browsing tools (Browser tools/MCP) or `read_url_content` to access the required website module.
+   - Carefully inspect HTML structure, DOM, input forms, interactive buttons (buttons, links), and error messages (validation messages).
+   - *Note: Do not guess information fields yourself if you cannot see them on the actual interface.*
 
-3. **Phân tích chức năng và tương tác (Analyze UI & Interactions):**
-   - Phân tích luồng thao tác (User Flows).
-   - Ghi nhận các trường dữ liệu tĩnh và động (Ví dụ: TextBox, Dropdown, Checkbox).
-   - Ghi nhận các quy tắc nghiệp vụ hiển thị ở giao diện (Business Rules) như: trường bắt buộc (mandatory fields), định dạng hợp lệ (email, số điện thoại), hoặc giới hạn ký tự.
+3. **Analyze UI & Interactions:**
+   - Analyze User Flows.
+   - Record static and dynamic data fields (Example: TextBox, Dropdown, Checkbox).
+   - Record business rules displayed in the interface (Business Rules) such as: mandatory fields (mandatory fields), valid formats (email, phone number), or character limits.
 
-4. **Biên soạn tài liệu Yêu cầu (Draft Requirements):**
-   - Dựa trên dữ liệu thu thập được, tạo một tài liệu mô tả bao gồm:
-     * **Tổng quan (Overview):** Mục đích của module/trang.
-     * **Yêu cầu chức năng (Functional Requirements):** Danh sách các tính năng người dùng có thể thực hiện (vd: Đăng nhập, Thêm mới, Xóa...).
-     * **Quy tắc trường dữ liệu (Field Specifications):** Bảng chi tiết về từng thành phần UI (Tên trường, Loại, Bắt buộc/Không, Ràng buộc dữ liệu).
-     * **Luồng xử lý (Business/User Flows):** Các bước để hoàn thành một chức năng chính.
-     * **Yêu cầu phi chức năng (Non-functional Requirements - Nếu có thể quan sát):** Tính tương thích, hiệu năng tĩnh.
+4. **Compile Draft Requirements document:**
+   - Based on collected data, create a descriptive document including:
+     * **Overview:** Purpose of module/page.
+     * **Functional Requirements:** List of features that users can perform (eg: Login, Add new, Delete...).
+     * **Field Specifications:** Detailed table of each UI element (Field name, Type, Required/No, Data binding).
+     * **Process Flows (Business/User Flows):** Steps to complete a main function.
+     * **Non-functional Requirements (If observable):** Compatibility, static performance.
 
-5. **Trình bày và Cung cấp (Review & Delivery):**
-   - Định dạng tài liệu bằng Markdown rõ ràng.
-   - Trình bày toàn bộ nội dung bằng **Tiếng Việt** có dấu rõ ràng, chuyên nghiệp và dễ hiểu.
-   - Sử dụng tính năng Artifact nếu tài liệu dài để người dùng tiện lưu trữ hoặc xuất file.
+5. **Presentation and Delivery (Review & Delivery):**
+   - Format documents with clear Markdown.
+   - Present all content in **English** with clear, professional and easy-to-understand markings.
+   - Use the Artifact feature if the document is long for users to conveniently store or export files.

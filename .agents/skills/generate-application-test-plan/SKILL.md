@@ -1,113 +1,113 @@
 ---
 name: generate-application-test-plan
-description: Khám phá ứng dụng web, sinh test plan và test scenarios. Hỗ trợ 2 mode — PLAN (chỉ test plan) và FULL (test plan + automation skeleton).
+description: Explore the web application, generate test plans and test scenarios. Supports 2 modes — PLAN (test plan only) and FULL (test plan + automation skeleton).
 ---
 
-# Workflow: Khám Phá Ứng Dụng & Sinh Test Plan
+# Workflow: Explore Application & Create Test Plan
 
-> **BẮT BUỘC (MANDATORY SKILL):** Bạn PHẢI nạp và đọc kỹ nội dung của skill **`$qa-automation-engineer`** (tại `.agents/skills/qa-automation-engineer/SKILL.md`) trước khi bắt đầu. Ngoài ra, tham khảo thêm skill **`$requirements-analyzer`** và **`$ui-debug-agent`** để hỗ trợ phân tích UI.
+> **MANDATORY SKILL:** You MUST load and carefully read the content of skill **`$qa-automation-engineer`** (at `.agents/skills/qa-automation-engineer/SKILL.md`) before starting. In addition, refer to the skills **`$requirements-analyzer`** and **`$ui-debug-agent`** to support UI analysis.
 
-Workflow này giúp agent tự động khám phá một ứng dụng web, phân tích cấu trúc, xác định các modules/user flows quan trọng, và sinh ra Test Plan hoàn chỉnh.
+This workflow helps agents automatically explore a web application, analyze the structure, identify important modules/user flows, and generate a complete Test Plan.
 
-## ⚠️ Nguyên tắc thực thi
+## ⚠️
 
-- **Tất cả output bằng Tiếng Việt**
-- **KHÔNG đoán** cấu trúc app — phải inspect DOM thực tế qua MCP/browser tools
-- **Phải chờ user xác nhận** scope tại Bước 2 trước khi sinh chi tiết
-- Nếu user chưa cung cấp URL → hỏi trước khi bắt đầu
+- **All output in English**
+- **DO NOT guess** app structure — must inspect actual DOM via MCP/browser tools
+- **Must wait for user to confirm** scope in Step 2 before generating details
+- If the user has not provided a URL → ask before starting
 
-## 2 Chế độ (Mode)
+## 2 Mode
 
-| Mode | Khi nào sử dụng | Output |
+| Mode | When to use | Output |
 |---|---|---|
-| **PLAN** (mặc định) | User cần khám phá app, lập test plan, xác định scenarios | Modules, User Flows, Test Scenarios, Priority |
-| **FULL** | User yêu cầu thêm automation skeleton hoặc nói "full automation suite" | Như PLAN + Manual Test Cases + Automation Skeleton (POM + Test classes) |
+| **PLAN** (default) | Users need to explore the app, create a test plan, and identify scenarios Modules, User Flows, Test Scenarios, Priorities |
+| **FULL** | User requests additional automation skeleton or says "full automation suite" | Like PLAN + Manual Test Cases + Automation Skeleton (POM + Test classes) |
 
-> Nếu user nói "generate full automation suite", "bootstrap automation", hoặc yêu cầu code → tự động chuyển sang **Mode FULL**.
+> If user says "generate full automation suite", "bootstrap automation", or requests code → automatically switches to **Mode FULL**.
 
-## Các bước thực hiện
+## Steps to implement
 
-### Bước 1: Tiếp nhận & Khám phá ứng dụng (Recon)
+### Step 1: Receiving & Discovering the application (Recon)
 
-1. Nhận URL ứng dụng từ user
-2. Sử dụng **MCP browser tools** (Playwright MCP) để mở ứng dụng:
+1. Receive the application URL from user
+2. Use **MCP browser tools** (Playwright MCP) to open the application:
    - `browser_navigate` → URL
    - `browser_resize(1920, 1080)` → desktop viewport
-   - `browser_snapshot` → thu thập cấu trúc DOM
-3. Khám phá **navigation menus**, sidebar, header để xác định các modules chính
-4. Lần lượt truy cập từng module chính, dùng `browser_snapshot` để ghi nhận:
-   - Tên module / trang
-   - Các thành phần UI chính (forms, tables, buttons, modals)
-   - Các action có thể thực hiện (CRUD, search, filter, export...)
-5. Nếu app yêu cầu đăng nhập → hỏi user cung cấp credentials hoặc dùng fixture sẵn có
+   - `browser_snapshot` → collect DOM structure
+3. Explore **navigation menus**, sidebar, header to identify main modules
+4. Access each main module in turn, use `browser_snapshot` to note:
+   - Module / page name
+   - Components Main UI (forms, tables, buttons, modals)
+   - Actions that can be performed (CRUD, search, filter, export...)
+5. If the app requires login → ask the user to provide credentials or use an existing fixture
 
-### Bước 2: Phân tích & Xác nhận scope (Analysis — CHECKPOINT)
+### Step 2: Analyze & Confirm scope (Analysis — CHECKPOINT)
 
-1. Tổng hợp kết quả khám phá thành danh sách:
-   - **Modules đã phát hiện** (tên, mô tả ngắn, số lượng features)
-   - **User Flows chính** (Happy Path cho mỗi module)
-   - **Dependencies** giữa các modules (nếu có)
-2. Đánh giá **Risk Level** sơ bộ cho mỗi module:
-   - 🔴 **High Risk** — Module core, ảnh hưởng nhiều user, logic phức tạp
-   - 🟡 **Medium Risk** — Module phụ trợ, sử dụng thường xuyên
-   - 🟢 **Low Risk** — Module ít sử dụng, ít thay đổi
-3. **⏸️ DỪNG LẠI — Trình bày cho user review:**
-   - Danh sách modules + risk level
-   - User flows đã xác định
-   - Hỏi user: "Bạn muốn tập trung vào modules nào? Có flow nào cần bổ sung?"
-4. **Chờ user xác nhận** scope trước khi sang Bước 3
+1. Summarize the discovery results into a list:
+   - **Modules played show** (name, short description, number of features)
+   - **User Main Flows** (Happy Path for each module)
+   - **Dependencies** between modules (if any)
+2. Evaluation **Risk Level** preliminary for each module:
+   - 🔴 **High Risk** — Core module, affects many users, complex logic
+   - 🟡 **Medium Risk** — Auxiliary module, commonly used frequently
+   - 🟢 **Low Risk** — Module rarely used, rarely changed
+3. **⏸️ STOP — Presented for user review:**
+   - List of modules + risk level
+   - User flows confirmed define
+   - Ask user: "Which modules do you want to focus on? Are there any flows that need to be added?"
+4. **Wait for user to confirm** scope before going to Step 3
 
-### Bước 3: Sinh Test Scenarios & Priority
+### Step 3: Generate Test Scenarios & Priorities
 
-1. Với mỗi module/flow đã được user xác nhận, sinh test scenarios:
-   - **Happy Path** — luồng chính thành công
-   - **Negative Path** — nhập sai, thiếu dữ liệu, lỗi validation
+1. For each module/flow that has been confirmed by the user, generate test scenarios:
+   - **Happy Path** — main flow successful
+   - **Negative Path** — incorrect input, missing data, validation error
    - **Edge Cases** — boundary values, concurrent access, empty states
-2. Gán **Priority** cho mỗi scenario dựa trên Risk Level:
-   - **P1 (Critical)** — Core flows, regression blockers, dữ liệu nhạy cảm
-   - **P2 (High)** — Main features, tính năng sử dụng thường xuyên
+2. Assign **Priority** to each scenario based on Risk Level:
+   - **P1 (Critical)** — Core flows, regression blockers, sensitive data
+   - **P2 (High)** — Main features, frequently used features
    - **P3 (Medium)** — Secondary features, UI/UX checks
    - **P4 (Low)** — Nice-to-have, cosmetic checks
 
-### Bước 4: Đóng gói Test Plan (Output — Mode PLAN)
+### Step 4: Packaging Test Plan (Output — Mode PLAN)
 
-1. Tạo **artifact** `test_plan.md` với cấu trúc:
-   - **Tổng quan ứng dụng** — mục đích, tech stack (nếu xác định được), URL
-   - **Danh sách Modules** — bảng gồm: Module, Mô tả, Risk Level, Số scenarios
-   - **User Flows** — mô tả từng flow chính (steps)
-   - **Test Scenarios** — bảng: `| ID | Module | Scenario | Priority | Loại (Happy/Negative/Edge) |`
-   - **Automation Candidates** — đánh dấu scenarios nào nên tự động hóa và lý do
-2. Nếu user chọn **Mode PLAN** → **KẾT THÚC** tại đây
+1. Create **artifact** `test_plan.md` with structure:
+   - **Application overview** — purpose, tech stack (if defined), URL
+   - **List of Modules** — table includes: Module, Description, Risk Level, Number of scenarios
+   - **User Flows** — describe each main flow (steps)
+   - **Test Scenarios** — table: `| ID | Modules | Scenario | Priorities | Type (Happy/Negative/Edge) |`
+   - **Automation Candidates** — mark which scenarios should be automated and why
+2. If the user selects **Mode PLAN** → **END** here
 
-### Bước 5: Sinh Manual Test Cases (Mode FULL)
+### Step 5: Generate Manual Test Cases (Mode FULL)
 
-> Chỉ thực hiện khi ở **Mode FULL**
+> Only execute when in **Mode FULL**
 
-1. Chuyển test scenarios (Bước 3) thành **manual test cases đầy đủ**:
+1. Convert test scenarios (Step 3) to full **manual test cases**:
    - TC ID, Module, Test Title, Pre-conditions, Test Steps, Expected Results, Test Data, Priority
-2. Test Data phải **cụ thể** (không placeholder chung chung)
-3. Xuất dưới dạng bảng Markdown trong artifact
+2. Test Data must be **specific** (no generic placeholders)
+3. Export as Markdown table in artifact
 
-### Bước 6: Sinh Automation Skeleton (Mode FULL)
+### Step 6: Generating Automation Skeleton (Mode FULL)
 
-> Chỉ thực hiện khi ở **Mode FULL**
+> Only done when in **Mode FULL**
 
-1. Xác định **tech stack** automation (hỏi user nếu chưa rõ):
-   - Mặc định: Playwright + TypeScript (hoặc Selenium + Java theo preference)
-2. Sinh **Page Object classes** cho mỗi module:
-   - Locator thu thập từ DOM thực tế (Bước 1), KHÔNG đoán
-   - Methods tương tác rõ nghĩa
-3. Sinh **Test class skeleton** cho top-priority scenarios (P1, P2)
-4. Đảm bảo tuân thủ **POM pattern** và **locator strategy** theo rules
+1. Determine **tech stack** automation (ask user if not clear):
+   - Default: Playwright + TypeScript (or Selenium + Java according to preference)
+2. Generate **Page Object classes** for each module:
+   - Locator collected from actual DOM (Step 1), DO NOT guess
+   - Meaningful interactive method
+3. Generate **Test class skeleton** for top-priority scenarios (P1, P2)
+4. Ensure compliance **POM pattern** and **locator strategy** according to rules
 
 ## Output
 
 ### Mode PLAN
-- Artifact `test_plan.md` gồm: App overview, Modules, User Flows, Test Scenarios (có Priority), Automation Candidates
+- Artifact `test_plan.md` includes: App overview, Modules, User Flows, Test Scenarios (with Priority), Automation Candidates
 
 ### Mode FULL
-- Tất cả output của Mode PLAN, cộng thêm:
-- Manual Test Cases (bảng Markdown)
+- All output of Mode PLAN, plus add:
+- Manual Test Cases (Markdown table)
 - Page Object classes
 - Test class skeletons
 - Assertions validating expected behavior

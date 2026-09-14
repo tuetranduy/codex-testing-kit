@@ -1,115 +1,115 @@
 # Codex Testing Kit 🚀
 
-👋 Chào mừng bạn đến với **Codex Testing Kit** — bộ công cụ kiểm thử phần mềm dành cho **OpenAI Codex**!
+👋 Welcome to **Codex Testing Kit** — the software testing toolkit for **OpenAI Codex**!
 
-Đây là bộ Kit được xây dựng và phát triển bởi **Anh Tester**, dành cho **Cộng đồng Tester Việt Nam**. Repository cung cấp sẵn quy tắc làm việc (Rules), kỹ năng tái sử dụng (Skills), quy trình chuyên sâu (Plans) và prompt mẫu để Codex hỗ trợ hiệu quả cả **Manual Testing** lẫn **Automation Testing**.
+This is a Kit built and developed by **Anh Tester**, for the **Vietnamese tester community**. The repository provides built-in working rules (Rules), reusable skills (Skills), in-depth processes (Plans) and sample prompts so that Codex effectively supports both **Manual Testing** and **Automation Testing**.
 
-Bộ Kit bao phủ quy trình kiểm thử từ phân tích yêu cầu, thiết kế test cases, sinh test data, xây dựng framework, viết automation scripts, kiểm thử API, xử lý flaky tests cho đến tích hợp Jira/Xray.
-
----
-
-## 🌟 Tính Năng Nổi Bật
-
-- **🔁 Quy trình AI End-to-End:** Phân tích Requirements → thiết kế Test Cases → sinh Test Data → viết Automation Scripts → chạy test → phân tích và sửa lỗi.
-- **📋 Manual & Automation Testing:** Hỗ trợ AI-RBT, test plan, traceability, Playwright, Selenium, Appium và API testing.
-- **🧠 26 Codex Skills chuyên biệt:** Codex tự chọn skill theo yêu cầu hoặc người dùng gọi trực tiếp bằng cú pháp `$skill-name`.
-- **🧭 Quy tắc QA nhất quán:** Áp dụng POM, locator strategy, smart waits, dữ liệu deterministic và delivery checklist.
-- **🌐 Khám phá UI thực tế:** Hỗ trợ inspect DOM, sinh locator ổn định và hạn chế việc đoán selector.
-- **🛠️ Self-fix Workflow:** Chạy test, đọc lỗi, sửa code và kiểm tra lại bằng lệnh test/lint/compile phù hợp.
-- **🇻🇳 Giao tiếp bằng tiếng Việt:** Hướng dẫn và báo cáo được tối ưu cho Tester Việt Nam.
+The Kit covers the testing process from analyzing requirements, designing test cases, generating test data, building frameworks, writing automation scripts, testing APIs, handling flaky tests to integrating Jira/Xray.
 
 ---
 
-## 📂 Cấu Trúc Thư Mục Chính
+## 🌟 Outstanding Features
+
+- **🔁 End-to-End AI Process:** Analyze Requirements → design Test Cases → generate Test Data → write Automation Scripts → run tests → analyze and fix errors.
+- **📋 Manual & Automation Testing:** Supports AI-RBT, test plan, traceability, Playwright, Selenium, Appium and API testing.
+- **🧠 26 Codex Special skills:** Codex self-select skills as required or users can call directly using the syntax `$skill-name`.
+- **🧭 Consistent QA Rules:** Apply POM, locator strategy, smart waits, deterministic data and delivery checklist.
+- **🌐 Explore real UI:** Supports DOM inspection, generates stable locators and limits selector guessing.
+- **🛠️ Self-fix Workflow:** Run tests, read errors, fix code and retest with appropriate test/lint/compile commands.
+- **🇻🇳 Communicate in English:** Instructions and reports are optimized for English-speaking testers.
+
+---
+
+## 📂 Main Directory Structure
 
 ```text
 codex-testing-kit/
 ├── .agents/
-│   ├── rules/              # 7 bộ quy tắc QA và automation
+│   ├── rules/              # 7 sets of QA and automation rules
 │   └── skills/             # 26 Codex skills/workflows
 ├── plans/
-│   ├── manual/             # Quy trình Manual Testing AI-RBT 6 bước
-│   ├── automation/         # Quy trình Automation Testing 6 bước
-│   └── cross-module/       # Cross-module và ma trận tổ hợp
-├── prompt_templates/       # Prompt mẫu dùng nhanh
-├── AGENTS.md               # Chỉ dẫn cấp repository cho Codex
+│   ├── manual/             # Process Manual Testing AI-RBT 6 steps
+│   ├── automation/         # Automation Testing 6-step process
+│   └── cross-module/       # Cross-module and combination matrix
+├── prompt_templates/       # Quick sample prompt
+├── AGENTS.md               # Repository-level instructions for Codex
 └── README.md
 ```
 
-### `AGENTS.md` — Chỉ Dẫn Chung Cho Codex
+### `AGENTS.md` — General Instructions for Codex
 
-Codex tự đọc `AGENTS.md` trước khi làm việc trong repository. File này quy định:
+Codex reads `AGENTS.md` itself before working in the repository. This file specifies:
 
-- Khi nào cần dùng repository skills trong `.agents/skills`.
-- Rule nào cần đọc cho Playwright, Selenium, Appium, API, locator và test data.
-- Cách tương thích với các tên tool cũ còn tồn tại trong tài liệu đã migrate.
-- Quy ước giao tiếp, bảo toàn trạng thái Git và cách kiểm chứng automation code.
+- When to use repository skills in `.agents/skills`.
+- Which rules need to be read for Playwright, Selenium, Appium, API, locator and test data.
+- Compatibility method with old tool names remaining in migrated documents.
+- Communication conventions, preserving Git state, and how to verify automation code.
 
-Nếu dự án có thêm `AGENTS.md` hoặc `AGENTS.override.md` trong thư mục con, chỉ dẫn gần thư mục đang làm việc hơn sẽ có độ ưu tiên cao hơn.
+If the project has `AGENTS.md` or `AGENTS.override.md` in subfolders, the index closer to the working directory will have higher priority.
 
-### `.agents/skills/` — Codex Skills Và Workflows
+### `.agents/skills/` — Codex Skills And Workflows
 
-Mỗi skill là một thư mục chứa `SKILL.md` với `name`, `description`, hướng dẫn thực thi và tài nguyên liên quan. Codex có thể kích hoạt skill theo hai cách:
+Each skill is a folder containing `SKILL.md` with `name`, `description`, implementation instructions and related resources. Codex can activate skills in two ways:
 
-1. **Gọi trực tiếp:** Gõ `$` và chọn skill, hoặc viết `$skill-name` trong prompt.
-2. **Tự động:** Codex chọn skill khi yêu cầu khớp với phần `description`.
+1. **Direct call:** Type `$` and select skill, or write `$skill-name` in the prompt.
+2. **Automatically:** Codex selects skill when the request matches the `description` section.
 
-Một số workflow chính:
+Some main workflows:
 
-| Skill | Mục đích |
+| Skills | Purpose |
 |-------|----------|
-| `$generate-requirements-from-website` | Phân tích website và sinh Requirements |
-| `$analyze-requirement-document` | Phân tích Jira ticket, user story hoặc tài liệu yêu cầu |
-| `$generate-testcases-from-requirements` | Sinh test cases nhanh — QUICK mode |
-| `$generate-manual-testcases-rbt` | Sinh test cases theo AI-RBT đầy đủ |
-| `$generate-application-test-plan` | Khám phá ứng dụng và sinh test plan |
-| `$generate-automation-framework` | Scaffold framework Playwright, Selenium hoặc Appium |
-| `$generate-automation-from-testcases` | Chuyển manual test cases thành automation scripts |
-| `$generate-automation-from-ui-flow` | Sinh automation từ UI flow và DOM thực tế |
-| `$generate-api-tests-from-swagger` | Sinh API tests từ Swagger/OpenAPI |
-| `$generate-locator` | Sinh locator ổn định cho UI element |
-| `$generate-test-data` | Sinh test data có cấu trúc và traceable |
-| `$analyze-flaky-tests` | Phân tích hoặc khắc phục flaky tests |
-| `$generate-cross-module-test-plan` | Sinh module map và ma trận tổ hợp |
-| `$generate-combinatorial-test-data` | Sinh dữ liệu cho ma trận cross-module |
-| `$fetch-jira-requirements` | Lấy Requirements/User Stories từ Jira |
-| `$import-test-results-xray` | Đẩy kết quả automation lên Xray |
+| `$generate-requirements-from-website` | Analyze website and generate Requirements |
+| `$analyze-requirement-document` | Analyze Jira tickets, user stories or requirements documents |
+| `$generate-testcases-from-requirements` | Generate test cases quickly — QUICK mode |
+| `$generate-manual-testcases-rbt` | Generate test cases according to AI-RBT fully |
+| `$generate-application-test-plan` | Explore applications and create test plans |
+| `$generate-automation-framework` | Scaffold framework Playwright, Selenium or Appium |
+| `$generate-automation-from-testcases` | Convert manual test cases into automation scripts |
+| `$generate-automation-from-ui-flow` | Generate automation from UI flow and actual DOM |
+| `$generate-api-tests-from-swagger` | Generate API tests from Swagger/OpenAPI |
+| `$generate-locator` | Generate stable locator for UI element |
+| `$generate-test-data` | Generate structured and traceable test data |
+| `$analyze-flaky-tests` | Analyze or fix flaky tests |
+| `$generate-cross-module-test-plan` | Generate map module and combination matrix |
+| `$generate-combinatorial-test-data` | Generate data for cross-module matrix |
+| `$fetch-jira-requirements` | Get Requirements/User Stories from Jira |
+| `$import-test-results-xray` | Push automation results to Xray |
 
-Ngoài các workflow trên, repository còn có các skill nền tảng như `$qa-automation-engineer`, `$rbt-manual-testing`, `$requirements-analyzer`, `$framework-architect`, `$ui-debug-agent`, `$smart-locator-agent`, `$locator-healer-agent`, `$test-data-generator`, `$flaky-test-analyzer` và `$jira-integration`.
+In addition to the above workflows, the repository also has foundational skills such as `$qa-automation-engineer`, `$rbt-manual-testing`, `$requirements-analyzer`, `$framework-architect`, `$ui-debug-agent`, `$smart-locator-agent`, `$locator-healer-agent`, `$test-data-generator`, `$flaky-test-analyzer` and `$jira-integration`.
 
-### `.agents/rules/` — Quy Tắc Bắt Buộc
+### `.agents/rules/` — Mandatory Rules
 
-| File | Phạm vi |
+| File | Scope |
 |------|---------|
-| `automation_rules.md` | Quy ước automation, POM, naming và test data |
-| `api_rules.md` | Quy tắc kiểm thử API Automation và OWASP Security Checklist |
-| `locator_strategy.md` | Thứ tự ưu tiên locator ổn định |
-| `playwright_rules.md` | Quy tắc riêng cho Playwright |
-| `selenium_rules.md` | Quy tắc riêng cho Selenium |
-| `appium_rules.md` | Quy tắc riêng cho Appium |
-| `delivery_checklist.md` | Checklist kiểm chứng trước khi bàn giao |
+| `automation_rules.md` | Automation conventions, POM, naming and test data |
+| `api_rules.md` | API Automation Testing Rules and OWASP Security Checklist |
+| `locator_strategy.md` | Stable locator priority order |
+| `playwright_rules.md` | Separate rules for Playwright |
+| `selenium_rules.md` | Separate rules for Selenium |
+| `appium_rules.md` | Separate rules for Appium |
+| `delivery_checklist.md` | Checklist to verify before handover |
 
-Các rule này không phải slash commands. `AGENTS.md` và từng skill sẽ hướng dẫn Codex đọc đúng rule cần thiết cho tác vụ hiện tại.
+These rules are not slash commands. `AGENTS.md` and each skill will instruct Codex to read the correct rules needed for the current task.
 
 ---
 
-## 🗺️ `plans/` — Quy Trình Chuyên Sâu
+## 🗺️ `plans/` — In-Depth Process
 
-Dùng `plans/` khi tác vụ phức tạp và cần thực hiện tuần tự trong cùng một cuộc hội thoại.
+Use `plans/` when tasks are complex and need to be performed sequentially within the same conversation.
 
-| Plan | Mô tả | Bắt đầu nhanh |
+| Plan | Description | Quick Start |
 |------|-------|---------------|
-| `plans/manual/` | Sinh Manual Test Cases theo quy trình **AI-RBT 6 bước** | [`plans/manual/QUICK_START.md`](plans/manual/QUICK_START.md) |
-| `plans/automation/` | Sinh Automation Scripts theo quy trình context → review | [`plans/automation/QUICK_START.md`](plans/automation/QUICK_START.md) |
-| `plans/cross-module/` | Phân tích nhiều module và sinh ma trận Pairwise/Cartesian | [`plans/cross-module/QUICK_START.md`](plans/cross-module/QUICK_START.md) |
+| `plans/manual/` | Generate Manual Test Cases according to the 6-step **AI-RBT process** | [`plans/manual/QUICK_START.md`](plans/manual/QUICK_START.md) |
+| `plans/automation/` | Generate Automation Scripts according to the context → review | process [`plans/automation/QUICK_START.md`](plans/automation/QUICK_START.md) |
+| `plans/cross-module/` | Analyze multiple modules and generate Pairwise/Cartesian matrices | [`plans/cross-module/QUICK_START.md`](plans/cross-module/QUICK_START.md) |
 
-**Cách dùng:** Mở file `QUICK_START.md` phù hợp, cung cấp input và thực hiện tuần tự các checkpoint. Với Codex, ưu tiên gọi skill tương ứng bằng `$kebab-case`.
+**How to use:** Open the appropriate file `QUICK_START.md`, provide input and execute checkpoints sequentially. With Codex, priority is given to calling the corresponding skill with `$kebab-case`.
 
 ---
 
-## 📝 `prompt_templates/` — Prompt Mẫu Dùng Nhanh
+## 📝 `prompt_templates/` — Quick Sample Prompt
 
-Dùng cho tác vụ đơn lẻ: mở prompt → thay nội dung trong `[...]` → paste vào Codex → gửi.
+Used for single tasks: open prompt → change content in `[...]` → paste into Codex → send.
 
 | # | Prompt | Codex skill |
 |---|--------|-------------|
@@ -124,75 +124,75 @@ Dùng cho tác vụ đơn lẻ: mở prompt → thay nội dung trong `[...]` �
 | 08 | `prompt_08_analyze_flaky_tests.txt` | `$analyze-flaky-tests` |
 | 09 | `prompt_09_generate_api_tests.txt` | `$generate-api-tests-from-swagger` |
 
-> Các prompt đã dùng sẵn cú pháp Codex `$kebab-case`. Hãy giữ nguyên dòng gọi skill ở đầu file khi copy prompt vào Codex.
+> Prompts already use the syntax Codex `$kebab-case`. Please keep the skill call line at the beginning of the file when copying the prompt into Codex.
 
 ---
 
-## ✳️ Hướng Dẫn Sử Dụng Với Codex
+## ✳️ Instructions for Use with Codex
 
-### Cách 1: Codex App
+### Method 1: Codex App
 
-1. Clone repository này hoặc copy `.agents/`, `AGENTS.md`, `plans/` và `prompt_templates/` vào thư mục gốc của dự án cần test.
-2. Mở **Codex App** và chọn thư mục dự án.
-3. Tạo thread ở chế độ **Local**.
-4. Gọi skill trực tiếp trong prompt, ví dụ:
+1. Clone this repository or copy `.agents/`, `AGENTS.md`, `plans/` and `prompt_templates/` to the root directory of the required project test. test.
+2. Open **Codex App** and select the project folder.
+3. Create thread in **Local**mode.
+4. Call the skill directly in the prompt, for example:
 
    ```text
    $generate-manual-testcases-rbt
 
-   Hãy sinh test cases cho requirement trong file requirements/login.md.
+   Generate test cases for the requirement in the file requirements/login.md.
    ```
 
-Codex sẽ đọc `AGENTS.md`, tải `SKILL.md` liên quan và thực hiện workflow.
+Codex will read `AGENTS.md`, download the related `SKILL.md` and execute the workflow.
 
-### Cách 2: Codex CLI
+### Method 2: Codex CLI
 
-1. Mở terminal tại thư mục dự án đã chứa `.agents/` và `AGENTS.md`.
-2. Khởi chạy Codex:
+1. Open terminal in the project directory that contains `.agents/` and `AGENTS.md`.
+2. Launch Codex:
 
    ```bash
    codex
    ```
 
-3. Gõ `$` để chọn skill hoặc dùng `/skills` để xem danh sách skills.
-4. Gửi yêu cầu kèm skill cần dùng:
+3. Type `$` to select a skill or use `/skills` to view the list of skills.
+4. Send request with required skills:
 
    ```text
    $generate-automation-from-testcases
 
-   Chuyển các test cases trong testcases/login.md thành Playwright TypeScript.
+   Convert test cases in testcases/login.md to Playwright TypeScript.
    ```
 
-### Cách 3: Codex IDE Extension
+### Method 3: Codex IDE Extension
 
-1. Cài Codex extension cho VS Code hoặc IDE được hỗ trợ.
-2. Mở dự án đã chứa `.agents/` và `AGENTS.md`.
-3. Đăng nhập bằng tài khoản ChatGPT hoặc OpenAI API key.
-4. Mở Codex panel và gọi skill bằng `$skill-name` như trong Codex App/CLI.
+1. Install Codex extension for VS Code or supported IDE.
+2. Open the project that contains `.agents/` and `AGENTS.md`.
+3. Log in with account ChatGPT or OpenAI API key.
+4. Open the Codex panel and call the skill using `$skill-name` as in the Codex App/CLI.
 
-### Cách 4: Để Codex Tự Chọn Skill
+### Method 4: Let Codex Choose Skill
 
-Không bắt buộc phải nhớ tên skill. Bạn có thể mô tả mục tiêu bằng ngôn ngữ tự nhiên:
+You don't have to remember the skill name. You can describe the goal in natural language:
 
 ```text
-Phân tích file Swagger này, sinh test cases API và automation scripts bằng Playwright API.
+Analyze this Swagger file, generate API test cases and automation scripts using Playwright API.
 ```
 
-Codex sẽ đối chiếu yêu cầu với `description` của các skills để chọn workflow phù hợp. Khi cần kiểm soát chính xác workflow, nên gọi skill trực tiếp bằng `$skill-name`.
+Codex will compare the skills' requirements with `description` to choose the appropriate workflow. When you need precise control over the workflow, you should call the skill directly with `$skill-name`.
 
 ---
 
-## 🔄 Mapping Từ Cú Pháp Cũ Sang Codex
+## 🔄 Mapping From Old Syntax To Codex
 
-| Thành phần | Cú pháp cũ | Codex |
+| Ingredients | Old syntax | Codex |
 |------------|------------|-------|
-| Chỉ dẫn repository | `GEMINI.md` hoặc `CLAUDE.md` | `AGENTS.md` |
-| Workflow | `.agent/workflows/*.md` hoặc `.claude/commands/*.md` | `.agents/skills/<skill-name>/SKILL.md` |
-| Quy tắc QA | `.agent/rules/` | `.agents/rules/` |
-| Gọi workflow | `/generate_automation_from_testcases` | `$generate-automation-from-testcases` |
+| Repository instructions | `GEMINI.md` or `CLAUDE.md` | `AGENTS.md` |
+| Workflow | `.agent/workflows/*.md` or `.claude/commands/*.md` | `.agents/skills/<skill-name>/SKILL.md` |
+| QA Rules | `.agent/rules/` | `.agents/rules/` |
+| Call workflow | `/generate_automation_from_testcases` | `$generate-automation-from-testcases` |
 | Naming | `snake_case` | `kebab-case` |
 
-Ví dụ mapping đầy đủ:
+Full mapping example:
 
 ```text
 /generate_manual_testcases_rbt
@@ -200,11 +200,11 @@ Ví dụ mapping đầy đủ:
 → .agents/skills/generate-manual-testcases-rbt/SKILL.md
 ```
 
-Codex không cần một thư mục `commands/` riêng cho các workflow của Kit này; mỗi workflow được đóng gói trực tiếp dưới dạng repository skill.
+Codex does not need a separate `commands/` folder for this Kit's workflows; Each workflow is packaged directly as a skill repository.
 
 ---
 
-## ✅ Gợi Ý Workflow
+## ✅ Suggested Workflow
 
 ### Manual Testing
 
@@ -219,7 +219,7 @@ $generate-requirements-from-website
 ```text
 $generate-automation-framework
 → $generate-automation-from-testcases
-→ $analyze-flaky-tests (khi cần)
+→ $analyze-flaky-tests (when needed)
 ```
 
 ### Cross-Module Testing
@@ -235,37 +235,37 @@ $generate-cross-module-test-plan
 
 ```text
 $fetch-jira-requirements
-→ thực thi workflow testing phù hợp
+→ implement appropriate testing workflow
 → $import-test-results-xray
 ```
 
 ---
 
-## 📚 Tài Liệu Codex Chính Thức
+## 📚 Official Document Codex
 
 - [Agent Skills](https://developers.openai.com/codex/skills)
-- [Custom instructions với AGENTS.md](https://developers.openai.com/codex/guides/agents-md)
+- [Custom instructions with AGENTS.md](https://developers.openai.com/codex/guides/agents-md)
 - [Codex App](https://developers.openai.com/codex/app)
 - [Codex CLI](https://developers.openai.com/codex/cli)
 - [Codex IDE Extension](https://developers.openai.com/codex/ide)
 
 ---
 
-## 🤝 Hỗ Trợ & Đóng Góp
+## 🤝 Support & Contribute
 
-- Nếu gặp khó khăn hoặc muốn đóng góp, hãy tạo **Issue** hoặc **Pull Request**.
-- Tham gia cộng đồng **Anh Tester** để trao đổi về Manual Testing và Automation Testing:
+- If you have difficulty or want to contribute, create **Issue** or **Pull Request**.
+- Join the **Anh Tester** community to discuss Manual Testing and Automation Testing:
   - 📘 **Fanpage Facebook:** [Anh Tester](https://www.facebook.com/anhtester)
-  - 👥 **Group Facebook Automation:** [Cộng đồng Automation Testing](https://www.facebook.com/groups/automationtest)
-  - 👥 **Group Facebook Manual:** [Cộng đồng Manual Testing](https://www.facebook.com/groups/manualtest)
-  - ✈️ **Telegram Automation:** [Cộng đồng Automation Testing](https://t.me/+kSUGJ3pVvxkyZWU1)
-  - ✈️ **Telegram Manual:** [Cộng đồng Manual Testing](https://t.me/+8eChRz7OVqliZWRl)
+  - 👥 **Group Facebook Automation:** [Community Automation Testing](https://www.facebook.com/groups/automationtest)
+  - 👥 **Group Facebook Manual:** [Manual Testing Community](https://www.facebook.com/groups/manualtest)
+  - ✈️ **Telegram Automation:** [Automation Testing Community](https://t.me/+kSUGJ3pVvxkyZWU1)
+  - ✈️ **Telegram Manual:** [Manual Testing Community](https://t.me/+8eChRz7OVqliZWRl)
 
 ---
 
 ## 📄 License
 
-Dự án được phân phối theo giấy phép nguồn mở **[MIT License](LICENSE)**.
+Distributed project under the open source license **[MIT License](LICENSE)**.
 
 ---
 

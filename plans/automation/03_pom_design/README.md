@@ -1,35 +1,35 @@
-# Bước 3: Thiết kế cấu trúc POM (POM Design)
+# Step 3: Structural design POM (POM Design)
 
-**Workflow:** `$generate-automation-from-testcases` (tiếp tục)
+**Workflow:** `$generate-automation-from-testcases` (continued)
 **Skill:** `$qa-automation-engineer`
 
 ---
 
-## Mục đích
+## Purpose
 
-Sau khi AI đã thu thập locators từ DOM thật ở Bước 2, bước này hướng dẫn AI định hình các **Class Page** theo chuẩn POM. Mục tiêu là phân bổ đúng file, tên hàm có ý nghĩa rõ ràng **trước khi** cài logic test.
+After AI has collected locators from the real DOM in Step 2, this step guides AI to shape the **Class Page** according to POM standard. The goal is to allocate the correct file and function name with a clear meaning **before** installs the test logic.
 
-## Cách sử dụng
+## How to use
 
-1. Đảm bảo đã review và xác nhận locators từ Bước 2.
-2. Gửi file `prompt.txt` cho AI.
-3. AI sẽ phác thảo:
-   - Tên class Page + file path
-   - Locator declarations (từ Bước 2)
+1. Make sure to review and confirm the locators from Step 2.
+2. Send file `prompt.txt` to AI.
+3. AI will outline:
+   - Page class name + file path
+   - Locator declarations (from Step 2)
    - Method signatures + body
-4. Review kiến trúc POM → sang Bước 4.
+4. Review architecture POM → go to Step 4.
 
-## Quy tắc đặt tên
+## Naming rules
 
-| Thành phần | Quy tắc | Ví dụ |
+| Ingredients | Rules | Example |
 |---|---|---|
-| **Class name** | PascalCase + hậu tố `Page` | `LoginPage`, `CustomerFormPage` |
-| **Locator** | camelCase, mô tả element | `emailInput`, `submitButton` |
-| **Method** | camelCase, mô tả hành động nghiệp vụ | `fillLoginForm()`, `verifySuccessToast()` |
-| **File** | Theo convention framework | `LoginPage.ts` / `LoginPage.java` |
+| **Class name** | PascalCase + suffix `Page` | `LoginPage`, `CustomerFormPage` |
+| **Locator** | camelCase, element description | `emailInput`, `submitButton` |
+| **Method** | camelCase, describes business actions | `fillLoginForm()`, `verifySuccessToast()` |
+| **File** | According to convention framework | `LoginPage.ts` / `LoginPage.java` |
 
-## Lưu ý
+## Note
 
-- Bước này chỉ thiết kế **Page classes**, CHƯA sinh test script.
-- Method nên return `this` hoặc target Page (fluent pattern) để chain được.
-- Tuân thủ quy tắc trong `.agents/rules/automation_rules.md`.
+- This step only designs **Page classes**, NOT generating test scripts.
+- Method should return `this` or target Page (fluent pattern) to chain.
+- Comply with the rules in `.agents/rules/automation_rules.md`.

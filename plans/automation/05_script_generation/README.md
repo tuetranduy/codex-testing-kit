@@ -1,45 +1,45 @@
-# Bước 5: Sinh mã Automation (Script Generation)
+# Step 5: Automation code generation (Script Generation)
 
-**Workflow:** `$generate-automation-from-testcases` (tiếp tục)
+**Workflow:** `$generate-automation-from-testcases` (continued)
 **Skill:** `$qa-automation-engineer`
 
 ---
 
-## Mục đích
+## Purpose
 
-Bước cốt lõi — AI kết hợp POM (Bước 3) và Data Strategy (Bước 4) để sinh file Test script hoàn chỉnh, chạy test, và tự sửa nếu fail.
+Core step — AI combines POM (Step 3) and Data Strategy (Step 4) to generate a complete Test script file, run the test, and self-correct if fail. fail.
 
-## Cách sử dụng
+## How to use
 
-1. Gửi file `prompt.txt` cho AI.
-2. AI sẽ:
-   - Sinh file Test script hoàn chỉnh
-   - **Tự chạy test** bằng terminal
-   - Nếu fail → **tự đọc log, tự sửa, tự chạy lại**
-   - Lặp đến khi PASS ổn định
-3. Khi test PASS → sang Bước 6.
+1. Send file `prompt.txt` to AI.
+2. WHO will:
+   - Generate a complete Test script file
+   - **Automatically run the test** using the terminal
+   - If it fails → **self-read log, self-correct, self-rerun**
+   - Repeat until PASS is stable
+3. When testing PASS → go to Step 6.
 
 ## Code Pattern: Arrange → Act → Assert
 
 ```
-Arrange: Setup data, khởi tạo pages
-Act:     Thực hiện hành động
-Assert:  Kiểm tra kết quả
+Arrange: Setup data, initialize pages
+Act: Perform action
+Assert: Check results
 ```
 
-## Self-fix Loop (Tự sửa)
+## Self-fix Loop
 
-AI thực hiện vòng lặp:
+WHO performs the loop:
 ```
-Sinh code → Chạy test → FAIL?
-    ├── Đọc error log
-    ├── Phân tích root cause
-    ├── Sửa code
-    └── Chạy lại → PASS? → DONE ✅
+Generate code → Run test → FAIL?
+    ├── Read error log
+    ├── Analyze root cause
+    ├── Edit code
+    └── Run again → PASS? → DONE ✅
 ```
 
-## Lưu ý
+## Note
 
-- AI sẽ **không hỏi user** trong quá trình self-fix (trừ khi gặp business rule mâu thuẫn).
-- Smart Waits bắt buộc — xem `.agents/rules/playwright_rules.md` hoặc `.agents/rules/selenium_rules.md`.
-- Mỗi test case phải có **assertion rõ ràng** ở cuối.
+- AI will **not ask user** during the self-fix process (unless it encounters conflicting business rules).
+- Required Smart Waits — see `.agents/rules/playwright_rules.md` or `.agents/rules/selenium_rules.md`.
+- Every test case must have a clear **assertion** at the end.

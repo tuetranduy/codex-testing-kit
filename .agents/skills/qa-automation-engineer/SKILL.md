@@ -1,6 +1,6 @@
 ---
 name: qa-automation-engineer
-description: Skill hỗ trợ agent thực hiện các tác vụ QA automation testing bao gồm generate test cases, automation scripts, API tests, locators, phân tích flaky tests, và tạo test data.
+description: Skill that supports agents in performing QA automation testing tasks including generating test cases, automation scripts, API tests, locators, analyzing flaky tests, and creating test data.
 ---
 
 # QA Automation Engineer
@@ -47,7 +47,7 @@ Typical prompts include:
 - Generate Selenium automation from test case
 - Generate automation from UI steps
 - Generate API tests from Swagger
-- Generate regression suite → _(redirect sang `$generate-application-test-plan` hoặc `$generate-manual-testcases-rbt`)_
+- Generate regression suite → _(redirect to `$generate-application-test-plan` or `$generate-manual-testcases-rbt`)_
 - Generate test data
 - Analyze flaky test
 - Generate locator for element
@@ -61,16 +61,16 @@ When the user request matches a specific task, select the appropriate workflow s
 
 ### Generate test cases from requirements
 
-> **Delegate:** Tác vụ này thuộc skill **`$rbt-manual-testing`** — không phải `$qa-automation-engineer`.
+> **Delegate:** This action belongs to skill **`$rbt-manual-testing`** — not `$qa-automation-engineer`.
 
-Use workflow: `$generate-testcases-from-requirements` (QUICK mode) hoặc `$generate-manual-testcases-rbt` (FULL RBT mode).
+Use workflow: `$generate-testcases-from-requirements` (QUICK mode) or `$generate-manual-testcases-rbt` (FULL RBT mode).
 
 Triggers when user asks:
 
 - generate test cases → **delegate to `$rbt-manual-testing` (QUICK mode)**
 - write manual test cases → **delegate to `$rbt-manual-testing` (QUICK mode)**
 - test scenarios from requirement → **delegate to `$rbt-manual-testing` (QUICK mode)**
-- sinh test cases đầy đủ / quy trình 6 bước → **delegate to `$rbt-manual-testing` (FULL RBT mode)**
+- generate full test cases / 6-step process → **delegate to `$rbt-manual-testing` (FULL RBT mode)**
 
 ---
 
@@ -124,17 +124,17 @@ Triggers when user asks:
 
 Use workflow: `$generate-cross-module-test-plan`
 
-> Workflow dành cho **tính năng phức tạp đi qua nhiều modules nối tiếp**. Sinh Data Flow Map + Ma trận kết hợp đa chiều (Pairwise / Business-critical / Full Cartesian).
+> Workflow for **complex features go through many serial modules**. Generate Data Flow Map + Multidimensional combination matrix (Pairwise / Business-critical / Full Cartesian).
 
 Triggers when user asks:
 
-- phân tích tính năng cross-module
-- test nhiều module liên kết
-- sinh ma trận kết hợp / combinatorial matrix
-- test tính năng có nhiều điều kiện kết hợp
+- analyze cross-module features
+- test multiple linked modules
+- generate combination matrix / combinatorial matrix
+- test features with multiple combination conditions
 - analyze multi-module feature
 - pairwise testing
-- decision table đa chiều / nhiều chiều
+- multi-dimensional / multi-dimensional decision table
 
 ---
 
@@ -142,21 +142,21 @@ Triggers when user asks:
 
 Use workflow: `$generate-combinatorial-test-data`
 
-> Sinh test data cho ma trận kết hợp. Hỗ trợ 2 modes: **GENERATE** (sinh offline) và **PIPELINE** (chạy thật trên browser qua N modules).
+> Generate test data for combination matrix. Supports 2 modes: **GENERATE** (runs offline) and **PIPELINE** (runs in real browser via N modules).
 
 Triggers when user asks:
 
-- sinh data cho ma trận kết hợp
-- tạo test data cho combinatorial matrix
-- chạy pipeline tạo data qua nhiều module
+- generate data for combination matrix
+- generate test data for combinatorial matrix
+- run data generation pipeline through multiple modules
 - generate combinatorial test data
-- setup data cho cross-module test
+- setup data for cross-module testing
 
 ---
 
 ### Generate regression suite
 
-> **Không có workflow riêng.** Dùng `$generate-application-test-plan` (Mode PLAN) hoặc `$generate-manual-testcases-rbt` (FULL RBT) tùy theo input.
+> **No separate workflow.** Use `$generate-application-test-plan` (Mode PLAN) or `$generate-manual-testcases-rbt` (FULL RBT) depending on input.
 
 Triggers when user asks:
 
@@ -167,7 +167,7 @@ Triggers when user asks:
 
 ### Generate automation framework
 
-> **Delegate:** Tác vụ này sử dụng skill **`$framework-architect`** để thiết kế framework.
+> **Delegate:** This task uses the skill **`$framework-architect`** to design the framework.
 
 Use workflow: `$generate-automation-framework`
 
@@ -178,7 +178,7 @@ Triggers when user asks:
 - design Playwright framework
 - design Appium framework
 - scaffold automation project
-- thiết kế framework mới
+- new framework design
 
 ---
 
@@ -186,8 +186,8 @@ Triggers when user asks:
 
 Use workflow: `$generate-application-test-plan`
 
-> Workflow này có **2 modes**: PLAN (mặc định — chỉ test plan) và FULL (test plan + automation skeleton).
-> Khi user yêu cầu "full automation suite" hoặc "bootstrap automation" → tự động chọn Mode FULL.
+> This Workflow has **2 modes**: PLAN (default — test plan only) and FULL (test plan + automation skeleton).
+> When the user requests "full automation suite" or "bootstrap automation" → automatically selects Mode FULL.
 
 Triggers when user asks:
 
@@ -236,18 +236,18 @@ Triggers when user asks:
 
 ### Analyze requirement document
 
-> **Delegate:** Tác vụ này sử dụng skill **`$requirements-analyzer`** để phân tích requirement documents.
+> **Delegate:** This task uses skill **`$requirements-analyzer`** to analyze requirement documents.
 
 Use workflow: `$analyze-requirement-document`
 
-> Workflow chỉ **phân tích** requirement — KHÔNG sinh test cases. Output là tài liệu phân tích chi tiết gồm: AC breakdown, dependencies, ambiguities, risks.
+> Workflow only **analysis** requirement — DOES NOT generate test cases. Output is a detailed analysis document including: AC breakdown, dependencies, ambiguities, risks.
 
 Triggers when user asks:
 
-- phân tích requirement document
-- review yêu cầu / analyze this ticket
-- phân tích Jira ticket / requirement
-- tìm điểm mơ hồ trong requirement
+- analyze requirement document
+- review requirement / analyze this ticket
+- analyze Jira ticket / requirement
+- find ambiguities in requirements
 - analyze requirement / review requirement document
 
 ---
@@ -259,7 +259,7 @@ Use workflow: `$fetch-jira-requirements`
 Triggers when user asks:
 
 - fetch jira requirements
-- lấy requirement từ jira
+- get requirements from jira
 - get jira ticket
 - import user stories from jira
 
@@ -272,7 +272,7 @@ Use workflow: `$import-test-results-xray`
 Triggers when user asks:
 
 - push test results to xray
-- đẩy kết quả test lên xray
+- push test results to xray
 - import test execution to jira
 - upload playwright results to xray
 
@@ -339,9 +339,9 @@ The agent may consult additional documentation in the `references/` folder:
 - `TEST_STRATEGY.md` — Testing objectives, scope, execution plan
 - `PROMPT_TEMPLATES.md` — Reusable prompt templates for common QA tasks
 
-External references (thay thế cho các file đã gộp):
+External references (replace merged files):
 
-- `plans/automation/project_architecture/README.md` — Repository structure & project architecture (thay thế REPOSITORY_MAP.md)
+- `plans/automation/project_architecture/README.md` — Repository structure & project architecture (replaces REPOSITORY_MAP.md)
 - `.agents/rules/delivery_checklist.md` — Quality checklist / Definition of Done
 
 ---

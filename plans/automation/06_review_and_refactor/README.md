@@ -1,38 +1,38 @@
-# Bước 6: Kiểm duyệt & Tối ưu (Review & Refactoring)
+# Step 6: Review & Refactoring
 
-**Workflow:** `$generate-automation-from-testcases` (tiếp tục)
+**Workflow:** `$generate-automation-from-testcases` (continued)
 **Skill:** `$qa-automation-engineer`
 
 ---
 
-## Mục đích
+## Purpose
 
-Sau khi test chạy PASS, "dọn dẹp" code để đạt chuẩn **Clean Code** trước khi merge vào repository. Tránh code rác làm bẩn project.
+After testing, run PASS, "clean up" the code to meet **Clean Code** standards before merging into the repository. Avoid junk code that dirty the project.
 
-## Cách sử dụng
+## How to use
 
-1. Gửi file `prompt.txt` sau khi test đã PASS ở Bước 5.
-2. AI sẽ thực hiện:
-   - Xóa debug logs, commented code, unused variables
+1. Send file `prompt.txt` after testing PASS in Step 5.
+2. AI will do:
+   - Delete debug logs, commented code, unused variables
    - Review code quality
-   - Gắn CI/CD tags (smoke, regression...)
-3. Nhận code final → commit/merge.
+   - Attach CI/CD tags (smoke, regression...)
+3. Receive final code → commit/merge.
 
 ## Checklist Review
 
-| # | Kiểm tra | Trạng thái |
+| # | Check | Status |
 |---|---|---|
-| 1 | Không còn `console.log` / `System.out.println` | ☐ |
-| 2 | Không còn commented code | ☐ |
-| 3 | Không có unused variables/locators | ☐ |
-| 4 | Không có hard sleep | ☐ |
-| 5 | Assertions đầy đủ và chính xác | ☐ |
+| 1 | No more `console.log` / `System.out.println` | ☐ |
+| 2 | No more commented code | ☐ |
+| 3 | There are no unused variables/locators | ☐ |
+| 4 | No hard sleep | ☐ |
+| 5 | Complete and accurate Assertions | ☐ |
 | 6 | Test data unique, traceable | ☐ |
-| 7 | Mỗi test case độc lập | ☐ |
-| 8 | CI/CD tags đã gắn | ☐ |
+| 7 | Each test case is independent | ☐ |
+| 8 | CI/CD tags attached | ☐ |
 
-## Lưu ý
+## Note
 
-- Bước này có thể chạy tự động trong workflow One-Click (AI tự cleanup sau khi test PASS).
-- Nếu chạy thủ công, paste source code vào để AI review.
-- Code phải đạt tiêu chuẩn `.agents/rules/automation_rules.md` trước khi commit.
+- This step can run automatically in the One-Click workflow (AI automatically cleans up after PASS test).
+- If running manually, paste the source code for AI review.
+- Code must meet `.agents/rules/automation_rules.md` standards before committing.

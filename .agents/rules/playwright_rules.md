@@ -1,88 +1,88 @@
-# Quy Tắc Dành Riêng Cho Playwright
+# Rules Specific to Playwright
 
-> Áp dụng khi thiết lập và chạy automation với Playwright (TypeScript hoặc Java).
+> Applies when setting up and running automation with Playwright (TypeScript or Java).
 
-## 1. Thiết Lập Browser (BẮT BUỘC)
+## 1. Browser Setup (REQUIRED)
 
-- **Viewport debug:** Mọi quá trình debug UI bắt buộc chạy với viewport desktop: **`1920x1080`**.
-- **Playwright MCP — Resize bắt buộc:** Khi sử dụng Playwright MCP để debug UI, **LUÔN LUÔN** gọi `browser_resize(width=1920, height=1080)` **ngay sau khi mở browser** (sau lệnh `browser_navigate` đầu tiên). Đây là bước bắt buộc, không được bỏ qua.
+- **Viewport debug:** All UI debugging processes are required to run with the desktop viewport: **`1920x1080`**.
+- **Playwright MCP — Required resize:** When using Playwright MCP to debug UI, **ALWAYS** call `browser_resize(width=1920, height=1080)` **immediately after opening the browser** (after the first `browser_navigate` command). This is mandatory and must not be skipped.
   ```
-  Thứ tự bắt buộc:
-  1. browser_navigate(url) → mở trang
+  Required order:
+  1. browser_navigate(url) → open page
   2. browser_resize(width=1920, height=1080) → set viewport
-  3. browser_snapshot() hoặc browser_take_screenshot() → bắt đầu inspect
+  3. browser_snapshot() or browser_take_screenshot() → start inspect
   ```
-- **Headed mode:** Bắt buộc mở browser có hiển thị (headed) trong quá trình thiết lập và debug test.
-- **Headless mode:** Chỉ được phép sử dụng khi:
-  - Test đã debug PASS 100% trên headed mode
-  - Hoặc trong CI/CD pipeline mặc định
+- **Headed mode:** Required to open a browser with display (headed) during setup and debug test.
+- **Headless mode:** Only allowed to use when:
+  - Test has debug PASS 100% on headed mode
+  - Or in the default CI/CD pipeline
 
-## 2. Workflow Phát Triển & Tìm Element
+## 2. Development & Element Finding Workflow
 
-- Ưu tiên sử dụng **Playwright MCP** để mở browser và tương tác với trang đích.
-- **Inspect DOM thực tế:** Verify và capture selector trực tiếp từ browser DOM.
-- **TUYỆT ĐỐI KHÔNG:**
-  - Suy đoán locator
-  - Copy locator mù quáng từ code cũ mà không verify
-  - Dựa trên URL / tài liệu mà không xác nhận sự tồn tại trên UI thật
+- Priority for use **Playwright MCP** to open the browser and interact with the target page.
+- **Inspect actual DOM:** Verify and capture selector directly from browser DOM.
+- **ABSOLUTELY NOT:**
+  - Speculative locator
+  - Blindly copy locator from old code without verifying
+  - Based on URL / document without confirming existence on real UI
 
-## 3. Thứ Tự Ưu Tiên Locator Playwright
+## 3. Locator Priority Order Playwright
 
-Playwright cung cấp bộ locator semantic hướng người dùng. Ưu tiên sử dụng thay vì CSS/XPath:
+Playwright provides a user-oriented semantic locator. Preferably used instead of CSS/XPath:
 
-1. `getByRole()` — Tốt nhất cho semantic elements (button, link, heading...)
-2. `getByLabel()` — Tốt nhất cho form fields có label
-3. `getByPlaceholder()` — Tốt nhất cho inputs có placeholder text
-4. `getByText()` — Tốt nhất cho text content
-5. `getByTestId()` — Tốt nhất khi element có `data-testid`
-6. `locator("css")` — Fallback khi không có lựa chọn tốt hơn
+1. `getByRole()` — Best for semantic elements (buttons, links, headings...)
+2. `getByLabel()` — Best for form fields with labels
+3. `getByPlaceholder()` — Best for inputs with placeholder text
+4. `getByText()` — Good best for text content
+5. `getByTestId()` — Best when element has `data-testid`
+6. `locator("css")` — Fallback when there is no better option than
 
-Ví dụ:
+Example:
 ```typescript
-// Đúng — Semantic locator
-page.getByRole('button', { name: 'Đăng nhập' })
+// True — Semantic locator
+page.getByRole('button', { name: 'Login' })
 page.getByLabel('Email')
-page.getByPlaceholder('Nhập mật khẩu')
+page.getByPlaceholder('Enter password')
 
-// Sai — XPath/CSS thô khi có semantic thay thế
+// False — Raw XPath/CSS when there is alternative semantic
 page.locator('//button[@class="btn-login"]')
 page.locator('.form-input:nth-child(2)')
 ```
 
-## 4. Chiến Lược Chờ Đợi (Wait Strategy)
+## 4. Wait Strategy
 
-**NGHIÊM CẤM:**
+**NGHIEM PROHIBITED:**
 - `page.waitForTimeout()` — hard sleep
-- `await new Promise(r => setTimeout(r, N))` — tự tạo delay
-- Bất kỳ cách nào cố định thời gian chờ
+- `await new Promise(r => setTimeout(r, N))` — create your own delay
+- Any way to fix the wait time
 
-**SỬ DỤNG:**
-- Tận dụng auto-waiting mặc định của Playwright
+**USE:**
+- Take advantage of Playwright's default auto-waiting
 - Web-First Assertions:
   ```typescript
   await expect(locator).toBeVisible();
   await expect(locator).toBeEnabled();
-  await expect(locator).toHaveText('Thành công');
+  await expect(locator).toHaveText('Success');
   await expect(page).toHaveURL(/dashboard/);
   ```
-- Chỉ dùng `waitForSelector()` khi `expect()` không đáp ứng được yêu cầu đặc biệt
+- Only use `waitForSelector()` when `expect()` does not meet the special requirements
 
-## 5. Cấu Trúc Test
+## 5. Test Structure
 
 ```typescript
-test.describe('Tên Module', () => {
+test.describe('Module name', () => {
   test.beforeEach(async ({ page }) => {
     // Setup: navigate, login...
   });
 
-  test('mô tả hành vi cần test', async ({ page }) => {
-    // Arrange: khởi tạo page objects, data
-    // Act: thực hiện hành động
-    // Assert: kiểm tra kết quả
+  test('describe the behavior to be tested', async ({ page }) => {
+    // Arrange: initialization page objects, data
+    // Act: perform action
+    // Assert: check results
   });
 });
 ```
 
-- Mỗi test block phải có **assertion rõ ràng**
-- Sử dụng `test.describe` để nhóm test theo module
-- Sử dụng `beforeEach` / `afterEach` để setup / teardown
+- Each test block must have a clear **assertion**
+- Use `test.describe` to group tests by module
+- Use `beforeEach` / `afterEach` to setup / teardown

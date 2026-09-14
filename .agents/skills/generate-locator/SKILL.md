@@ -1,46 +1,46 @@
 ---
 name: generate-locator
-description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Selenium, Appium.
+description: Generates a stable locator for UI elements. Support Playwright, Selenium, Appium.
 ---
 
-# $generate-locator — Sinh Locator Ổn Định Cho UI Automation
+# $generate-locator — Generate Stable Locator for UI Automation
 
-> User cung cấp element cần tìm locator (mô tả, screenshot, URL, hoặc HTML snippet).
-> AI inspect DOM/UI hierarchy thực tế, sinh locator ổn định theo priority chuẩn, verify uniqueness, trả về kết quả.
+> User provides the element to find the locator (description, screenshot, URL, or HTML snippet).
+> AI inspects the actual DOM/UI hierarchy, generates stable locators according to standard priorities, verifies uniqueness, returns results.
 
-> **BẮT BUỘC (MANDATORY):** Trước khi bắt đầu, PHẢI nạp và đọc kỹ:
-> - **Skill:** `.agents/skills/smart-locator-agent/SKILL.md` — Quy trình sinh locator
-> - **Skill:** `.agents/skills/ui-debug-agent/SKILL.md` — Quy trình inspect DOM
-> - **Rule:** `.agents/rules/locator_strategy.md` — Bản đồ ưu tiên locator
-> - **Rule:** `.agents/rules/<framework>_rules.md` — Quy tắc riêng framework đang dùng
+> **REQUIRED (MANDATORY):** Before starting, MUST load and read carefully:
+> - **Skill:** `.agents/skills/smart-locator-agent/SKILL.md` — Locator generation process
+> - **Skill:** `.agents/skills/ui-debug-agent/SKILL.md` — DOM inspection process
+> - **Rule:** `.agents/rules/locator_strategy.md` — Locator priority map
+> - **Rule:** `.agents/rules/<framework>_rules.md` — Framework-specific rules using
 
 ---
 
-## Input cần từ User
+## Input needs to be from User
 
-| Input | Bắt buộc | Mô tả |
+| Input | Required | Description |
 |-------|----------|-------|
-| Mô tả element | ✅ | VD: "nút Login", "dropdown chọn Country", "ô nhập Email" |
-| URL trang chứa element | ✅ | Để AI navigate và inspect DOM thực tế |
-| Framework | ✅ | `playwright`, `selenium`, hoặc `appium` |
-| HTML snippet | ❌ | Nếu User đã có sẵn DOM context — AI dùng để phân tích nhanh |
-| Page class đích | ❌ | File Page class mà locator sẽ được thêm vào |
-| Login yêu cầu | ❌ | Nếu trang yêu cầu đăng nhập — User cho biết cách login |
+| Element description | ✅ | For example: "Login button", "Country selection dropdown", "Email input box" |
+| The page URL contains the | element ✅ | Let AI navigate and inspect the actual DOM |
+| Frameworks | ✅ | `playwright`, `selenium`, or `appium` |
+| HTML snippet | ❌ | If the User already has a DOM context — AI can be used for quick analysis |
+| Destination page class | ❌ | The Page class file to which the locator will be added |
+| Login required | ❌ | If the page requires login — User indicates how to login |
 
-> **Lưu ý về Login:** Nếu trang yêu cầu đăng nhập, User PHẢI chỉ rõ cách login (fixture, script, URL login...). AI KHÔNG ĐƯỢC tự đọc `.env` hay đoán credentials.
+> **Note about Login:** If the page requires login, User MUST specify how to login (fixture, script, login URL...). NO ONE MAY read `.env` themselves or guess credentials.
 
 ---
 
-## Các bước thực hiện
+## Steps to implement
 
-### Phase 1: Phân tích yêu cầu
+### Phase 1: Analyzing requirements
 
-1. **Hiểu element cần tìm** — Xác định rõ:
-   - **Loại element:** button, input, link, dropdown, dialog, table row, checkbox, radio...
-   - **Context:** Nằm trong page chính, dialog/modal, sidebar, table, iframe?
-   - **Thao tác:** click, fill, select, hover, verify text, verify visibility?
+1. **Understanding the element to look for** — Identify clearly:
+   - **Element type:** button, input, link, dropdown, dialog, table row, checkbox, radio...
+   - **Context:** Located in main page, dialog/modal, sidebar, table, iframe?
+   - **Operation:** click, fill, select, hover, verify text, verify visibility?
 
-2. **Xác định framework và đọc rules tương ứng:**
+2. **Define the framework and read the corresponding rules:**
 
    | Framework | Rule file |
    |-----------|-----------|
@@ -48,24 +48,24 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
    | Selenium | `.agents/rules/selenium_rules.md` |
    | Appium | `.agents/rules/appium_rules.md` |
 
-3. **Kiểm tra Page class hiện tại (nếu User chỉ định):**
-   - Đọc file Page class → biết locator đã có sẵn
-   - Tránh trùng lặp hoặc xung đột naming
+3. **Check the current Page class (if specified by the User):**
+   - Read the Page class file → know the locator is available
+   - Avoid duplication or naming conflicts
 
 ---
 
-### Phase 2: Inspect DOM / UI Hierarchy thực tế
+### Phase 2: Inspect the actual DOM / UI Hierarchy
 
-> ⚠️ **NGUYÊN TẮC BẤT DI BẤT DỊCH: KHÔNG BAO GIỜ ĐOÁN LOCATOR. PHẢI INSPECT THỰC TẾ.**
+> ⚠️ **IMPACT PRINCIPLES: NEVER GUESS THE LOCATOR. MUST INSPECT ACTUALITY.**
 
 #### 2A. Web (Playwright MCP)
 
-4. **Navigate đến trang chứa element:**
+4. **Navigate to page containing element:**
    ```
    browser_navigate(url=<target_url>)
    ```
 
-5. **Resize viewport (BẮT BUỘC):**
+5. **Resize viewport (REQUIRED):**
    ```
    browser_resize(width=1920, height=1080)
    ```
@@ -75,37 +75,37 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
    browser_snapshot()
    ```
 
-7. **Phân tích element trong snapshot:**
-   - Tìm ref element trong DOM tree
-   - Ghi lại **tất cả attributes có giá trị**: `role`, `aria-label`, `aria-labelledby`, `data-testid`, `data-test`, `data-qa`, `id`, `name`, `placeholder`, `type`, `href`, text content
-   - Ghi lại **parent context** (dialog? table? sidebar? iframe?)
+7. **Analyze element in snapshot:**
+   - Find ref element in DOM tree
+   - Record **all attributes with value**: `role`, `aria-label`, `aria-labelledby`, `data-testid`, `data-test`, `data-qa`, `id`, `name`, `placeholder`, `type`, `href`, text content
+   - Record **parent context** (dialog? table? sidebar? iframe?)
 
-8. **Nếu element bị ẩn** (dropdown menu, modal, tooltip...):
-   - Thực hiện action mở element: `browser_click(ref=<trigger>)`
-   - Capture lại: `browser_snapshot()`
+8. **If element is hidden** (dropdown menu, modal, tooltip...):
+   - Perform action to open element: `browser_click(ref=<trigger>)`
+   - Capture again: `browser_snapshot()`
 
 #### 2B. Mobile (Appium)
 
-4. **Dùng Appium Inspector** hoặc `page_source` để lấy UI hierarchy
-5. **Ghi lại attributes:** `accessibility-id`, `resource-id`, `content-desc`, `text`, `class`, `bounds`
-6. **Nếu element nằm trong scroll view** → scroll đến element trước khi inspect
+4. **Use Appium Inspector** or `page_source` to get UI hierarchy
+5. **Record attributes:** `accessibility-id`, `resource-id`, `content-desc`, `text`, `class`, `bounds`
+6. **If element is in scroll view** → scroll to element before inspect
 
 ---
 
-### Phase 3: Sinh locator theo Priority
+### Phase 3: Generate locator according to Priority
 
-9. **Áp dụng bản đồ ưu tiên (Master Priority Map):**
+9. **Apply Master Priority Map:**
 
-   | # | Loại | Khi nào dùng |
+   | # | Type | When to use |
    |---|------|-------------|
-   | 1 | Accessibility / Aria | Element có `role`, `aria-label` rõ ràng |
-   | 2 | Test attribute | Element có `data-testid`, `data-test`, `data-qa` |
-   | 3 | ID / name | Element có `id` hoặc `name` ổn định (không auto-generated) |
+   | 1 | Accessibility / Aria | Element has clear `role`, `aria-label` |
+   | 2 | Test attributes | Element has `data-testid`, `data-test`, `data-qa` |
+   | 3 | ID/name | Element has stable `id` or `name` (not auto-generated) |
    | 4 | Framework semantic | Playwright: `getByRole`, `getByLabel`... |
-   | 5 | CSS Selector | Dùng attribute cụ thể, tránh class động |
-   | 6 | XPath | Lựa chọn cuối cùng — chỉ dùng XPath tương đối |
+   | 5 | CSS Selector | Use specific attributes, avoid dynamic classes |
+   | 6 | XPath | Last option — only use relative XPath |
 
-10. **Sinh locator theo framework:**
+10. **Generate locator according to the framework:**
 
     **Playwright (TypeScript/JavaScript):**
     ```typescript
@@ -126,7 +126,7 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
     page.locator('#submit-button')
     page.locator('[data-testid="submit-btn"]')
 
-    // Priority 6: XPath (cuối cùng)
+    // Priority 6: XPath (last)
     page.locator('//button[@type="submit"]')
     ```
 
@@ -148,7 +148,7 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
     # Priority 5: CSS
     page.locator("#submit-button")
 
-    # Priority 6: XPath (cuối cùng)
+    # Priority 6: XPath (last)
     page.locator("//button[@type='submit']")
     ```
 
@@ -166,7 +166,7 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
     // Priority 4: CSS Selector
     driver.findElement(By.cssSelector("button.btn-primary[type='submit']"));
 
-    // Priority 5: XPath (cuối cùng)
+    // Priority 5: XPath (last)
     driver.findElement(By.xpath("//button[@type='submit']"));
     ```
 
@@ -184,7 +184,7 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
     // Priority 4: Class Chain (iOS)
     driver.findElement(AppiumBy.iOSClassChain("**/XCUIElementTypeButton[`label == 'Login'`]"));
 
-    // Priority 5: XPath (cuối cùng)
+    // Priority 5: XPath (last)
     driver.findElement(AppiumBy.xpath("//android.widget.Button[@text='Login']"));
     ```
 
@@ -192,7 +192,7 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
 
 ### Phase 4: Validate locator
 
-11. **Verify uniqueness — PHẢI match đúng 1 element:**
+11. **Verify uniqueness — MUST match exactly 1 element:**
 
     **Web (Playwright MCP):**
     ```
@@ -211,27 +211,27 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
     assert matches.size() == 1;
     ```
 
-12. **Verify visibility** — Element phải tương tác được:
-    - Không bị overlay bởi element khác
-    - Không ở trạng thái `hidden`, `display:none`, `visibility:hidden`
-    - Không nằm ngoài viewport (cần scroll)
+12. **Verify visibility** — Element must be interactive:
+    - Not overlayed by other elements
+    - Not in the state `hidden`, `display:none`, `visibility:hidden`
+    - Not outside the viewport (need to scroll)
 
-13. **Verify stability — Kiểm tra checklist:**
-    - [ ] Không dùng dynamic CSS class (VD: `css-1n2xyz`, `sc-bdnxRM`)
-    - [ ] Không dùng XPath tuyệt đối (VD: `//html/body/div[1]/div[2]/button`)
-    - [ ] Không dùng auto-generated ID (VD: `ember123`, `react-select-2-input`)
-    - [ ] Không dùng `nth-child` / `nth-of-type` khi có lựa chọn tốt hơn
-    - [ ] Sống sót qua page reload
-    - [ ] Ổn định trên nhiều trạng thái trang (loading, loaded, có data, không data)
+13. **Verify stability — Check the checklist:**
+    - [ ] Do not use dynamic CSS class (eg: `css-1n2xyz`, `sc-bdnxRM`)
+    - [ ] Do not use absolute XPath (eg: `//html/body/div[1]/div[2]/button`)
+    - [ ] Do not use auto-generated ID (eg: `ember123`, `react-select-2-input`)
+    - [ ] Do not use `nth-child` / `nth-of-type` when there is a better option
+    - [ ] Survive page reload
+    - [ ] Stable across many page states (loading, loaded, with data, without data)
 
 ---
 
-### Phase 5: Trả kết quả
+### Phase 5: Return results
 
-14. **Output Format — BẮT BUỘC cung cấp đầy đủ 3 phần:**
+14. **Output Format — REQUIRED to provide all 3 part:**
 
 ```markdown
-## Locator Result: [Mô tả element]
+## Locator Result: [Element description]
 
 **Framework:** [Playwright / Selenium / Appium]
 
@@ -239,45 +239,45 @@ description: Sinh locator ổn định cho UI element. Hỗ trợ Playwright, Se
 ```<language>
 // Locator code — copy-paste ready
 ```
-- **Loại:** [Role-based / Test ID / CSS / ...]
+- **Type:** [Role-based / Test ID / CSS / ...]
 - **Unique:** ✅ Match 1 element
-- **Stability:** ✅ Không dùng dynamic class / absolute xpath
+- **Stability:** ✅ Do not use dynamic class / absolute xpath
 
 ### 🔄 Fallback Locator
 ```<language>
-// Locator thay thế khi primary hỏng
+// Replacement Locator when primary fails
 ```
-- **Loại:** [CSS / XPath / ...]
-- **Khi nào dùng:** Khi primary locator bị break do DOM thay đổi
+- **Type:** [CSS / XPath / ...]
+- **When to use:** When the primary locator breaks due to DOM changes
 
 ### 💡 Reasoning
-- Giải thích tại sao chọn Primary locator này
-- Tại sao loại bỏ các candidate khác
-- Rủi ro tiềm ẩn (nếu có)
+- Explain why this Primary locator was selected
+- Why remove other candidates
+- Potential risks (if any)
 
-### 📋 Usage Example (nếu User yêu cầu)
+### 📋 Usage Example (if requested by the User)
 ```<language>
-// Ví dụ sử dụng locator trong test code
+// Example Use locator in test code
 ```
 ```
 
-15. **(Tùy chọn) Nếu User yêu cầu thêm vào Page class:**
-    - Thêm locator đúng vị trí trong Page class
-    - Đặt tên theo naming convention của project
-    - Tạo method sử dụng locator nếu cần
+15. **(Optional) If User requests to add Page class:**
+    - Add locator in correct position in Page class
+    - Name according to naming convention of project
+    - Create method using locator if necessary
 
 ---
 
-## Common Patterns (Tham khảo)
+## Common Patterns (Reference)
 
-### Scoping locator trong Dialog / Modal:
+### Scoping locator in Dialog / Modal:
 ```typescript
-// Playwright — scope vào dialog trước
+// Playwright — scope into previous dialog
 const dialog = page.getByRole('dialog');
 dialog.getByRole('button', { name: 'Confirm' }).click();
 ```
 ```java
-// Selenium — scope vào dialog
+// Selenium — scope into dialog
 WebElement dialog = driver.findElement(By.cssSelector("[role='dialog']"));
 dialog.findElement(By.cssSelector("button[data-testid='confirm']")).click();
 ```
@@ -295,38 +295,38 @@ page.locator(f"//a[normalize-space()='{text}']")
 
 ### Table row action:
 ```typescript
-// Playwright — filter row rồi interact
+// Playwright — filter row then interact
 const row = page.getByRole('row').filter({ hasText: 'John Doe' });
 row.getByRole('button', { name: 'Edit' }).click();
 ```
 ```java
-// Selenium — XPath relative trong table
+// Selenium — XPath relative in table
 driver.findElement(By.xpath("//tr[contains(., 'John Doe')]//button[text()='Edit']"));
 ```
 
 ---
 
-## NGHIÊM CẤM
+## STRICTLY PROHIBITED
 
-| ❌ Không được làm | ✅ Thay thế đúng |
+| ❌ Do not do | ✅ Correct replacement |
 |-------------------|-----------------|
-| Đoán locator không inspect DOM/UI | `browser_snapshot()` hoặc Appium Inspector trước |
-| Dùng CSS class động (`css-1n2xyz`, `sc-xxx`) | Dùng role, aria, data-testid, text |
-| Dùng XPath tuyệt đối (`//html/body/div[1]...`) | Dùng XPath tương đối với attribute |
-| Dùng auto-generated ID (`ember123`, `:r1:`) | Dùng stable attribute hoặc text |
-| Trả locator không verify uniqueness | Luôn verify match đúng 1 element |
-| Chỉ trả 1 locator, không có fallback | Trả Primary + Fallback + Reasoning |
-| Đọc `.env` để lấy credentials login | Hỏi User cách login hoặc dùng fixture có sẵn |
+| Guess the locator doesn't inspect DOM/UI | `browser_snapshot()` or Appium Inspector before |
+| Use dynamic CSS class (`css-1n2xyz`, `sc-xxx`) | Use role, aria, data-testid, text |
+| Use absolute XPath (`//html/body/div[1]...`) | Use relative XPath with attribute |
+| Use auto-generated ID (`ember123`, `:r1:`) | Use stable attribute or text |
+| Return locator does not verify uniqueness | Always verify match exactly 1 element |
+| Only pay for 1 locator, no fallback | Return Primary + Fallback + Reasoning |
+| Read `.env` to get login credentials | Ask the User how to login or use an existing fixture |
 
 ---
 
-## Checklist cuối
+## Final Checklist
 
-- [ ] Đã inspect DOM/UI hierarchy thực tế (không đoán)
-- [ ] Locator theo đúng priority: accessibility > test-id > id/name > semantic > css > xpath
-- [ ] Primary locator match đúng 1 element duy nhất
-- [ ] Có Fallback locator
-- [ ] Có Reasoning giải thích lý do chọn
-- [ ] Không dùng dynamic class, absolute xpath, auto-generated ID
-- [ ] Locator ổn định qua page reload và nhiều trạng thái
-- [ ] (Nếu thêm vào Page class) Đã verify code chạy không lỗi
+- [ ] Checked the actual DOM/UI hierarchy (no guessing)
+- [ ] Locator according to priority: accessibility > test-id > id/name > semantic > css > xpath
+- [ ] Primary locator matches exactly 1 single element
+- [ ] Yes Fallback locator
+- [ ] Yes Reasoning explanation Reasons to choose
+- [ ] Do not use dynamic class, absolute xpath, auto-generated ID
+- [ ] Stable locator through page reload and many states
+- [ ] (If added to Page class) Verified code runs without errors

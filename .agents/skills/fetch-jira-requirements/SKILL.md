@@ -1,59 +1,59 @@
 ---
 name: fetch-jira-requirements
-description: Lấy Requirements / User Stories từ Jira ticket và lưu thành file markdown hoặc JSON.
+description: Get Requirements / User Stories from Jira ticket and save as markdown file or JSON.
 ---
 
 # Workflow: Fetch Jira Requirements
 
-> **BẮT BUỘC (MANDATORY SKILL):** Bạn PHẢI nạp và đọc kỹ nội dung của skill **`$jira-integration`** (tại `.agents/skills/jira-integration/SKILL.md`) để biết cách sử dụng scripts trước khi bắt đầu.
+> **REQUIRED (MANDATORY SKILL):** You MUST load and carefully read the content of the skill **`$jira-integration`** (at `.agents/skills/jira-integration/SKILL.md`) to know how to use the scripts before starting.
 
-Workflow này giúp lấy requirements, user stories, hoặc issues từ Jira và chuyển thành tài liệu phục vụ test automation.
+This workflow helps take requirements, user stories, or issues from Jira and convert them into documents for test automation.
 
-## Các bước thực hiện:
+## Steps:
 
-1. **Kiểm tra prerequisites:**
-   - Đọc skill `$jira-integration` để nắm cấu trúc scripts.
-   - Kiểm tra file `.env` đã tồn tại và được cấu hình đúng.
-   - Kiểm tra dependencies đã được cài đặt (`scripts/integrations/node_modules/`).
-   - Nếu chưa cài, chạy: `cd scripts/integrations && npm install`
+1. **Check prerequisites:**
+   - Read skill `$jira-integration` to understand the script structure.
+   - Check file `.env` exists and is configured correctly.
+   - Check installed dependencies (`scripts/integrations/node_modules/`).
+   - If not installed, run: `cd scripts/integrations && npm install`
 
-2. **Xác định thông tin cần lấy:**
-   - Hỏi user cung cấp thông tin:
-     - **Issue key** cụ thể (VD: `PROJ-123`) → dùng `--issue`
-     - **Project key + Issue type** (VD: `PROJ`, `Story`) → dùng `--project --type`
-     - **JQL query** tùy chỉnh → dùng `--jql`
-     - **Epic key** (lấy children) → dùng `--epic`
-   - Xác định format output: `json` (default) hoặc `md` (markdown requirement)
+2. **Determine the information to get:**
+   - Ask the user to provide information:
+     - **Issue specific key** (eg: `PROJ-123`) → use `--issue`
+     - **Project key + Issue type** (eg: `PROJ`, `Story`) → use `--project --type`
+     - **JQL custom query** → use `--jql`
+     - **Epic key** (get children) → use `--epic`
+   - Determine output format: `json` (default) or `md` (markdown requirement)
 
-3. **Thực thi script:**
-   - Chạy lệnh phù hợp:
+3. **Execute script:**
+   - Run the appropriate command:
    ```bash
-   # Lấy 1 issue cụ thể
+   # Get a specific issue
    node scripts/integrations/jira/jira_fetcher.js --issue <ISSUE_KEY>
 
-   # Lấy issues theo project
+   # Get issues by project
    node scripts/integrations/jira/jira_fetcher.js --project <PROJECT_KEY> --type <TYPE> --max <N>
 
-   # Tìm theo JQL
+   # Search by JQL
    node scripts/integrations/jira/jira_fetcher.js --jql "<JQL_QUERY>"
 
-   # Xuất Markdown
+   # Export Markdown
    node scripts/integrations/jira/jira_fetcher.js --issue <KEY> --format md --output ./requirements/jira
    ```
 
-4. **Xử lý kết quả:**
-   - Kiểm tra output file được tạo trong `requirements/jira/` (hoặc `--output` chỉ định).
-   - Nếu format `json`: Đọc và hiển thị tóm tắt issues cho user.
-   - Nếu format `md`: Hiển thị nội dung markdown requirement cho user review.
-   - Nếu gặp lỗi: Đọc log, phân tích nguyên nhân theo bảng Troubleshooting trong skill.
+4. **Process results:**
+   - Check the output file created in `requirements/jira/` (or specified `--output`).
+   - If format `json`: Read and display issue summary for user.
+   - If format `md`: Display markdown requirement content for user review.
+   - If you encounter an error: Read the log, analyze the cause according to the Troubleshooting table in the skill.
 
-5. **Xử lý lỗi thường gặp:**
-   - **HTTP 401**: Token sai → hướng dẫn user kiểm tra `JIRA_API_TOKEN` hoặc `JIRA_PAT`
-   - **HTTP 404**: Issue không tồn tại hoặc `JIRA_BASE_URL` sai
-   - **File .env not found**: Hướng dẫn user copy `.env.example` → `.env`
-   - **Module not found**: Chạy `npm install` trong `scripts/integrations/`
+5. **Handling common errors:**
+   - **HTTP 401**: Wrong token → instruct the user to check `JIRA_API_TOKEN` or `JIRA_PAT`
+   - **HTTP 404**: Issue does not exist or `JIRA_BASE_URL` is wrong
+   - **File .env not found**: Instructions for users to copy `.env.example` → `.env`
+   - **Module not found**: Run `npm install` in `scripts/integrations/`
 
 6. **Delivery:**
-   - Trình bày kết quả bằng Tiếng Việt.
-   - Nếu user yêu cầu chuyển thành requirement document, sử dụng skill `$requirements-analyzer` để format lại.
-   - Lưu file output vào thư mục phù hợp (`requirements/jira/`).
+   - Present results in English.
+   - If the user requests to convert it into a requirement document, use skill `$requirements-analyzer` to reformat.
+   - Save the output file to the appropriate directory (`requirements/jira/`).

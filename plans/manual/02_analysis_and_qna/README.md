@@ -1,24 +1,24 @@
-# Bước 2: Phân tích yêu cầu và Q&A (Requirement Analysis)
+# Step 2: Requirements analysis and Q&A (Requirement Analysis)
 
 ---
 
-## Mục đích
+## Purpose
 
-Yêu cầu AI phân tích tài liệu từ Bước 1 để tìm ra các điểm thiếu sót, mâu thuẫn, chưa rõ ràng (Ambiguities) **trước khi** viết kịch bản. Bước này mô phỏng tư duy Tester đọc tài liệu và đặt câu hỏi cho BA/PO.
+Require AI to analyze documents from Step 1 to find shortcomings, contradictions, and ambiguities (Ambiguities) **before** writes the script. This step simulates the mindset of a Tester reading documents and asking questions to the BA/PO.
 
-## Cách sử dụng
+## How to use
 
-1. Copy nội dung `prompt.txt` và gửi ngay sau khi AI đã xác nhận ở Bước 1.
-2. AI sẽ trả về:
-   - Danh sách **luồng** (Happy / Alternate / Exception Paths)
-   - Danh sách **Ambiguities** (điểm mờ phát hiện)
-   - Danh sách **câu hỏi Q&A** có đánh số
-3. **Đọc kỹ** từng câu hỏi và trả lời cho AI.
-4. Khi đã giải đáp hết → sang Bước 3.
+1. Copy the content `prompt.txt` and send immediately after AI has confirmed in Step 1.
+2. AI will return:
+   - List of **streams** (Happy / Alternate / Exception Paths)
+   - List **ambiities** (detection blur)
+   - List of **Q&A** questions numbered
+3. **Read carefully** each question and answer for AI.
+4. When you have answered all the questions → go to Step 3.
 
-## ⚠️ Lưu ý quan trọng
+## ⚠️ Important note
 
-- **Đây là bước quan trọng nhất** trong quy trình. Nếu bỏ qua, AI sẽ tự đoán logic → test case sai nghiêm trọng.
-- Trả lời **càng cụ thể càng tốt**. Nếu chưa biết, nói rõ "Chưa xác định, giả định là..." để AI ghi nhận.
-- Có thể bổ sung thêm gợi ý vào phần `[...]` trong prompt.txt để AI tập trung vào mảng bạn quan tâm.
+- **This is the most important step** in the process. If ignored, the AI ​​will guess the logic → the test case is seriously wrong.
+- Answer **as specifically as possible**. If you don't know, clearly state "Undetermined, assumed..." so that AI will note.
+- You can add more suggestions to the `[...]` section in prompt.txt to help AI focus on the area you are interested in.
 

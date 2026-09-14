@@ -1,50 +1,50 @@
-# Bước 5: Sinh Test Case chi tiết (RBT & Test Case Generation)
+# Step 5: Generate detailed Test Cases (RBT & Test Case Generation)
 
 
 ---
 
-## Mục đích
+## Purpose
 
-Sinh Test Case chi tiết dựa trên chiến lược **Risk-Based Testing (RBT)**: rủi ro cao → test kỹ, rủi ro thấp → test cơ bản.
+Generate detailed Test Cases based on the strategy **Risk-Based Testing (RBT)**: high risk → thorough testing, low risk → basic testing.
 
-## Cách sử dụng
+## How to use
 
-1. Đảm bảo đã review và xác nhận scenarios ở Bước 4.
-2. Gửi file `prompt.txt` cho AI, tùy chỉnh phần `[Gợi ý]` nếu cần.
-3. AI sẽ sinh test cases đầy đủ: Title, Pre-condition, Steps, Expected Result, Test Data, Risk Level, Priority.
-4. Review kết quả → sang Bước 6.
+1. Make sure to review and confirm scenarios in Step 4.
+2. Send file `prompt.txt` to AI, customize the `[Suggestions]` section if necessary.
+3. AI will generate full test cases: Title, Pre-condition, Steps, Expected Result, Test Data, Risk Level, Priority.
+4. Review the results → go to Step 6.
 
-## Mẹo quan trọng
+## Important tip
 
-### Chia nhỏ khi nhiều module
-Nếu Bước 4 có >5 modules, **đừng bảo AI sinh hết 1 lần**. Thay vào đó:
+### Split when there are many modules
+If Step 4 has >5 modules, **don't tell AI to generate**all at once. Instead:
 ```
-Hãy sinh Test Case cho Module 1 và Module 2 trước tiên.
+Please generate Test Cases for Module 1 and Module 2 first.
 ```
-Sau khi review xong, tiếp tục:
+After completing the review, continue:
 ```
-Tiếp tục sinh Test Case cho Module 3 và Module 4.
+Continue to generate Test Cases for Module 3 and Module 4.
 ```
 
-### Test Data phải cụ thể
-AI sẽ sinh test data giả lập sát thực tế thay vì placeholder:
-- ✅ `test_customer_01@domain.com` thay vì ❌ `email hợp lệ`
-- ✅ `KH-2026-0012` thay vì ❌ `mã số hợp lệ`
+### Test Data must be specific
+AI will generate simulated test data close to reality instead of placeholder:
+- ✅ `test_customer_01@domain.com` instead of ❌ `valid email`
+- ✅ `KH-2026-0012` instead of ❌ `valid code`
 
-### Risk Level quyết định độ sâu
-| Risk Level | Số TC dự kiến | Bao phủ |
+### Risk Level determines depth
+| Risk Level | Expected TC number | Covered |
 |------------|--------------|---------|
 | **High** | 8-15+ TC/module | Happy + Negative + Boundary + Edge |
-| **Medium** | 4-8 TC/module | Happy + Negative chính |
-| **Low** | 2-4 TC/module | Happy path cơ bản |
+| **Medium** | 4-8 TC/module | Happy + Main Negative |
+| **Low** | 2-4 TC/module | Basic happy path |
 
-### Kỹ thuật thiết kế Test Case
+### Test Case design techniques
 
-Prompt đã tích hợp 4 kỹ thuật kinh điển để AI sinh test case có hệ thống:
+Prompt has integrated 4 classic techniques for AI to systematically generate test cases:
 
-| Kỹ thuật | Khi nào dùng | Ví dụ |
+| Engineering | When to use | Example |
 |----------|-------------|-------|
-| **Equivalence Partitioning** | Trường có nhiều loại input | Tuổi: <18, 18-60, >60 |
-| **Boundary Value Analysis** | Trường có min/max | Password 6-20 ký tự: test 5,6,20,21 |
-| **Decision Table** | Logic nhiều điều kiện kết hợp | Login: email + password + active status |
-| **State Transition** | Đối tượng có workflow/trạng thái | Đơn hàng: Mới → Xử lý → Giao → Hoàn thành |
+| **Equivalence Partitioning** | The field has many input types | Age: <18, 18-60, >60 |
+| **Boundary Value Analysis** | Field has min/max | Password 6-20 characters: test 5,6,20,21 |
+| **Decision Table** | Multiple-condition combination logic | Login: email + password + active status |
+| **State Transition** | Object has workflow/state | Order: New → Processing → Delivered → Complete |

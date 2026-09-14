@@ -1,58 +1,58 @@
 # AI-DRIVEN AUTOMATION TESTING FRAMEWORK
 
-**Mục tiêu:** 
-Sử dụng AI để tự động hóa quá trình xây dựng Automation Framework, thiết kế POM và sinh code chất lượng cao — dễ bảo trì, CI/CD friendly.
+**Goal:**
+Use AI to automate the process of building Automation Framework, designing POM and generating high quality code — easy to maintain, CI/CD friendly.
 
-## 📌 Nguyên Tắc Cốt Lõi
+## 📌 Core Principles
 
-1. **AI DOM Recon First:** AI phải sử dụng browser MCP (Playwright/Selenium) để tự mở trình duyệt, inspect DOM thật. TUYỆT ĐỐI không đoán locator.
-2. **POM Architecture:** Mọi script tuân thủ Page Object Model — phân tách rõ Pages và Tests.
-3. **Smart Waits & Stability:** Không hard sleep (`Thread.sleep`, `waitForTimeout`). Chỉ dùng auto-waiting.
-4. **Deterministic Data:** Test data unique + traceable, không hardcode.
-5. **Self-fix Loop:** AI tự chạy test → nếu fail → tự đọc log, sửa code, chạy lại → đến khi PASS.
+1. **AI DOM Recon First:** AI must use browser MCP (Playwright/Selenium) to open the browser and inspect the real DOM. ABSOLUTELY do not guess the locator.
+2. **POM Architecture:** All scripts comply with the Page Object Model — clearly separating Pages and Tests.
+3. **Smart Waits & Stability:** No hard sleep (`Thread.sleep`, `waitForTimeout`). Use auto-waiting only.
+4. **Deterministic Data:** Test data unique + traceable, no hardcode.
+5. **Self-fix Loop:** AI runs the test itself → if it fails → reads the log, corrects the code, runs again → until PASS.
 
 ---
 
-## 🚀 Quy Trình 6 Bước + Bước 0 (Setup)
+## 🚀 6 Step Process + Step 0 (Setup)
 
-| Bước | Tên | Mục đích | Skill |
+| Step | Name | Purpose | Skills |
 |------|-----|----------|-------|
-| **0** | Project Architecture | Setup kiến trúc thư mục chuẩn | `$qa-automation-engineer` |
-| **1** | Context & Role-play | Thiết lập vai trò + tech stack | `$qa-automation-engineer` |
-| **2** | Analysis & UI Recon | AI tự mở browser, thu thập locators | `$qa-automation-engineer` + `$ui-debug-agent` |
-| **3** | POM Design | Thiết kế class Page Objects | `$qa-automation-engineer` |
-| **4** | Test Data Strategy | Sinh class Data Generator | `$qa-automation-engineer` + `$test-data-generator` |
-| **5** | Script Generation | Sinh test script + tự chạy + tự fix | `$qa-automation-engineer` |
+| **0** | Project Architecture | Setup standard directory architecture | `$qa-automation-engineer` |
+| **1** | Context & Role-play | Set up roles + tech stack | `$qa-automation-engineer` |
+| **2** | Analysis & UI Recon | AI automatically opens the browser, collects locators | `$qa-automation-engineer` + `$ui-debug-agent` |
+| **3** | POM Design | Design the Page Objects class | `$qa-automation-engineer` |
+| **4** | Test Data Strategy | Generate Data Generator class | `$qa-automation-engineer` + `$test-data-generator` |
+| **5** | Script Generation | Generate test script + run it yourself + fix it yourself | `$qa-automation-engineer` |
 | **6** | Review & Refactoring | Clean code + CI/CD readiness | `$qa-automation-engineer` |
 
-*(Mỗi bước tương ứng 1 thư mục con, gồm `README.md` + `prompt.txt`)*
+*(Each step corresponds to 1 subfolder, including `README.md` + `prompt.txt`)*
 
 ---
 
-## 🎯 Chiến Lược Thực Thi
+## 🎯 Execution Strategy
 
-### Cách 1: Tuần Tự (Manual Control)
+### Method 1: Sequential (Manual Control)
 
-Sử dụng thủ công từng file `prompt.txt` (01 → 06):
-- **Phù hợp khi:** Chỉ cần AI làm 1 bước cụ thể (VD: "Chỉ sinh POM, không cần test script")
-- **Hoặc khi:** Project lớn, muốn kiểm soát tỉ mỉ từng module
+Manually use each file `prompt.txt` (01 → 06):
+- **Suitable when:** Only needs AI to do 1 specific step (eg: "Only generate POM, no need to test script")
+- **Or when:** Large project, want to meticulously control each module
 
-### Cách 2: One-Click Auto Workflow (Đề xuất)
+### Method 2: One-Click Auto Workflow (Recommended)
 
-Gọi workflow `$generate-automation-from-testcases` + đính kèm Test Cases:
-- Agent tự: Đọc TC → Mở Browser → Lấy Locator → Sinh POM → Sinh Script → Chạy Test → Sửa Bug → Đến khi PASS
-- **Ưu điểm:** Toàn bộ tự động sau 1 lệnh duy nhất
+Call workflow `$generate-automation-from-testcases` + attach Test Cases:
+- Agent self: Read TC → Open Browser → Get Locator → Generate POM → Generate Script → Run Test → Fix Bug → Until PASS
+- **Advantages:** Complete automation after a single command
 
 ---
 
-## 📋 Rules tham chiếu
+## 📋 Reference rules
 
 - `.agents/rules/automation_rules.md` — POM, Data, Naming conventions
-- `.agents/rules/locator_strategy.md` — Thứ tự ưu tiên locator
+- `.agents/rules/locator_strategy.md` — Priority order for locator
 - `.agents/rules/playwright_rules.md` — Playwright-specific rules
 - `.agents/rules/selenium_rules.md` — Selenium-specific rules
 - `.agents/rules/appium_rules.md` — Appium-specific rules
 
-## 📁 Hướng dẫn nhanh
+## 📁 Quick guide
 
-Xem file `QUICK_START.md` trong thư mục này để bắt đầu nhanh.
+See file `QUICK_START.md` in this folder to get started quickly.

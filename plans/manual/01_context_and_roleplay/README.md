@@ -1,26 +1,26 @@
-# Bước 1: Khởi tạo ngữ cảnh (Context & Role-play)
+# Step 1: Initialize context (Context & Role-play)
 
 ---
 
-## Mục đích
+## Purpose
 
-Thiết lập vai trò **Senior QA Engineer** và nạp bối cảnh dự án để AI định hình tư duy chuyên gia kiểm thử. Bước này giới hạn không gian kiến thức của AI, giúp câu trả lời chuyên sâu và sát thực tế hơn.
+Set up the role **Senior QA Engineer** and load the project context for AI to shape the thinking of testing experts. This step limits the AI's knowledge space, making the answer more in-depth and realistic.
 
-## Cách sử dụng
+## How to use
 
-1. Mở file `prompt.txt` trong thư mục này.
-2. Copy nội dung bên dưới dòng `---START---`.
-3. Thay thế các phần trong `[...]` bằng dữ liệu thực tế:
-   - **Tên dự án / tính năng** cần test
-   - **Bối cảnh hệ thống** (mô tả ngắn về app hiện tại)
-   - **Mục tiêu MVP** (phạm vi kiểm thử đợt này)
-   - **Tài liệu đính kèm** (Requirements, User Stories, Figma, PDF...)
-4. Paste vào AI chat và gửi.
-5. Chờ AI xác nhận **"Tôi đã hiểu bối cảnh và sẵn sàng"** rồi mới sang Bước 2.
+1. Open the file `prompt.txt` in this folder.
+2. Copy the content below the line `---START---`.
+3. Replace the sections in `[...]` with actual data:
+   - **Project name / feature** to be tested
+   - **System context** (short description of the current app)
+   - **MVP goal** (test scope this round)
+   - **Attachments** (Requirements, User Stories, Figma, PDF...)
+4. Paste into AI chat and send.
+5. Wait for AI to confirm **"I understand the context and am ready"** before going to Step 2.
 
-## Lưu ý
+## Note
 
-- Tài liệu càng chi tiết → AI phân tích càng chính xác.
-- Nếu có Figma hoặc screenshot, mô tả bổ sung các element UI quan trọng.
-- Bước này chỉ cần chạy **1 lần** duy nhất đầu conversation.
+- The more detailed the document is, the more accurately the AI ​​will analyze it.
+- If there are Figma or screenshots, additional descriptions of important UI elements.
+- This step only needs to run **once** at the very beginning of the conversation.
 

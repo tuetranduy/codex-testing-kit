@@ -3,36 +3,36 @@ $analyze-flaky-tests
 # CONTEXT
 - Framework: [Playwright (TypeScript) / Selenium (Java) / Appium (Java)]
 - Test Runner: [Playwright Test / TestNG / Pytest]
-- Môi trường: [Local / CI/CD pipeline]
-- Mode: [ANALYZE (chỉ báo cáo) / FIX (báo cáo + tự sửa code)]
+- Environment: [Local / CI/CD pipeline]
+- Mode: [ANALYZE (report only) / FIX (report + self-correct code)]
 
-# TEST BỊ FLAKY
-[Cung cấp 1 trong các thông tin sau:]
+# FLAKY TEST
+[Provide 1 of the following information:]
 
-## Cách 1: File path + error log
+## Method 1: File path + error log
 - Test file: [path/to/test_file.ts]
-- Tần suất fail: [VD: 3/10 lần chạy]
+- Failure frequency: [Example: 3/10 runs]
 - Error log:
 ```
-[DÁN ERROR LOG / STACK TRACE VÀO ĐÂY]
+[PASTE ERROR LOG / STACK TRACE HERE]
 ```
 
-## Cách 2: Chỉ file path (agent tự chạy test)
+## Method 2: Only the path file (the agent runs the test itself)
 - Test file: [path/to/test_file.ts]
-- Agent sẽ tự chạy 3 lần để tái hiện lỗi
+- The agent will automatically run 3 times to reproduce the error
 
-## Cách 3: Source code
+## Method 3: Source code
 ```typescript
-[DÁN SOURCE CODE VÀO ĐÂY]
+[PASTE SOURCE CODE HERE]
 ```
 
 # OUTPUT FORMAT
-1. Bảng Root Cause Analysis:
-   | # | Vị trí | Category | Mô tả | Mức độ | Fix đề xuất |
-2. Code fix cụ thể (code cũ → code mới)
+1. Root Cause Analysis table:
+   | # | Location | Category | Description | Level | Suggested Fix |
+2. Specific fix code (old code → new code)
 3. Stability checklist
-4. Kết quả verify (nếu Mode FIX)
+4. Verification results (if Mode FIX)
 
-# GHI CHÚ
-- Mode ANALYZE: Agent chỉ phân tích + báo cáo, không sửa code
-- Mode FIX: Agent phân tích + tự sửa code + chạy verify 3 lần liên tiếp PASS
+# NOTES
+- Mode ANALYZE: Agent only analyzes + reports, does not edit code
+- Mode FIX: Agent analyzes + self-corrects code + runs verify 3 times in a row PASS

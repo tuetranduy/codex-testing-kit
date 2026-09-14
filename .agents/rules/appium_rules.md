@@ -1,21 +1,21 @@
-# Quy Tắc Dành Riêng Cho Appium (Mobile Automation)
+# Rules Specific to Appium (Mobile Automation)
 
-> Áp dụng khi tự động hóa ứng dụng mobile với Java và Appium.
+> Applicable when automating mobile applications with Java and Appium.
 
-## 1. Thứ Tự Ưu Tiên Locator
+## 1. Locator Priority Order
 
-Sử dụng chiến lược locator native theo từng nền tảng (iOS / Android) thay vì web equivalent:
+Use platform-specific native locator strategy (iOS / Android) instead of web equivalent:
 
-1. `accessibility id` — Cross-platform, ổn định nhất
-2. `resource-id` (Android) — Thuộc tính native Android
+1. `accessibility id` — Cross-platform, most stable
+2. `resource-id` (Android) — Native Android attribute
 3. `id` — ID chung
-4. `iOS predicate string` (iOS) — Nhanh, chuyên biệt iOS
-5. `iOS class chain` (iOS) — Truy vấn cấu trúc iOS
-6. `xpath` — Lựa chọn cuối cùng (chậm nhất)
+4. `iOS predicate string` (iOS) — Fast, iOS-specific
+5. `iOS class chain` (iOS) — iOS structured query
+6. `xpath` — Last choice (slowest)
 
-Ví dụ đúng:
+Correct example:
 ```java
-// Accessibility id — Cross-platform, luôn ưu tiên
+// Accessibility id — Cross-platform, always prioritize
 driver.findElement(AppiumBy.accessibilityId("login_button"));
 
 // Android — resource-id
@@ -30,41 +30,41 @@ driver.findElement(AppiumBy.iOSClassChain(
 ));
 ```
 
-## 2. NGHIÊM CẤM
+## 2. STRICTLY PROHIBITED
 
-- XPath tuyệt đối dựa trên vị trí — bất kỳ thay đổi layout nhỏ nào cũng gây fail:
+- Absolutely position-based XPath — any small layout change will fail:
   ```java
-  // NGHIÊM CẤM:
+  // STRICTLY PROHIBITED:
   driver.findElement(By.xpath(
       "//android.widget.FrameLayout[1]/android.widget.LinearLayout[2]/android.widget.Button[1]"
   ));
   ```
-- Truy vấn element nằm ngoài màn hình (off-screen) mà không scroll trước
-- Tương tác với element bị disabled mà không kiểm tra trạng thái
-- Hardcode thời gian chờ animation
+- Query off-screen elements without scrolling first
+- Interact with disabled elements without checking state
+- Hardcode animation timeout
 
-## 3. Chiến Lược Chờ Đợi (Wait Strategy)
+## 3. Wait Strategy
 
-**NGHIÊM CẤM:**
-- `Thread.sleep()` — Trong mọi trường hợp
+**STRICTLY PROHIBITED:**
+- `Thread.sleep()` — Under no circumstances
 
-**SỬ DỤNG:**
-- Explicit Waits với `WebDriverWait`:
+**USE:**
+- Explicit Waits with `WebDriverWait`:
   ```java
   WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
-  // Chờ element hiển thị
+  // Wait for element to display
   wait.until(ExpectedConditions.visibilityOfElementLocated(
       AppiumBy.accessibilityId("welcome_text")
   ));
 
-  // Chờ element click được
+  // Wait for element to be clickable
   wait.until(ExpectedConditions.elementToBeClickable(
       AppiumBy.accessibilityId("submit_button")
   ));
   ```
 
-- Xử lý scroll đến element:
+- Handle scrolling to element:
   ```java
   // Android — UiScrollable
   driver.findElement(AppiumBy.androidUIAutomator(
@@ -73,14 +73,14 @@ driver.findElement(AppiumBy.iOSClassChain(
   ));
   ```
 
-## 4. Cấu Trúc Test (TestNG)
+## 4. Test Structure (TestNG)
 
 ```java
 public class LoginMobileTest extends BaseTest {
 
     @BeforeMethod
     public void setUp() {
-        // Khởi tạo driver, capabilities...
+        // Initialize driver, capabilities...
     }
 
     @Test(groups = {"mobile", "regression"})
@@ -95,28 +95,28 @@ public class LoginMobileTest extends BaseTest {
         // Assert
         HomeScreen homeScreen = new HomeScreen(driver);
         Assert.assertTrue(homeScreen.isWelcomeDisplayed(),
-            "Màn hình Home phải hiển thị sau khi đăng nhập");
+            "Home screen must be displayed after logging in");
     }
 }
 ```
 
-Lưu ý:
-- Mobile dùng **Screen Objects** (tương đương Page Objects) — hậu tố `Screen`
-- Ví dụ: `LoginScreen.java`, `HomeScreen.java`, `SettingsScreen.java`
+Note:
+- Mobile uses **Screen Objects** (equivalent to Page Objects) — suffix `Screen`
+- For example: `LoginScreen.java`, `HomeScreen.java`, `SettingsScreen.java`
 
-## 5. Đặc Thù Mobile Testing
+## 5. Mobile Testing Specialties
 
-- **Xoay màn hình:** Test cả portrait và landscape nếu app hỗ trợ:
+- **Screen rotation:** Test both portrait and landscape if the app supports:
   ```java
   driver.rotate(ScreenOrientation.LANDSCAPE);
   ```
-- **Background/Foreground:** Test app khi chuyển ra nền rồi quay lại:
+- **Background/Foreground:** Test the app when switching to the background and then back:
   ```java
   driver.runAppInBackground(Duration.ofSeconds(5));
   ```
-- **Push Notification:** Verify notification bằng Appium notification listener
-- **Permission Dialog:** Xử lý dialog xin quyền (camera, location...):
+- **Push Notification:** Verify notification with Appium notification listener
+- **Permission Dialog:** Handle permission dialog (camera, location...):
   ```java
-  // Android — Auto-grant permissions trong capabilities
+  // Android — Auto-grant permissions in capabilities
   capabilities.setCapability("autoGrantPermissions", true);
   ```

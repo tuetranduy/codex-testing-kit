@@ -1,27 +1,27 @@
 ---
 name: generate-combinatorial-test-data
-description: Sinh test data cho ma trận kết hợp đa chiều bằng pipeline chạy thật qua nhiều modules. Dùng đầu ra từ skill generate-cross-module-test-plan làm input.
+description: Generate test data for multidimensional association matrices using a real pipeline running through many modules. Use the output from the skill generate-cross-module-test-plan as input.
 ---
 
-# $generate-combinatorial-test-data — Sinh Test Data Cho Ma Trận Kết Hợp
+# $generate-combinatorial-test-data — Generating Test Data for Combination Matrix
 
-> **Dùng khi:** Đã có ma trận kết hợp (từ `$generate-cross-module-test-plan`) và cần **tạo test data thực tế** bằng cách chạy qua nhiều modules trên browser, hoặc sinh bộ data có cấu trúc sẵn sàng cho automation.
+> **Used when:** already has an association matrix (from `$generate-cross-module-test-plan`) and needs to **generate actual test data** by running through multiple modules on the browser, or generating a structured data set ready for automation.
 
-> **BẮT BUỘC (MANDATORY):** Trước khi bắt đầu, PHẢI nạp và đọc kỹ:
-> - **Skill:** `.agents/skills/test-data-generator/SKILL.md` — Quy tắc sinh data (xem phần Multi-Step Pipeline)
-> - **Skill:** `.agents/skills/ui-debug-agent/SKILL.md` — Inspect DOM khi chạy browser
-> - **Workflow:** `.agents/skills/generate-cross-module-test-plan/SKILL.md` — Hiểu cấu trúc ma trận đầu vào
+> **REQUIRED (MANDATORY):** Before starting, MUST load and read carefully:
+> - **Skill:** `.agents/skills/test-data-generator/SKILL.md` — Data generation rules (see Multi-Step Pipeline section)
+> - **Skill:** `.agents/skills/ui-debug-agent/SKILL.md` — Inspect DOM when running browser
+> - **Workflow:** `.agents/skills/generate-cross-module-test-plan/SKILL.md` — Understand input matrix structure
 
 ---
 
-## Mối quan hệ với các workflows khác
+## Relationship with other workflows
 
 ```
-$generate-cross-module-test-plan     →  Ma trận kết hợp (input)
+$generate-cross-module-test-plan → Combination matrix (input)
         ↓
-$generate-combinatorial-test-data    →  Bộ test data (workflow này)
+$generate-combinatorial-test-data → Test data set (this workflow)
         ↓
-$generate-manual-testcases-rbt       →  Test cases chi tiết
+$generate-manual-testcases-rbt → Detailed test cases
         ↓
 $generate-automation-from-testcases  →  Automation scripts
 ```
@@ -30,112 +30,112 @@ $generate-automation-from-testcases  →  Automation scripts
 
 ## 2 Modes
 
-| Mode | Khi nào dùng | Output |
+| Mode | When to use | Output |
 |------|-------------|--------|
-| **GENERATE** (mặc định) | Sinh bộ data có cấu trúc từ ma trận — KHÔNG chạy browser | File JSON/CSV/Markdown với data cho mỗi bộ kết hợp |
-| **PIPELINE** | Cần tạo data THẬT trên hệ thống bằng cách chạy qua từng module trên browser | Data thật đã tạo + IDs + screenshots evidence |
+| **GENERATE** (default) | Generate structured data sets from matrices — DO NOT run browser | File JSON/CSV/Markdown with data for each combination |
+| **PIPELINE** | Need to create REAL data on the system by running through each module on the browser | Real data created + IDs + screenshots evidence |
 
-> Agent tự chọn mode:
-> - User nói "sinh data", "generate data" → **GENERATE**
-> - User nói "tạo data trên hệ thống", "chạy tạo data", "setup data thật" → **PIPELINE**
-> - Nếu không rõ → hỏi user
+> Agent chooses mode:
+> - User says "generate data", "generate data" → **GENERATE**
+> - User says "create data on the system", "run to create data", "set up real data" → **PIPELINE**
+> - If not clear → ask user
 
 ---
 
-## Input cần từ User
+## Input needed from User
 
-| Input | Bắt buộc | Mô tả |
+| Input | Required | Description |
 |-------|----------|-------|
-| **Ma trận kết hợp** | ✅ | File `.md` / bảng Markdown từ `$generate-cross-module-test-plan` |
-| **URL ứng dụng** | ✅ (PIPELINE) | Để agent chạy browser tạo data |
-| **Credentials** | ⚠️ PIPELINE | Nếu app cần đăng nhập |
-| **Output format** | ❌ | `json` (mặc định), `csv`, `markdown`, `code` (TS/Java/Python) |
-| **Ngôn ngữ data** | ❌ | Tiếng Việt / Tiếng Anh (mặc định: theo context) |
+| **Ma combination battle** | ✅ | File `.md` / Markdown table from `$generate-cross-module-test-plan` |
+| **URL application** | ✅ (PIPELINE) | Let the agent run the browser to create data |
+| **Credentials** | ⚠️ PIPELINE | If the app needs to log in |
+| **Output format** | ❌ | `json` (default), `csv`, `markdown`, `code` (TS/Java/Python) |
+| **Data language** | ❌ | English (default); other languages only when localization testing is required |
 
 ---
 
-## Các bước thực hiện
+## Steps to perform
 
-### Bước 1: Đọc & Parse Ma Trận Kết Hợp
+### Step 1: Read & Parse the Combination Matrix
 
-1. **Đọc file ma trận** từ user cung cấp:
+1. **Read the matrix file** from the user:
    - File local → `view_file`
-   - Inline trong chat → parse trực tiếp
+   - Inline in chat → parse directly
    - URL → `read_url_content`
 
-2. **Parse và validate:**
-   - Xác định danh sách dimensions (D1, D2, D3...)
-   - Xác định values của mỗi dimension
-   - Đọc expected template/formula cho mỗi bộ
-   - Đếm tổng số bộ kết hợp cần sinh data
+2. **Parse and validate:**
+   - Determine the list of dimensions (D1, D2, D3...)
+   - Determine the values of each dimension
+   - Read the expected template/formula for each set
+   - Count the total number of combinations that need to generate data
 
-3. **Trình bày tóm tắt:**
+3. **Summary presentation:**
    ```markdown
-   📊 Ma trận đã đọc:
-   - Dimensions: 5 (Đối tác, Thanh toán, Thuế, Công nợ, Nguồn TS)
-   - Tổng bộ kết hợp: 20 (Pairwise)
+   📊 Read matrix:
+   - Dimensions: 5 (Partners, Payments, Taxes, Debt, Asset Source)
+   - Total combinations: 20 (Pairwise)
    - Mode: GENERATE / PIPELINE
    
-   Bắt đầu sinh data? (Y/N)
+   Start generating data? (Y/N)
    ```
 
 ---
 
-### Bước 2: Phân Tích Fields & Data Requirements Mỗi Module
+### Step 2: Analyze Fields & Data Requirements Each Module
 
-1. **Với mỗi module** trong chuỗi, xác định fields cần data:
+1. **For each module** in the series, determine the fields that need data:
 
    ```markdown
    | Module | Field | Type | Required | Constraints | Data Source |
    |--------|-------|------|----------|-------------|-------------|
-   | Đối tác | partner_name | string | ✅ | max: 200 | Random + prefix |
-   | Đối tác | partner_type | select | ✅ | enum: [TC, CN, HKD] | Từ dimension D1 |
-   | Đối tác | tax_id | string | ✅ | 10-13 digits | Random unique |
-   | Thanh toán | currency | select | ✅ | enum: [VND, USD] | Từ dimension D2 |
-   | Thanh toán | amount | number | ✅ | min: 1 | Business-relevant values |
-   | Thuế | tax_type | select | ✅ | enum: [PIT, VAT, NT, MT] | Từ dimension D3 |
+   | Partners | partner_name | string | ✅ | max: 200 | Random + prefix |
+   | Partners | partner_type | select | ✅ | enum: [TC, CN, HKD] | From dimension D1 |
+   | Partners | tax_id | string | ✅ | 10-13 digits | Random unique |
+   | Payment | currency | select | ✅ | enum: [VND, USD] | From dimension D2 |
+   | Payment | amount | number | ✅ | min: 1 | Business-relevant values ​​|
+   | Tax | tax_type | select | ✅ | enum: [PIT, VAT, NT, MT] | From dimension D3 |
    | ...| ... | ... | ... | ... | ... |
    ```
 
-2. **Phân loại fields:**
+2. **Field classification:**
 
-   | Loại | Mô tả | Cách sinh data |
+   | Type | Description | How to generate data |
    |------|-------|----------------|
-   | **Dimension fields** | Giá trị thuộc dimension trong ma trận | Lấy từ bộ kết hợp (không random) |
-   | **Supporting fields** | Fields bắt buộc nhưng không phải dimension | Sinh random + unique + traceable |
-   | **Computed fields** | Tự tính từ formula | Tính theo business rules |
-   | **Reference fields** | ID/code từ module trước | Copy từ output module trước |
+   | **Dimension fields** | Dimension value in matrix | Retrieved from combinator (not random) |
+   | **Supporting fields** | Fields are required but not dimensions | Generate random + unique + traceable |
+   | **Computed fields** | Self-adjective formula | Calculated according to business rules |
+   | **Reference fields** | ID/code from previous module | Copy from previous output module |
 
 ---
 
-### Bước 3: Sinh Test Data — Mode GENERATE
+### Step 3: Generate Test Data — Mode GENERATE
 
-> Thực hiện khi mode = GENERATE (mặc định)
+> Execute when mode = GENERATE (default)
 
-1. **Với mỗi bộ kết hợp** trong ma trận, sinh 1 bộ data đầy đủ:
+1. **For each combination set** in the matrix, generate a complete data set:
 
    ```json
    {
      "combination_id": "COMBO_01",
      "dimensions": {
-       "D1_partner_type": "Tổ chức",
+       "D1_partner_type": "Organization",
        "D2_payment_type": "VND",
        "D3_tax_type": "VAT 10%",
-       "D4_debt_type": "Thông thường",
-       "D5_asset_source": "Quỹ A"
+       "D4_debt_type": "Regular",
+       "D5_asset_source": "Fund A"
      },
      "module_data": {
        "module_1_partner": {
          "partner_name": "auto_combo01_tc_1712049200",
-         "partner_type": "Tổ chức",
+         "partner_type": "Organization",
          "tax_id": "0123456789",
-         "address": "Số 1 Nguyễn Huệ, Q1, HCM"
+         "address": "No. 1 Nguyen Hue, District 1, HCM"
        },
        "module_2_payment": {
          "currency": "VND",
          "amount": 100000000,
          "payment_date": "2026-04-15",
-         "description": "Thanh toán combo01"
+         "description": "Checkout combo01"
        },
        "module_3_tax": {
          "tax_type": "VAT",
@@ -143,7 +143,7 @@ $generate-automation-from-testcases  →  Automation scripts
          "tax_amount": 10000000
        },
        "module_4_debt": {
-         "debt_type": "Thông thường",
+         "debt_type": "Regular",
          "advance_amount": 0
        }
      },
@@ -156,76 +156,76 @@ $generate-automation-from-testcases  →  Automation scripts
    }
    ```
 
-2. **Sinh đủ data cho TẤT CẢ bộ kết hợp** → đóng gói vào 1 file output
+2. **Generate enough data for ALL combos combine** → pack into 1 output file
 
-3. **Đảm bảo data rules:**
-   - Unique per combo (không trùng giữa các bộ)
+3. **Ensure data rules:**
+   - Unique per combo (no overlap between sets)
    - Traceable: prefix `auto_combo{XX}_{dimension_short}`
    - No real PII
-   - Computed values phải đúng theo formula
+   - Computed values must be according to formula
 
 ---
 
-### Bước 3P: Sinh Test Data — Mode PIPELINE (chạy thật trên browser)
+### Step 3P: Generate Test Data — Mode PIPELINE (run for real) on browser)
 
-> Thực hiện khi mode = PIPELINE
+> Execute when mode = PIPELINE
 
-1. **Mở browser bằng MCP:**
+1. **Open browser with MCP:**
    ```
-   browser_navigate → URL ứng dụng
+   browser_navigate → Application URL
    browser_resize → 1920 × 1080
    ```
 
-2. **Loop qua từng bộ kết hợp:**
+2. **Loop through each combination set:**
 
    ```
    FOR each combo in matrix:
      FOR each module in chain:
        1. Navigate → module URL
-       2. browser_snapshot → xác nhận state
-       3. Điền data theo bộ combo:
-          - Dimension fields → chọn giá trị theo combo
-          - Supporting fields → sinh random + traceable
+       2. browser_snapshot → confirm state
+       3. Fill in data according to combo set:
+          - Dimension fields → select value according to combo
+          - Supporting fields → generate random + traceable
        4. Submit / Save
        5. browser_wait_for → confirm success
-       6. browser_snapshot → capture kết quả
-       7. Extract output (ID, code...) → lưu cho module tiếp theo
+       6. browser_snapshot → capture result
+       7. Extract output (ID, code...) → save for the next module
      END FOR
      
-     // Ở module cuối — verify output
-     8. Capture biên bản / output cuối
+     // In the last module — verify output
+     8. Capture the final record / output
      9. browser_take_screenshot → evidence
-     10. Ghi nhận: combo_id, created_ids, template_found, formula_verified
+     10. Record: combo_id, created_ids, template_found, formula_verified
    END FOR
    ```
 
-3. **Xử lý lỗi trong pipeline:**
+3. **Handle errors in the pipeline:**
 
-   | Lỗi | Cách xử lý |
+   | Error | How to handle |
    |-----|-----------|
-   | Submit fail (validation) | Screenshot → ghi log → skip combo → báo user |
-   | Module load chậm | `browser_wait_for` với timeout tăng dần |
-   | Session expired | Re-login → retry từ module bị fail |
-   | Data trùng | Sinh lại data unique, retry |
-   | Combo không hợp lệ (constraint) | Skip → đánh dấu "INVALID" trong report |
+   | Submit failed (validation) | Screenshot → log → skip combo → notify user |
+   | Module loads slowly | `browser_wait_for` with increasing timeout |
+   | Session expired | Re-login → retry from failed module |
+   | Duplicate data | Regenerate unique data, retry |
+   | Invalid combo (constraint) | Skip → mark "INVALID" in report |
 
-4. **Giới hạn pipeline:**
-   - Tối đa **30 bộ kết hợp** / phiên chạy (tránh timeout)
-   - Nếu > 30 → chia batch, hỏi user "Tiếp tục batch tiếp?"
-   - Sau mỗi 10 bộ → báo progress cho user
+4. **Pipeline limit:**
+   - Maximum **30 combinations** / session (avoid timeout)
+   - If > 30 → split batch, ask user "Continue batching again?"
+   - After every 10 sets → notify user
 
 ---
 
-### Bước 4: Đóng Gói Output & Báo Cáo
+### Step 4: Output Packaging & Report
 
-#### Output cho Mode GENERATE:
+#### Output for GENERATE Mode:
 
-Tạo artifact file(s) theo format user yêu cầu:
+Create artifact file(s) according to user requested format:
 
-**JSON (mặc định):**
+**JSON (default):**
 ```json
 {
-  "feature": "Biên bản thanh toán đối tác",
+  "feature": "Partner payment record",
   "generated_at": "2026-04-15T17:00:00Z",
   "strategy": "pairwise",
   "total_combinations": 20,
@@ -239,9 +239,9 @@ Tạo artifact file(s) theo format user yêu cầu:
 
 **Markdown Table:**
 ```markdown
-| Combo | Đối tác | Thanh toán | Thuế | Công nợ | Nguồn | Partner Name | Amount | Expected Template | Expected Total |
+| Combos | Partners | Payment | Tax | Debt | Source | Partner Name | Amount | Expected Templates | Expected Total |
 |-------|---------|-----------|------|---------|-------|-------------|--------|------------------|----------------|
-| 01 | Tổ chức | VND | VAT | Thường | Quỹ A | auto_c01_tc | 100M | BB_TC_VND_VAT | 110M |
+| 01 | Organization | VND | VAT | Usually | Fund A | auto_c01_tc | 100M | BB_TC_VND_VAT | 110M |
 | 02 | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 ```
 
@@ -251,7 +251,7 @@ Tạo artifact file(s) theo format user yêu cầu:
 export const combinatorialData = [
   {
     id: 'COMBO_01',
-    partner: { name: `auto_combo01_${Date.now()}`, type: 'Tổ chức', taxId: '0123456789' },
+    partner: { name: `auto_combo01_${Date.now()}`, type: 'Organization', taxId: '0123456789' },
     payment: { currency: 'VND', amount: 100_000_000 },
     tax: { type: 'VAT', rate: 10 },
     expected: { template: 'BB_TC_VND_VAT', total: 110_000_000 },
@@ -260,7 +260,7 @@ export const combinatorialData = [
 ];
 ```
 
-#### Output cho Mode PIPELINE:
+#### Output for PIPELINE Mode:
 
 ```markdown
 ## Pipeline Execution Report
@@ -274,46 +274,46 @@ export const combinatorialData = [
 ### Summary
 - ✅ Passed: 18/20
 - ❌ Failed: 2/20 (COMBO_03: Tax module validation error, COMBO_17: Timeout)
-- 📊 Data created: 18 partners, 18 payments, 18 tax configs, 18 biên bản
+- 📊 Data created: 18 partners, 18 payments, 18 tax configs, 18 minutes
 ```
 
 ---
 
-## Data Rules (BẮT BUỘC)
+## Data Rules (REQUIRED)
 
-| # | Rule | Mô tả |
+| # | Rule | Description |
 |---|------|-------|
-| 1 | **Unique per combo** | Mỗi bộ kết hợp dùng data riêng — không chia sẻ giữa combos |
+| 1 | **Unique per combo** | Each combo uses its own data — not shared between combos |
 | 2 | **Traceable** | Prefix: `auto_combo{XX}_{dimension_short}_{timestamp}` |
-| 3 | **Dimension values exact** | Giá trị dimension PHẢI đúng như trong ma trận — KHÔNG random |
-| 4 | **Supporting fields random** | Fields không thuộc dimension → sinh random + unique |
-| 5 | **Computed values verified** | Giá trị tính toán phải đúng theo formula trong ma trận |
-| 6 | **No real PII** | KHÔNG dùng dữ liệu cá nhân thật |
-| 7 | **Include expected output** | Mỗi combo PHẢI có expected template + formula + computed values |
+| 3 | **Dimension values ​​exact** | The dimension value MUST be exactly as in the matrix — NOT random |
+| 4 | **Supporting fields random** | Fields do not belong to dimension → generate random + unique |
+| 5 | **Computed values ​​verified** | The calculated value must match the formula in the matrix |
+| 6 | **No real PII** | DO NOT use real personal data |
+| 7 | **Include expected output** | Each combo MUST have expected template + formula + computed values ​​|
 
 ---
 
-## NGHIÊM CẤM
+## STRICTLY PROHIBITED
 
-| ❌ Không được làm | ✅ Thay thế đúng |
+| ❌ Do not do | ✅ Correct replacement |
 |-------------------|-----------------|
-| Random dimension values | Dimension values lấy chính xác từ ma trận |
-| Hardcode data giống nhau cho mọi combo | Data unique per combo với traceable prefix |
-| Bỏ qua expected output | Mỗi combo PHẢI có expected template + values |
-| Chạy pipeline > 30 combos / phiên không hỏi | Chia batch 30, hỏi user tiếp tục |
-| Bỏ qua combo fail, không report | Ghi log đầy đủ: combo nào fail, tại sao, screenshot |
-| Đọc `.env` để lấy credentials | Hỏi User hoặc dùng fixture sẵn có |
+| Random dimension values ​​| Dimension values ​​are taken exactly from the matrix |
+| Hardcode data is the same for all combos | Data unique per combo with traceable prefix |
+| Ignore expected output | Each combo MUST have expected template + values ​​|
+| Run pipeline > 30 combos/session no questions asked | Divide into batches of 30, ask user to continue |
+| Ignore failed combos, do not report | Full log: which combo failed, why, screenshot |
+| Read `.env` to get credentials | Ask User or use existing fixture |
 
 ---
 
-## Checklist cuối
+## Final Checklist
 
-- [ ] Đã đọc và parse ma trận kết hợp đầy đủ
-- [ ] Phân loại fields: dimension / supporting / computed / reference
-- [ ] Data sinh ra unique per combo + traceable
-- [ ] Dimension values đúng 100% so với ma trận
-- [ ] Computed values đúng theo formula
-- [ ] (PIPELINE) Screenshots evidence cho mỗi combo
-- [ ] (PIPELINE) Report pass/fail cho mỗi combo
-- [ ] Không chứa real PII
-- [ ] Output file đúng format user yêu cầu
+- [ ] Read and parsed the complete combination matrix
+- [ ] Classified fields: dimension / supporting / computed / reference
+- [ ] Generated data unique per combo + traceable
+- [ ] Dimension values ​​are 100% correct compared to the matrix
+- [ ] Computed values ​​are correct according to the formula
+- [ ] (PIPELINE) Screenshots evidence for each combo
+- [ ] (PIPELINE) Report pass/fail for each combo
+- [ ] Does not contain real PII
+- [ ] Output file in the correct format requested by the user

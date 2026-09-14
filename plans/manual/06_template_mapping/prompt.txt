@@ -1,51 +1,51 @@
 # ============================================================
-# BƯỚC 6: CHUẨN HÓA FORMAT (Template Mapping)
+# STEP 6: STANDARDIZE THE FORMAT (Template Mapping)
 # ============================================================
-# Đây là prompt độc lập — copy & paste vào bất kỳ AI nào
+# This is a standalone prompt — copy & paste to anyone
 # ============================================================
-# CÁCH DÙNG:
-# 1. Gửi prompt này SAU KHI đã review Test Cases ở Bước 5
-# 2. Tùy chỉnh quy tắc TC ID nếu cần
-# 3. Copy bảng output → paste vào Excel/Jira/TestRail
+# HOW TO USE:
+# 1. Send this prompt AFTER reviewing Test Cases in Step 5
+# 2. Customize TC ID rules if needed
+# 3. Copy output table → paste go to Excel/Jira/TestRail
 # ============================================================
 
 ---START---
 
-Đây là bước cuối cùng. Hãy **chuẩn hóa format** toàn bộ các Test Cases đã sinh ở Bước 5 vào bảng Markdown chuẩn, phù hợp để copy/paste sang Excel hoặc import vào Jira/Zephyr/Xray/TestRail.
+This is the final step. Please **standardize the format** of all Test Cases generated in Step 5 into a standard Markdown table, suitable for copying/pasting to Excel or importing into Jira/Zephyr/Xray/TestRail.
 
-## Bảng chuẩn cần có các cột sau:
+## Standard tables need to have the following columns:
 
 | TC ID | Module | Risk Level | Test Title | Pre-Condition | Test Steps | Expected Result | Priority | Test Data |
 
-## Quy tắc khi lập bảng:
+## Rules when creating tables:
 
 ### TC ID
-- Format thống nhất: `[DỰ_ÁN]_[MODULE]_TC_[SỐ]`
-- Ví dụ: `CRM_CUST_TC_001`, `CRM_CUST_TC_002`...
-- Tăng dần liên tục, không nhảy số
+- Uniform format: `[PROJECT]_[MODULE]_TC_[NUMBER]`
+- For example: `CRM_CUST_TC_001`, `CRM_CUST_TC_002`...
+- Continuously increasing, no jumping of numbers
 
-[Tùy chỉnh: Nếu bạn muốn quy tắc ID khác, thay thế format ở trên.
-Ví dụ: `TC_LOGIN_001`, `TC_REG_001`...]
+[Customize: If you want a different ID rule, replace the format above.
+For example: `TC_LOGIN_001`, `TC_REG_001`...]
 
 ### Test Steps & Expected Result
-- **PHẢI đánh số thứ tự** nếu có nhiều bước
-- Sử dụng `<br>` hoặc danh sách `-` để xuống dòng trong cell Markdown
-- Ví dụ trong cell:
+- **MUST be numbered** if there are multiple steps
+- Use `<br>` or the list `-` to break the line in the Markdown cell
+- Example example in cell:
   ```
-  1. Mở trang Login<br>2. Nhập email: test@mail.com<br>3. Nhập password: Test@123<br>4. Click nút "Đăng nhập"
+  1. Open Login page<br>2. Enter email: test@mail.com<br>3. Enter password: Test@123<br>4. Click the "Login" button
   ```
 
-### Quy tắc TUYỆT ĐỐI:
-- ❌ **KHÔNG ĐƯỢC** bỏ sót hoặc rút gọn bất kỳ Test Case nào đã sinh ở Bước 5
-- ❌ **KHÔNG ĐƯỢC** tự ý gộp hoặc merge các Test Case khác nhau
-- ✅ Nếu bảng quá dài → Chia thành **Part 1, Part 2, Part 3...** và hỏi tôi để tiếp tục
+### ABSOLUTE rules:
+- ❌ **It is NOT OK to** omit or shorten any Test Cases generated in Step 5
+- ❌ **It is NOT OK to** arbitrarily combine or merge Tests Different case
+- ✅ If the table is too long → Divide into **Part 1, Part 2, Part 3...** and ask me to continue
 
 ---
 
 ## Output
 
-Xuất kết quả dưới dạng **Artifact** (file `.md`) để tôi có thể:
-- Copy trực tiếp bảng vào Excel/Google Sheets
-- Import vào Jira/TestRail/Xray
+Export the result as **Artifact** (file `.md`) so I can:
+- Copy table directly into Excel/Google Sheets
+- Import into Jira/TestRail/Xray
 
-Nếu tổng số Test Cases > 30, hãy chia artifact thành nhiều phần và hỏi tôi "Tiếp tục Part X?" trước khi sinh tiếp.
+If total number of Test Cases > 30, divide the artifact into parts and ask me "Continue to Part X?" before giving birth again.

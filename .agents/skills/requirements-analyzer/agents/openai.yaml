@@ -1,4 +1,4 @@
 interface:
   display_name: "Requirements Analyzer"
-  short_description: "Kỹ năng phân tích trang web/module và sinh ra tài liệu Yêu cầ..."
+  short_description: "Skills for website/module analysis and document generation Required..."
   default_prompt: "Use $requirements-analyzer to perform this QA task."

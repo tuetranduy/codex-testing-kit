@@ -1,31 +1,31 @@
-# Bước 6: Chuẩn hóa Format (Template Mapping)
+# Step 6: Standardize Format (Template Mapping)
 
 
 ---
 
-## Mục đích
+## Purpose
 
-Đóng gói toàn bộ Test Cases đã sinh ở Bước 5 sang bảng Markdown chuẩn, sẵn sàng copy sang **Excel**, **Google Sheets**, hoặc import thẳng lên **Jira/TestRail/Xray/Zephyr**.
+Package all Test Cases generated in Step 5 into standard Markdown table, ready to copy to **Excel**, **Google Sheets**, or import straight up **Jira/TestRail/Xray/Zephyr**.
 
-## Cách sử dụng
+## How to use
 
-1. Gửi file `prompt.txt` sau khi đã review test cases ở Bước 5.
-2. AI sẽ xuất bảng Markdown với format:
+1. Send file `prompt.txt` after reviewing test cases in Step 5.
+2. AI will export the Markdown table with format:
    ```
    | TC ID | Module | Risk Level | Test Title | Pre-Condition | Test Steps | Expected Result | Priority | Test Data |
    ```
-3. Copy kết quả bảng → paste vào công cụ quản lý test.
+3. Copy the table results → paste into the test management tool.
 
-## Quy tắc TC ID
+## TC Rule ID
 
-Format mặc định: `[DỰ_ÁN]_[MODULE]_TC_[SỐ]`
+Default format: `[PROJECT]_[MODULE]_TC_[NUMBER]`
 
-Ví dụ: `CRM_CUST_TC_001`, `CRM_LOGIN_TC_001`
+Example: `CRM_CUST_TC_001`, `CRM_LOGIN_TC_001`
 
-Nếu dự án có quy ước ID riêng, thay đổi trong phần `[Tùy chỉnh]` của prompt.txt.
+If the project has its own ID convention, change it in the `[Custom]` section of prompt.txt.
 
-## Xử lý khi quá dài
+## Handling when too long
 
-Nếu tổng số Test Cases > 30, AI sẽ tự chia thành **Part 1, Part 2...** và hỏi bạn trước khi tiếp tục. Đảm bảo:
-- Không bỏ sót TC nào giữa các phần
-- Số thứ tự TC ID liên tục giữa các phần
+If the total number of Test Cases > 30, AI will divide itself into **Part 1, Part 2...** and ask you before continuing. Guaranteed:
+- No TC is missed between parts
+- Continuous TC ID serial number between parts

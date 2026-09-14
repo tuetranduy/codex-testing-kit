@@ -1,177 +1,177 @@
 ---
 name: generate-cross-module-test-plan
-description: Phân tích tính năng đi qua nhiều modules nối tiếp, xây dựng Module Map + Dimension Catalog, và sinh ma trận kết hợp (Pairwise/Business-critical/Full Cartesian). Hỗ trợ 2 modes — DOCUMENT (từ tài liệu) và BROWSER (inspect DOM thực tế).
+description: Analyze features through many serial modules, build Module Map + Dimension Catalog, and generate combination matrices (Pairwise/Business-critical/Full Cartesian). Supports 2 modes — DOCUMENT (from the document) and BROWSER (inspect the actual DOM).
 ---
 
-# $generate-cross-module-test-plan — Phân Tích Cross-Module & Sinh Ma Trận Kết Hợp
+# $generate-cross-module-test-plan — Cross-Module Analysis & Combination Matrix Generation
 
-> **Dùng khi:** Tính năng cần test đi qua **nhiều modules nối tiếp nhau**, mỗi module có nhiều lựa chọn (dimensions), và bộ kết hợp các lựa chọn quyết định output cuối cùng.
+> **Used when:** The feature to be tested goes through **many modules in series**, each module has many options (dimensions), and the combination of options determines the final output.
 
-> **BẮT BUỘC (MANDATORY):** Trước khi bắt đầu, PHẢI nạp và đọc kỹ:
+> **REQUIRED (MANDATORY):** Before starting, MUST load and read carefully:
 > - **Skill:** `.agents/skills/qa-automation-engineer/SKILL.md` — Workflow routing + automation rules
-> - **Skill:** `.agents/skills/requirements-analyzer/SKILL.md` — Phân tích requirements
+> - **Skill:** `.agents/skills/requirements-analyzer/SKILL.md` — Analyze requirements
 
 ---
 
-## Khi nào dùng workflow này?
+## When to use this workflow?
 
-| Tình huống | Dùng? |
+| Situation | Use? |
 |------------|-------|
-| Tính năng đi qua **1 module/form** | ❌ Dùng `$generate-manual-testcases-rbt` |
-| Tính năng đi qua **nhiều modules**, mỗi module **độc lập** | ⚠️ Dùng `$generate-application-test-plan` |
-| Tính năng đi qua **nhiều modules NỐI TIẾP**, output phụ thuộc **bộ kết hợp điều kiện** | ✅ **Đúng workflow này** |
-| Cần **ma trận kết hợp** (Pairwise / Decision Table đa chiều) | ✅ **Đúng workflow này** |
+| Features go through **1 module/form** | ❌ Use `$generate-manual-testcases-rbt` |
+| Features go through **multiple modules**, each module **independent** | ⚠️ Use `$generate-application-test-plan` |
+| The feature goes through **multiple SERIAL modules**, output depends on **condition combination set** | ✅ **This exact workflow** |
+| Need **combination matrix** (Multidimensional Pairwise / Decision Table) | ✅ **This exact workflow** |
 
 ---
 
 ## 2 Modes
 
-| Mode | Khi nào dùng | Input chính |
+| Mode | When to use | Main Input |
 |------|-------------|-------------|
-| **DOCUMENT** (mặc định) | User cung cấp tài liệu/spec mô tả modules + business rules | File `.md`, `.doc`, Jira ticket, hoặc mô tả text |
-| **BROWSER** | User cung cấp URL và muốn agent inspect DOM thực tế | URL ứng dụng + credentials (nếu cần) |
+| **DOCUMENT** (default) | User provides documentation/spec describing modules + business rules | File `.md`, `.doc`, Jira ticket, or text description |
+| **BROWSER** | The user provides the URL and wants the agent to inspect the actual DOM | Application URL + credentials (if needed) |
 
-> Agent tự chọn mode:
-> - User cung cấp file/text mô tả → **DOCUMENT**
-> - User cung cấp URL hoặc nói "inspect", "mở app", "xem trên browser" → **BROWSER**
-> - User cung cấp cả hai → Ưu tiên **BROWSER**, dùng document để cross-reference
-> - Nếu không rõ → hỏi user
+> Agent chooses mode:
+> - User provides file/text description → **DOCUMENT**
+> - User provides URL or says "inspect", "open app", "view in browser" → **BROWSER**
+> - User provides both → Priority **BROWSER**, use document to cross-reference
+> - If not clear → ask user
 
 ---
 
-## Input cần từ User
+## Input needed from User
 
-| Input | Bắt buộc | Mô tả |
+| Input | Required | Description |
 |-------|----------|-------|
-| **Tên tính năng / luồng** | ✅ | VD: "Biên bản thanh toán cho đối tác" |
-| **Tài liệu yêu cầu** (DOCUMENT mode) | ✅ | File `.md`, Jira ticket, user story, hoặc text mô tả |
-| **URL ứng dụng** (BROWSER mode) | ✅ | Để agent inspect DOM thực tế |
-| **Danh sách modules tham gia** | ⚠️ Nên có | Nếu không → agent tự extract từ document/browser |
-| **Danh sách dimensions** | ⚠️ Nên có | VD: loại đối tác, loại thuế... Nếu không → agent tự extract |
-| **Business rules / công thức** | ❌ Optional | Nếu có → agent map vào ma trận |
-| **Credentials** (BROWSER mode) | ❌ | Nếu app cần đăng nhập |
-| **Chiến lược ma trận** | ❌ | `pairwise` (mặc định), `business-critical`, hoặc `full-cartesian` |
+| **Feature name / stream** | ✅ | For example: "Minute of payment to partners" |
+| **Required documents** (DOCUMENT mode) | ✅ | File `.md`, Jira ticket, user story, or text description |
+| **URL application** (BROWSER mode) | ✅ | Let the agent inspect the actual DOM |
+| **List of participating modules** | ⚠️ Should have | If not → agent automatically extracts from document/browser |
+| **List of dimensions** | ⚠️ Should have | For example: partner type, tax type... If not → agent automatically extract |
+| **Business rules / formula** | ❌ Optional | If yes → agent map into matrix |
+| **Credentials** (BROWSER mode) | ❌ | If the app needs to log in |
+| **Matrix Strategy** | ❌ | `pairwise` (default), `business-critical`, or `full-cartesian` |
 
 ---
 
-## Các bước thực hiện
+## Steps to implement
 
-### Bước 1: Module Recon — Khám phá từng Module
+### Step 1: Module Recon — Explore each Module
 
 #### Mode DOCUMENT:
 
-1. **Đọc tài liệu** user cung cấp (file local → `view_file`, URL → `read_url_content`, inline → parse trực tiếp)
-2. **Extract danh sách modules** từ tài liệu:
-   - Tìm các phần (sections) mô tả từng bước/module trong luồng
-   - Xác định thứ tự modules (module nào trước, module nào sau)
-   - Xác định fields/controls được đề cập cho mỗi module
-3. **Nếu tài liệu không rõ** → hỏi user bổ sung thông tin cụ thể
+1. **Read the documentation** user provided (local file → `view_file`, URL → `read_url_content`, inline → parse directly)
+2. **Extract list of modules** from the document:
+   - Find sections that describe each step/module in the flow
+   - Determine module order (which module comes first, which module comes last)
+   - Determine which fields/controls are mentioned for each module
+3. **If the documentation is unclear** → ask the user for additional specific information
 
 #### Mode BROWSER:
 
-1. **Nhận danh sách modules** từ user hoặc tự khám phá qua navigation
-2. **Với mỗi module** trong chuỗi:
+1. **Get the list of modules** from the user or discover it yourself via navigation
+2. **For each module** in the series:
    ```
    browser_navigate → URL module
    browser_resize → 1920 × 1080
    browser_wait_for → page load
-   browser_snapshot → thu thập DOM
+   browser_snapshot → collect DOM
    ```
-3. **Thu thập cho mỗi module:**
-   - Tên module (từ tiêu đề trang / breadcrumb)
+3. **Collect for each module:**
+   - Module name (from page title / breadcrumb)
    - Fields / Controls (input, select, radio...)
-   - Giá trị có thể chọn (mở dropdown → đọc options)
+   - Selectable value (open dropdown → read options)
    - Validation rules (required, format, min/max)
 
-#### Output Bước 1 — Module Inventory (cả 2 modes):
+#### Output Step 1 — Module Inventory (both modes):
 
 ```markdown
-| # | Module | URL / Path | Inputs chính | Key Dimensions | Output | → Next Module |
+| # | Modules | URL/Path | Main Inputs | Key Dimensions | Output | → Next Module |
 |---|--------|-----------|-------------|---------------|--------|---------------|
-| 1 | Quản lý Đối tác | /partners | Tên, MST, Loại | **Loại đối tác** (3 values) | Partner ID | → Thanh toán |
-| 2 | Tạo Thanh toán | /payments/new | Số tiền, Loại | **Loại TT** (2 values) | Payment ID | → Thuế |
+| 1 | Partner Management | /partners | Name, Code, Type | **Partner type** (3 values) | Partner ID | → Payment |
+| 2 | Create Payment | /payments/new | Amount, Type | **Type TT** (2 values) | Payment ID | → Tax |
 | ...| ... | ... | ... | ... | ... | ... |
 ```
 
 ---
 
-### Bước 2: Data Flow & Dimension Extraction
+### Step 2: Data Flow & Dimension Extraction
 
-> Gộp Data Flow Mapping + Dimension Extraction vào 1 bước để giảm context switching.
+> Combine Data Flow Mapping + Dimension Extraction into 1 step to reduce context switching.
 
-1. **Xác định Data Flow** giữa các modules:
-   - Module A **output** gì?
-   - Output đó trở thành **input/điều kiện** module B như thế nào?
+1. **Define Data Flow** between modules:
+   - Module A What **output** ?
+   - How does that output become **input/condition** module B?
 
 2. **Ghi Dependencies Matrix:**
 
    ```markdown
-   | Module đích | Phụ thuộc vào | Trường phụ thuộc | Loại phụ thuộc |
+   | Target module | Depends on | Dependent field | Dependency Type |
    |-------------|--------------|-----------------|----------------|
-   | Thanh toán | Đối tác | Partner.type | Lọc options thanh toán |
-   | Thuế | Đối tác + Thanh toán | Partner.type, Payment.currency | Quyết định loại thuế |
+   | Payment | Partners | partner.type | Filter payment options |
+   | Tax | Partners + Payments | Partner.type, Payment.currency | Decide on tax type |
    ```
 
-3. **Extract Dimensions** — các biến số quyết định output:
+3. **Extract Dimensions** — variables that determine output:
 
    ```markdown
-   | # | Dimension (Chiều) | Module nguồn | Giá trị có thể | Số values |
+   | # | Dimension | Power module | Possible values ​​| Number values ​​|
    |---|------------------|-------------|----------------|-----------|
-   | D1 | Loại đối tác | Đối tác | Tổ chức, Cá nhân, Hộ KD | 3 |
-   | D2 | Loại thanh toán | Thanh toán | VND, USD | 2 |
-   | D3 | Loại thuế | Thuế | PIT, VAT, Nhà thầu, Miễn thuế | 4 |
+   | D1 | Partner type | Partners | Organizations, Individuals, Business Households | 3 |
+   | D2 | Payment Type | Payment | VND, USD | 2 |
+   | D3 | Tax type | Tax | PIT, VAT, Contractor, Tax Exemption | 4 |
    ```
 
-4. **Tính tổng tổ hợp tiềm năng:**
+4. **Calculate total potential combinations:**
    ```
-   Full Cartesian: D1 × D2 × D3 × ... = tổng bộ kết hợp
+   Full Cartesian: D1 × D2 × D3 × ... = total combination set
    ```
 
-5. **Xác định constraints** (bộ kết hợp không hợp lệ):
+5. **Define constraints** (invalid combination set):
    ```markdown
-   | Constraint | Mô tả | Bộ bị loại |
+   | Constraint | Description | The set was eliminated |
    |-----------|-------|-----------|
-   | C1 | Cá nhân + USD → không có Nhà thầu | 1 bộ |
+   | C1 | Individual + USD → no Contractor | 1 set |
    ```
 
-6. **Trình bày cho user** kết quả phân tích:
+6. **Present to user** the analysis results:
    - Module Inventory
    - Dependencies Matrix
    - Dimension Catalog
    - Constraints
-   - **Tiếp tục tự động** sang Bước 3 (KHÔNG dừng checkpoint — chỉ dừng nếu user chủ động nói sai)
+   - **Continue automatically** to Step 3 (DO NOT stop the checkpoint — only stop if the user actively says something wrong)
 
 ---
 
-### Bước 3: Sinh Ma Trận Kết Hợp (CORE OUTPUT ⭐)
+### Step 3: Generate the Combination Matrix (CORE OUTPUT ⭐)
 
-Agent hỗ trợ **3 chiến lược** — user chọn hoặc agent đề xuất:
+Agent supports **3 strategy** — user selected or agent suggested:
 
-#### 3A. Pairwise Testing (Mặc định — KHUYẾN NGHỊ)
+#### 3A. Pairwise Testing (Default — RECOMMENDED)
 
-> Đảm bảo mọi **cặp 2 giá trị** từ 2 dimensions bất kỳ đều được test ít nhất 1 lần.
-> Giảm đáng kể số bộ kết hợp mà vẫn cover 100% pairs.
+> Ensure every **pair of 2 values ​​** from any 2 dimensions is tested at least once.
+> Significantly reduced the number of combinations while still covering 100% of pairs.
 
-**Cách thực hiện — PHẢI dùng script, KHÔNG tính thủ công:**
+**How to do it — MUST use script, DO NOT calculate manually:**
 
-1. Agent **sinh script Python** sử dụng thư viện `allpairspy`:
+1. Agent **generate script Python** using library `allpairspy`:
 
    ```python
    # pairwise_generator.py
    from allpairspy import AllPairs
    
    dimensions = {
-       "D1_partner_type": ["Tổ chức", "Cá nhân", "Hộ KD"],
+       "D1_partner_type": ["Group Organization", "Individual", "Business Household"],
        "D2_payment_type": ["VND", "USD"],
-       "D3_tax_type": ["PIT", "VAT", "Nhà thầu", "Miễn thuế"],
-       # ... thêm dimensions
+       "D3_tax_type": ["PIT", "VAT", "Contractor", "Tax Exempt"],
+       # ... add dimensions
    }
    
-   # Constraints (bộ không hợp lệ)
+   # Constraints (invalid set)
    def is_valid(row):
-       # Ví dụ: Cá nhân + USD → không có Nhà thầu
+       # Example: Individual + USD → no Contractor
        if len(row) >= 3:
-           if row[0] == "Cá nhân" and row[1] == "USD" and row[2] == "Nhà thầu":
+           if row[0] == "Individual" and row[1] == "USD" and row[2] == "Contractor":
                return False
        return True
    
@@ -185,66 +185,66 @@ Agent hỗ trợ **3 chiến lược** — user chọn hoặc agent đề xuất
        print(f"| {i+1} | {row} |")
    ```
 
-2. Agent **chạy script** → đọc output → format thành bảng Markdown
-3. Nếu `allpairspy` chưa cài → `pip install allpairspy` trước khi chạy
+2. Agent **run script** → read output → format into Markdown table
+3. If `allpairspy` is not installed → `pip install allpairspy` before running
 
-> **NGHIÊM CẤM** agent tự tính pairwise thủ công — LLM không đảm bảo đúng toán học.
+> **STRICTLY PROHIBITED** agent calculates pairwise manually — LLM does not guarantee mathematical correctness.
 
 #### 3B. Business-Critical Only
 
-> Chỉ chọn các bộ kết hợp **quan trọng nhất** theo business risk.
+> Select only the **most important combinations** according to business risk.
 
-**Tiêu chí chọn:**
-- Bộ kết hợp phổ biến nhất trong thực tế (theo user confirm)
-- Bộ liên quan đến tiền, thuế, quyết định tài chính → High Risk
-- Bộ kết hợp biên (edge cases giữa các loại)
+**Selection criteria:**
+- The most popular combination set in practice (according to user confirmation)
+- Set related to money, taxes, financial decisions → High Risk
+- Edge combination set (edge cases between types)
 
-**Số lượng:** Thường 8-15 bộ. Agent đề xuất → user xác nhận.
+**No. Quantity:** Usually 8-15 sets. Agent proposes → user confirms.
 
-#### 3C. Full Cartesian (Đầy đủ)
+#### 3C. Full Cartesian
 
-> Test TẤT CẢ bộ kết hợp hợp lệ. Dùng khi tổng bộ ≤ 50 hoặc user yêu cầu.
+> Test ALL valid combinations. Used when total number ≤ 50 or user requests.
 
-#### Output Bước 3 — Bảng Ma Trận:
+#### Output Step 3 — Matrix Table:
 
 ```markdown
-## Ma Trận Kết Hợp (Pairwise — N bộ)
+## Combination Matrix (Pairwise — N sets)
 
-| # | D1: Đối tác | D2: Thanh toán | D3: Thuế | D4: Công nợ | Risk |
+| # | D1: Partners | D2: Payment | D3: Tax | D4: Debt | Risk |
 |---|------------|---------------|---------|------------|------|
-| 1 | Tổ chức | VND | VAT 10% | Thường | High |
-| 2 | Tổ chức | USD | PIT 10% | Tạm ứng | High |
-| 3 | Cá nhân | VND | PIT 10% | Thường | High |
+| 1 | Organization | VND | VAT 10% | Usually | High |
+| 2 | Organization | USD | PIT 10% | Advance | High |
+| 3 | Personal | VND | PIT 10% | Usually | High |
 | ... | ... | ... | ... | ... | ... |
 ```
 
-> **Ghi chú về Expected Template / Formula:**
-> - Nếu user cung cấp business rules → thêm cột "Expected Output" vào bảng
-> - Nếu KHÔNG có → **KHÔNG thêm cột này**, để cho workflow tiếp theo xử lý
-> - KHÔNG điền `[Cần user xác nhận]` — nếu không biết thì bỏ trống, đừng tạo noise
+> **Notes on Expected Template / Formula:**
+> - If the user provides business rules → add "Expected Output" column to table
+> - If NO → **Do NOT add this column**, let the next workflow process
+> - DO NOT fill in `[Need user confirmation]` — if you don't know, leave it blank, don't create noise
 
 ---
 
-### Bước 4: Đóng Gói Output & Sinh Data (CHECKPOINT ⏸️)
+### Step 4: Packaging Output & Generating Data (CHECKPOINT ⏸️)
 
-> Đây là **checkpoint DUY NHẤT** — agent dừng ở đây chờ user xác nhận.
+> This is the ONLY **checkpoint** — the agent stops here waiting for the user to confirm.
 
-1. **Sinh artifact chính:**
+1. **Main artifact generation:**
 
    **File: `cross_module_test_plan_<feature>.md`**
-   - Module Inventory (Bước 1)
-   - Dependencies Matrix (Bước 2)
-   - Dimension Catalog + Constraints (Bước 2)
-   - **Ma Trận Kết Hợp** (Bước 3) — ĐÂY LÀ OUTPUT CHÍNH
-   - Risk Assessment cho mỗi bộ kết hợp
+   - Module Inventory (Step 1)
+   - Dependencies Matrix (Step 2)
+   - Dimension Catalog + Constraints (Step 2)
+   - **Ma Final Match Combination** (Step 3) — THIS IS THE MAIN OUTPUT
+   - Risk Assessment for each combination set
 
-2. **(Optional) Sinh test data cùng lúc** nếu user yêu cầu `--with-data`:
+2. **(Optional) Generate test data at the same time** if user requests `--with-data`:
 
-   Với mỗi bộ kết hợp trong ma trận, sinh 1 bộ data:
+   For each combination set in the matrix, generate 1 data set:
    ```json
    {
      "combination_id": "COMBO_01",
-     "dimensions": { "D1": "Tổ chức", "D2": "VND", "D3": "VAT 10%" },
+     "dimensions": { "D1": "Organization", "D2": "VND", "D3": "VAT 10%" },
      "supporting_data": {
        "partner_name": "auto_c01_tc_<timestamp>",
        "tax_id": "0123456789",
@@ -254,71 +254,71 @@ Agent hỗ trợ **3 chiến lược** — user chọn hoặc agent đề xuất
    ```
    
    **Data Rules:**
-   - Dimension values PHẢI đúng 100% từ ma trận — KHÔNG random
+   - Dimension values MUST be 100% correct from the matrix — NO random
    - Supporting fields → random + unique + traceable (prefix `auto_combo{XX}`)
-   - Không chứa real PII
+   - Does not contain real PII
 
-3. **⏸️ DỪNG LẠI — Trình bày cho user:**
-   - Ma trận kết hợp hoàn chỉnh
-   - Hỏi: "Có bộ kết hợp nào thiếu? Cần bổ sung gì?"
-   - **Chờ user xác nhận**
+3. **⏸️ STOP — Present to user:**
+   - Complete combination matrix
+   - Ask: "Are there any missing combinations? What needs to be added?"
+   - **Waiting for user confirmation**
 
 ---
 
-## Bước tiếp theo sau workflow này
+## Next step after this workflow
 
-| Mục tiêu | Workflow tiếp theo |
+| Goal | Next Workflow |
 |----------|-------------------|
-| Sinh **test cases chi tiết** cho từng bộ kết hợp | `$generate-manual-testcases-rbt` — input = ma trận |
-| Tạo **test data thật trên hệ thống** qua browser pipeline | `$generate-combinatorial-test-data` — mode PIPELINE |
-| Sinh **automation scripts** | `$generate-automation-from-testcases` — input = test cases |
+| Generate **test cases details** for each combination set | `$generate-manual-testcases-rbt` — input = matrix |
+| Create real **test data on system** via browser pipeline | `$generate-combinatorial-test-data` — mode PIPELINE |
+| Generate **automation scripts** | `$generate-automation-from-testcases` — input = test cases |
 
 ---
 
-## Ví dụ thực tế
+## Real-life example
 
-### Ví dụ 1: E-Commerce Order (DOCUMENT mode)
+### Example 1: E-Commerce Order (DOCUMENT mode)
 
-**User nói:** "Phân tích luồng đặt hàng: Chọn sản phẩm → Chọn vận chuyển → Thanh toán → Xác nhận"
+**User says:** "Order flow analysis: Select product → Select shipping → Payment → Confirmation"
 
-**Agent thực hiện:**
-1. Extract 4 modules từ mô tả
-2. Dimensions: Loại SP (3), Vận chuyển (3), Thanh toán (4) = 36 bộ full
-3. Chạy script pairwise → giảm xuống ~12 bộ
-4. Output: Ma trận 12 bộ + Module Map
+**Agent executes:**
+1. Extract 4 modules from description
+2. Dimensions: Product Type (3), Shipping (3), Payment (4) = 36 full sets
+3. Run script pairwise → reduce to ~12 sets
+4. Output: Matrix of 12 sets + Map Module
 
-### Ví dụ 2: Insurance Contract (BROWSER mode)
+### Example 2: Insurance Contract (BROWSER mode)
 
-**User nói:** "Inspect app bảo hiểm tại https://example.com, luồng tạo hợp đồng"
+**User says:** "Inspect insurance app at https://example.com, contract creation flow"
 
-**Agent thực hiện:**
-1. Navigate qua 3 modules, snapshot mỗi module
-2. Extract dimensions từ DOM: Loại BH (3), Gói (4), Kỳ hạn (3), PTTT (2) = 72 bộ full
-3. Chạy script pairwise → giảm xuống ~15 bộ
-4. Output: Ma trận 15 bộ + Data Flow
+**Agent does:**
+1. Navigate through 3 modules, snapshot each module
+2. Extract dimensions from DOM: Insurance type (3), Package (4), Term (3), PTTT (2) = 72 full sets of
+3. Run script pairwise → reduce to ~15 sets of
+4. Output: Matrix of 15 sets + Data Flow
 
 ---
 
-## NGHIÊM CẤM
+## STRICTLY PROHIBITED
 
-| ❌ Không được làm | ✅ Thay thế đúng |
+| ❌ Do not do | ✅ Correct replacement |
 |-------------------|-----------------| 
-| Tự tính pairwise thủ công (greedy/IPOG) | Sinh script Python + `allpairspy` → chạy script |
-| Đoán giá trị dimensions không có nguồn | DOCUMENT: extract từ tài liệu, BROWSER: inspect DOM |
-| Tự điền Expected Template/Formula khi không biết | Bỏ trống hoặc hỏi user — KHÔNG viết `[Cần xác nhận]` |
-| Sinh Full Cartesian mặc định khi dimensions lớn | Dùng Pairwise — giảm 80-90% bộ kết hợp |
-| Bỏ qua constraints (bộ kết hợp không hợp lệ) | Phải xác định và loại bỏ invalid combinations |
-| Load quá nhiều skills (>2) vào context | Chỉ load 2 skills bắt buộc, thêm skill khác khi cần |
+| Manual pairwise calculation (greedy/IPOG) | Generate script Python + `allpairspy` → run script |
+| Guess dimension values ​​without source | DOCUMENT: extract from document, BROWSER: inspect DOM |
+| Fill in Expected Template/Formula yourself when you don't know | Leave blank or ask user — DO NOT write `[Need confirmation]` |
+| Generate Full Cartesian by default when dimensions are large | Use Pairwise — 80-90% off combo sets |
+| Ignore constraints (invalid combiner) | Must identify and eliminate invalid combinations |
+| Loading too many skills (>2) into context | Only load 2 required skills, add other skills when needed |
 
 ---
 
-## Checklist cuối
+## Final Checklist
 
-- [ ] Đã thu thập thông tin TỪNG module (qua tài liệu hoặc browser)
-- [ ] Đã xây dựng Dependencies Matrix giữa các modules
-- [ ] Đã extract đầy đủ dimensions + values + constraints
-- [ ] Đã chọn chiến lược ma trận phù hợp
-- [ ] **(Pairwise)** Đã sinh và chạy script — KHÔNG tính thủ công
-- [ ] Ma trận chỉ chứa bộ kết hợp hợp lệ (đã loại constraints)
-- [ ] User đã xác nhận ma trận tại Bước 4
-- [ ] Artifact output đã lưu đúng vị trí project
+- [ ] Collected information for EACH module (via document or browser)
+- [ ] Built Dependencies Matrix between modules
+- [ ] Fully extracted dimensions + values + constraints
+- [ ] Selected appropriate matrix strategy
+- [ ] **(Pairwise)** Generated and run the script — DO NOT calculate manually
+- [ ] Matrix only contains valid combinations (constraints removed)
+- [ ] User has confirmed the matrix in Step 4
+- [ ] Artifact output has been saved to the correct project location

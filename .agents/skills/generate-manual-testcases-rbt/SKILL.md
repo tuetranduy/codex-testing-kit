@@ -1,77 +1,77 @@
 ---
 name: generate-manual-testcases-rbt
-description: Sinh manual test cases chất lượng cao theo quy trình AI-RBT 6 bước (Risk-Based Testing) từ requirements.
+description: Generate high quality manual test cases according to the 6-step AI-RBT process (Risk-Based Testing) from requirements.
 ---
 
-> **BẮT BUỘC (MANDATORY SKILL):** Bạn PHẢI nạp và đọc kỹ nội dung của skill **`$rbt-manual-testing`** (tại `.agents/skills/rbt-manual-testing/SKILL.md`) trước khi bắt đầu thực hiện tác vụ này. Sử dụng **Mode FULL RBT** của skill. Ngoài ra, tham khảo thêm skill **`$requirements-analyzer`** để hiểu cách phân tích giao diện nếu cần.
+> **REQUIRED (MANDATORY SKILL):** You MUST load and carefully read the content of the skill **`$rbt-manual-testing`** (at `.agents/skills/rbt-manual-testing/SKILL.md`) before starting to perform this task. Use **Mode FULL RBT** of skill. Additionally, refer to the skill **`$requirements-analyzer`** to understand how to analyze the interface if needed.
 
-# Workflow: Sinh Manual Test Cases theo AI-RBT Framework (FULL RBT Mode)
+# Workflow: Generate Manual Test Cases according to AI-RBT Framework (FULL RBT Mode)
 
-Workflow này sử dụng **Mode FULL RBT** của skill `$rbt-manual-testing` — quy trình **AI-RBT (AI-Driven Risk-Based Testing)** gồm 6 bước tuần tự để sinh manual test cases từ tài liệu yêu cầu.
+This Workflow uses **Mode FULL RBT** of skill `$rbt-manual-testing` — process **AI-RBT (AI-Driven Risk-Based Testing)** includes 6 sequential steps to generate manual test cases from requirements documents.
 
 > [!NOTE]
-> **Luồng này là một Codex skill.** Thực hiện theo hướng dẫn trong skill, không cần đọc file `prompt.txt`.
-> Nếu QA team muốn dùng prompt chi tiết hơn, hãy copy-paste tuần tự từ `plans/manual/01_context_and_roleplay/prompt.txt` đến `plans/manual/06_template_mapping/prompt.txt`.
+> **This stream is a Codex skill.** Follow the instructions in the skill, no need to read the file `prompt.txt`.
+> If the QA team wants to use more detailed prompts, copy-paste sequentially from `plans/manual/01_context_and_roleplay/prompt.txt` to `plans/manual/06_template_mapping/prompt.txt`.
 
-## ⚠️ Nguyên tắc thực thi
+## ⚠️ Execution principles
 
-- **Mode:** FULL RBT (6 bước tuần tự)
-- **BẮT BUỘC chạy tuần tự** từng bước, KHÔNG gộp nhiều bước
-- **PHẢI dừng lại** chờ user phản hồi tại Bước 2 (Q&A) và Bước 4 (Review Scenarios)
-- Nếu user chưa cung cấp requirements, hỏi user cung cấp trước khi bắt đầu
-- Tất cả output bằng **Tiếng Việt**
+- **Mode:** FULL RBT (6 sequential steps)
+- **MANDATORY to run sequentially** step by step, DO NOT combine multiple steps
+- **MUST stop** wait for user response at Step 2 (Q&A) and Step 4 (Review Scenarios)
+- If user has not provided requirements, ask user to provide before starting
+- All output in **English**
 
-## Các bước thực hiện
+## Steps execute
 
-Thực hiện theo hướng dẫn chi tiết trong skill `$rbt-manual-testing` → phần **Mode 2: FULL RBT**.
+Follow the detailed instructions in skill `$rbt-manual-testing` → section **Mode 2: FULL RBT**.
 
-### Bước 1: Khởi tạo ngữ cảnh (Context & Role-play)
-1. Yêu cầu user cung cấp: tên dự án, mô tả hệ thống, mục tiêu MVP, tài liệu yêu cầu
-2. Đọc kỹ tài liệu, xác nhận hiểu bối cảnh
-3. **Chờ user xác nhận** → sang Bước 2
+### Step 1: Create context (Context & Role-play)
+1. Ask the user to provide: project name, system description, MVP goals, requirements documents
+2. Read the document carefully, confirm understanding of the context
+3. **Wait for user confirmation** → go to Step 2
 
-### Bước 2: Phân tích yêu cầu (Analysis & QnA)
-1. Xác định Happy Path, Alternate Paths, Exception Paths
-2. Phát hiện Ambiguities (thiếu sót, mâu thuẫn, chưa rõ ràng)
-3. Đặt câu hỏi Q&A có đánh số (Q1, Q2...) cho user/PO/BA, kèm ngữ cảnh + assumption
-4. **DỪNG LẠI — Chờ user trả lời câu hỏi** → sang Bước 3
+### Step 2: Analyze requirements (Analysis & QnA)
+1. Identify Happy Paths, Alternate Paths, Exception Paths
+2. Detect Ambiguities (shortcomings, contradictions, unclear)
+3. Ask numbered Q&A questions (Q1, Q2...) for user/PO/BA, with context + assumption
+4. **STOP — Wait for the user to answer the question** → go to Step 3
 
-### Bước 3: Phân rã hệ thống (Decomposition)
-1. Chia tính năng thành Modules / Sub-modules
-2. Mô tả chức năng từng Module + Dependencies giữa chúng
+### Step 3: Decompose the system (Decomposition)
+1. Divide features into Modules / Sub-modules
+2. Describe the function of each Module + Dependencies between them
 
-### Bước 4: Đảm bảo độ bao phủ (Traceability)
-1. Map Module → mã Yêu cầu (REQ-01, REQ-02...)
-2. Cross-check thiếu sót (Gap Analysis), liệt kê High-Level Scenarios
-3. **Chờ user review** scenarios → sang Bước 5
+### Step 4: Ensure coverage (Traceability)
+1. Map Module → Request code (REQ-01, REQ-02...)
+2. Cross-check deficiencies (Gap Analysis), list High-Level Scenarios
+3. **Wait for user review** scenarios → go to Step 5
 
-### Bước 5: Sinh Test Case chi tiết (RBT & TC Generation)
-1. Đánh giá Risk Level (High/Medium/Low) cho mỗi Module.
-2. Sinh test cases đầy đủ: Title, Pre-condition, Steps, Expected, Test Data, Priority.
-3. Áp dụng kỹ thuật: EP, BVA, Decision Table, State Transition.
-4. **Validation chuyên biệt từng trường (Field-Level Validation - 15 Field Types):**
-   - Liệt kê tất cả input fields trên form/UI đang test.
-   - Sinh validation TCs **riêng cho TỪNG trường** (Text, Email, Phone, Date, Number, Dropdown, Checkbox/Radio, File Upload, Password, Textarea, OTP/MFA, Date Range, Rich Text, Multi-Select, Range Slider).
-   - Tham chiếu **Bảng Field-Level Validation Checklist** trong skill `$rbt-manual-testing`.
-   - **KHÔNG** gộp validation nhiều trường vào 1 TC.
-5. **Bao phủ Scenarios Chuyên Sâu & Non-Functional:**
-   - Double Submit / Race Condition (click liên tiếp nút submit, concurrent edit).
+### Step 5: Generate detailed Test Cases (RBT & TC Generation)
+1. Assess Risk Level (High/Medium/Low) for each Module.
+2. Generate full test cases: Title, Pre-condition, Steps, Expected, Test Data, Priority.
+3. Apply techniques: EP, BVA, Decision Table, State Transition.
+4. **Validation specific to each field (Field-Level Validation - 15 Field Types):**
+   - Lists all input fields on the form/UI under test.
+   - Generate validation TCs **separately for each field** (Text, Email, Phone, Date, Number, Dropdown, Checkbox/Radio, File Upload, Password, Textarea, OTP/MFA, Date Range, Rich Text, Multi-Select, Range Slider).
+   - Refers to **Field-Level Validation Checklist** table in skill `$rbt-manual-testing`.
+   - **DO NOT** combines validation of multiple fields into 1 TC.
+5. **In-depth & Non-Functional Scenarios Coverage:**
+   - Double Submit / Race Condition (consecutive click submit button, concurrent edit).
    - Session & Network Resilience (session timeout mid-form, loss of network, slow 3G).
-   - Localization & UTF-8 / Emoji (tiếng Việt có dấu, emoji, ký tự đa ngôn ngữ).
+   - Localization & UTF-8 / Emoji (Vietnamese with accents, emoji, multilingual characters).
    - Keyboard Accessibility (Tab order, Enter/Space trigger, Focus state).
-   - HTTP Status Codes (cho API TCs: 200, 400, 401, 403, 404, 409, 422, 429, 500/503).
-6. Test Data phải cụ thể (không placeholder chung chung).
-7. Nếu quá nhiều → sinh từng Module, hỏi user để tiếp tục.
+   - HTTP Status Codes (for API TCs: 200, 400, 401, 403, 404, 409, 422, 429, 500/503).
+6. Test Data must be specific (no generic placeholders).
+7. If there are too many → generate each Module, ask the user to continue.
 
-### Bước 6: Chuẩn hóa Format & Metadata (Template Mapping)
-1. Đóng gói toàn bộ test cases vào bảng Markdown chuẩn đầy đủ metadata cho Automation:
+### Step 6: Standardize Format & Metadata (Template Mapping)
+1. Pack all test cases into a standard Markdown table with full metadata for Automation:
    `| TC ID | Module | Risk Level | Test Title | Pre-Condition | Test Steps | Expected Result | Priority | Test Data | Automatable | Auto Type | Tags |`
-2. **Chạy Self-Quality Gate (5 tiêu chí):** Unique TC ID, 1-to-1 Step-Expected matching, Concrete Test Data, Field Validation Coverage, và Automation Metadata Ready.
-3. Xuất dưới dạng Artifact (`test_cases_<module>.md`).
+2. **Run Self-Quality Gate (5 criteria):** Unique TC ID, 1-to-1 Step-Expected matching, Concrete Test Data, Field Validation Coverage, and Automation Metadata Ready.
+3. Export as Artifact (`test_cases_<module>.md`).
 
 ## Output
 
-- Bảng Test Cases Markdown hoàn chỉnh kèm Automation Metadata (`Automatable`, `Auto Type`, `Tags`), sẵn sàng copy sang Excel/Jira/TestRail
+- Complete Markdown Test Cases table with Automation Metadata (`Automatable`, `Auto Type`, `Tags`), ready to copy to Excel/Jira/TestRail
 - Traceability Matrix
-- Danh sách Ambiguities đã giải quyết
-- Báo cáo Self-Quality Gate Verification
+- List of resolved Ambiguities
+- Self-Quality Gate Verification report

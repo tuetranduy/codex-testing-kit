@@ -2,17 +2,17 @@ $generate-api-tests-from-swagger
 
 # CONTEXT
 - Framework: [REST Assured (Java) / Playwright API (TypeScript) / Supertest (TypeScript) / Requests + Pytest (Python)]
-- Mode: [SPEC (chỉ test cases) / FULL (test cases + automation scripts)]
+- Mode: [SPEC (test cases only) / FULL (test cases + automation scripts)]
 - Authentication: [Bearer Token / Basic Auth / API Key / OAuth2]
 
 # API SPECIFICATION
-[Cung cấp 1 trong các cách sau:]
+[Provides one of the following methods:]
 
-## Cách 1: Swagger/OpenAPI URL
+## Method 1: Swagger/OpenAPI URL
 - Swagger URL: [https://api.example.com/swagger.json]
-- (Hỗ trợ: Swagger UI, Scalar, Redoc, Stoplight, RapiDoc — Agent tự tìm spec URL gốc)
+- (Supports: Swagger UI, Scalar, Redoc, Stoplight, RapiDoc — Agent automatically finds the original URL spec)
 
-## Cách 2: Mô tả API thủ công
+## Method 2: Manual API description
 - Base URL: [https://api.example.com/v1]
 
 POST /api/customers
@@ -40,34 +40,34 @@ DELETE /api/customers/{id}
 - Response 204: No content
 - Response 404: { error: "Not found" }
 
-# SCOPE (tùy chọn)
-- [Tất cả endpoints / Chỉ nhóm CRUD / Chỉ Auth endpoints / ...]
+# SCOPE (optional)
+- [All endpoints / CRUD groups only / Auth endpoints only / ...]
 
 # OUTPUT FORMAT
 ## Mode SPEC:
 1. API Overview (base URL, auth, endpoints)
-2. Test Cases chi tiết theo 7 loại:
+2. Detailed Test Cases in 7 types:
    - Happy Path
    - Negative (Validation + Auth)
    - Boundary Values
    - Edge Cases
-   - Field-Level Validation (từng field trong request body)
+   - Field-Level Validation (each field in the request body)
    - Security (injection, IDOR, sensitive data)
-   - Pagination & Filtering (cho GET list)
+   - Pagination & Filtering (for GET list)
 3. Test Data Matrix (valid / invalid / boundary)
-4. PUT vs PATCH distinction (nếu có)
+4. PUT vs PATCH distinction (if any)
 5. Execution Order & Dependencies
 
 ## Mode FULL:
-1. Tất cả Mode SPEC, cộng thêm:
+1. All Mode SPEC, plus:
 2. API Client/Helper class (base URL, auth, logging)
 3. Model/DTO classes
 4. Test classes (assertions: status code + body + schema + headers)
 5. Test Data generators (unique + traceable)
-6. Kết quả chạy test (PASS/FAIL summary)
+6. Test results (PASS/FAIL summary)
 
-# GHI CHÚ
-- Mode SPEC: Agent chỉ sinh test cases dạng tài liệu
-- Mode FULL: Agent sinh code + chạy test + auto-heal nếu FAIL
-- Agent BẮT BUỘC phải liệt kê từng field trong request body và sinh validation TCs riêng cho TỪNG field
-- Agent phải sinh Security test cases (injection, IDOR, auth bypass, sensitive data)
+# NOTES
+- SPEC Mode: Agent only generates test cases in document form
+- FULL Mode: Agent generates code + runs test + auto-heal if FAIL
+- Agent is REQUIRED to list each field in the request body and generate separate validation TCs for EACH field
+- Agent must generate Security test cases (injection, IDOR, auth bypass, sensitive data)

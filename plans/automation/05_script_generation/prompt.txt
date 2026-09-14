@@ -1,44 +1,44 @@
 # ============================================================
-# BƯỚC 5: SINH MÃ AUTOMATION (Script Generation)
+# STEP 5: GENERATE AUTOMATION CODE (Script Generation)
 # ============================================================
-# Workflow: $generate-automation-from-testcases (tiếp tục)
+# Workflow: $generate-automation-from-testcases (continued)
 # Skill:    $qa-automation-engineer
 # ============================================================
-# CÁCH DÙNG:
-# 1. Gửi prompt này SAU KHI đã review POM (Bước 3) và Data (Bước 4)
-# 2. AI sẽ sinh file Test script hoàn chỉnh
-# 3. Chạy test → nếu fail → AI tự fix → lặp đến khi PASS
+# HOW TO USE:
+# 1. Send this prompt AFTER reviewing POM (Step 3) and Data (Step 4)
+# 2. AI will generate a complete Test script file
+# 3. Run the test → if it fails → AI fixes itself → repeat until PASS
 # ============================================================
 
 ---START---
 
-Mọi cấu trúc POM (Bước 3) và Test Data Strategy (Bước 4) đã sẵn sàng.
+All structures POM (Step 3) and Test Data Strategy (Step 4) are ready.
 
-Hãy viết **file Test script** hoàn chỉnh.
+Please write a complete **file Test script** .
 
-## Yêu cầu bắt buộc:
+## Mandatory requirements:
 
-### 1. Cấu trúc code
+### 1. Code structure
 
-- Import và khởi tạo các Page classes đã viết ở Bước 3
-- Sử dụng Data Generator từ Bước 4
-- Chia code theo pattern **Arrange → Act → Assert**
+- Import and initialize Page classes written in Step 3
+- Use Data Generator from Step 4
+- Divide code according to pattern **Arrange → Act → Assert**
 
 ```
-Arrange: Setup data, khởi tạo pages
-Act:     Thực hiện hành động (navigate, fill, click)
-Assert:  Kiểm tra kết quả (verify, expect)
+Arrange: Setup data, initialize pages
+Act: Perform actions (navigate, fill, click)
+Assert: Check check results (verify, expect)
 ```
 
-### 2. Assertions (Kiểm tra)
+### 2. Assertions (Check)
 
-- **BẮT BUỘC** có assertion ở cuối mỗi test case
-- Nên có assertion xen kẽ ở các bước quan trọng
-- Assert phải rõ ràng, mô tả đúng expected behavior
+- **REQUIRED** has assertions at the end of each test case
+- Should have assertions alternating at important steps
+- Assert must be clear, correctly describing expected behavior
 
 Playwright:
 ```typescript
-await expect(page.getByText('Đăng nhập thành công')).toBeVisible();
+await expect(page.getByText('Successful login')).toBeVisible();
 await expect(page).toHaveURL(/dashboard/);
 ```
 
@@ -50,28 +50,28 @@ Assert.assertEquals(driver.getTitle(), "Dashboard");
 
 ### 3. Smart Waits
 
-- ⛔ **TUYỆT ĐỐI** không dùng: `Thread.sleep()`, `page.waitForTimeout()`, `time.sleep()`
-- ✅ Playwright: Tận dụng auto-waiting + `expect().toBeVisible()`
-- ✅ Selenium: Dùng `WebDriverWait` + `ExpectedConditions`
+- ⛔ **ABSOLUTELY** not used: `Thread.sleep()`, `page.waitForTimeout()`, `time.sleep()`
+- ✅ Playwright: Take advantage of auto-waiting + `expect().toBeVisible()`
+- ✅ Selenium: Use `WebDriverWait` + `ExpectedConditions`
 
 ### 4. Test Independence
 
-- Mỗi test case **độc lập** (không phụ thuộc test khác)
-- Setup/teardown rõ ràng (`beforeEach`, `afterEach` / `@BeforeMethod`, `@AfterMethod`)
-- Test data unique mỗi lần chạy
+- Each test case is **independent** (it does not depend on other tests)
+- Clear setup/teardown (`beforeEach`, `afterEach` / `@BeforeMethod`, `@AfterMethod`)
+- Test unique data each time running
 
-### 5. Self-fix Loop (Chế độ tự sửa)
+### 5. Self-fix Loop (Self-correction mode)
 
-Sau khi sinh code, AI **phải tự chạy test**:
-1. Execute test bằng terminal
-2. Nếu **PASS** → DONE, sang Bước 6
-3. Nếu **FAIL** → Đọc error log → Phân tích root cause → Sửa code → Chạy lại
-4. Lặp lại cho đến khi PASS ổn định
-5. **KHÔNG hỏi user** trong quá trình self-fix (trừ khi phát hiện business rule không rõ)
+After generating code, AI **must run test by itself**:
+1. Execute test with terminal
+2. If **PASS** → DONE, go to Step 6
+3. If **FAIL** → Read error log → Analyze root cause → Fix code → Rerun
+4. Repeat until PASS is stable
+5. **DO NOT ask user** during the self-fix process (unless an unknown business rule is detected)
 
 ---
 
-> ⚠️ Tham khảo framework-specific rules:
+> ⚠️ Refer to framework-specific rules:
 > - Playwright: `.agents/rules/playwright_rules.md`
 > - Selenium: `.agents/rules/selenium_rules.md`
 > - Appium: `.agents/rules/appium_rules.md`

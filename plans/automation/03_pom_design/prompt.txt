@@ -1,63 +1,63 @@
 # ============================================================
-# BƯỚC 3: THIẾT KẾ KIẾN TRÚC POM (POM Design)
+# STEP 3: ARCHITECTURAL DESIGN POM (POM Design)
 # ============================================================
-# Workflow: $generate-automation-from-testcases (tiếp tục)
+# Workflow: $generate-automation-from-testcases (continued)
 # Skill:    $qa-automation-engineer
 # ============================================================
-# CÁCH DÙNG:
-# 1. Gửi prompt này SAU KHI đã review locators ở Bước 2
-# 2. AI sẽ thiết kế class Page Objects — CHƯA sinh test script
-# 3. Review kiến trúc POM → sang Bước 4
+# HOW TO USE:
+# 1. Send this prompt AFTER reviewing the locators in Step 2
+# 2. WHO will design the Page Objects class — DO NOT generate test script
+# 3. Review architecture POM → go to Step 4
 # ============================================================
 
 ---START---
 
-Dựa trên danh sách locators **đã thu thập từ DOM thật** ở Bước 2, hãy thiết kế kiến trúc **Page Object Model (POM)**.
+Based on the list of locators **collected from the real DOM** in Step 2, design the architecture **Page Object Model (POM)**.
 
-## Yêu cầu:
+## Requirements:
 
-### 1. Định nghĩa Class Page
+### 1. Definition of Class Page
 
-- Mỗi trang/section là 1 class riêng
-- Tên class mang ngữ nghĩa rõ ràng
-- Ví dụ: `LoginPage`, `DashboardPage`, `CustomerFormPage`, `CustomerListPage`
+- Each page/section is a separate class
+- Class name has clear semantics
+- For example: `LoginPage`, `DashboardPage`, `CustomerFormPage`, `CustomerListPage`
 
-### 2. Khai báo Locators
+### 2. Declare Locators
 
-- Sử dụng chính xác locators đã thu thập ở Bước 2
-- Ưu tiên bộ chọn vững chãi: `data-testid`, `id`, `name`, `role`
-- **Không tự thay đổi** locator so với Bước 2 trừ khi có lý do
+- Use exact locators collected in Step 2
+- Prioritize solid selectors: `data-testid`, `id`, `name`, `role`
+- **Do not change yourself** locator compared to Step 2 unless there is a reason
 
-Ví dụ Playwright:
+Example Playwright:
 ```typescript
 readonly emailInput = this.page.getByLabel('Email');
 readonly submitButton = this.page.getByRole('button', { name: 'Submit' });
 ```
 
-Ví dụ Selenium:
+Example Selenium:
 ```java
 private final By emailInput = By.id("email");
 private final By submitButton = By.cssSelector("button[data-testid='submit-btn']");
 ```
 
-### 3. Đóng gói Methods
+### 3. Encapsulate Methods
 
-- Đặt tên method theo hành động nghiệp vụ (không theo kỹ thuật)
-- Mỗi method thực hiện **1 hành động** rõ ràng
-- Return `this` hoặc Page tiếp theo (fluent pattern)
+- Name methods according to business actions (not technical)
+- Each method performs **1 action dynamic** clear
+- Return `this` or Next Page (fluent pattern)
 
 ```
-✅ ĐÚNG: fillCustomerForm(), submitAndVerifySuccess()
+✅ CORRECT: fillCustomerForm(), submitAndVerifySuccess()
 ❌ SAI:  clickButton(), inputText()
 ```
 
-### 4. Quy tắc quan trọng
+### 4. Important rule
 
-- ⛔ **CHƯA sinh file Test script** — chỉ thiết kế Page classes
-- ✅ Phác thảo cấu trúc file, tên class, locator declarations, method signatures
-- ✅ Có thể viết body method nếu logic rõ ràng
-- ✅ Tuân thủ `.agents/rules/automation_rules.md` (naming conventions, POM structure)
+- ⛔ **DOES NOT generate Test file script** — only design Page classes
+- ✅ Outline file structure, class names, locator declarations, method signatures
+- ✅ Can write body methods if logic is clear
+- ✅ Comply with `.agents/rules/automation_rules.md` (naming conventions, POM structure)
 
 ---
 
-Trình bày cấu trúc POM để tôi review kiến trúc trước khi sinh test script ở Bước 5.
+Presentation POM structure so I can review the architecture before generating the test script in Step 5.

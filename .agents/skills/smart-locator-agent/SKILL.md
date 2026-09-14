@@ -1,6 +1,6 @@
 ---
 name: smart-locator-agent
-description: Skill sinh locator ổn định và dễ bảo trì cho UI automation, hỗ trợ Playwright, Selenium và Appium.
+description: Skill generates stable and easy-to-maintain locator for UI automation, supports Playwright, Selenium and Appium.
 ---
 
 # Smart Locator Agent

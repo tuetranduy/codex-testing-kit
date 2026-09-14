@@ -1,47 +1,47 @@
 # ============================================================
-# BƯỚC 3: PHÂN RÃ HỆ THỐNG (Decomposition)
+# STEP 3: SYSTEM DECOMPOSITION
 # ============================================================
-# Đây là prompt độc lập — copy & paste vào bất kỳ AI nào
+# This is a standalone prompt — copy & paste to anyone
 # ============================================================
-# CÁCH DÙNG:
-# 1. Gửi prompt này SAU KHI đã trả lời hết câu hỏi Q&A ở Bước 2
-# 2. Tùy chỉnh gợi ý phân rã nếu cần
-# 3. Review kết quả → sang Bước 4
+# HOW TO USE:
+# 1. Send this prompt AFTER you have answered all the Q&A questions in Step 2
+# 2. Customize the decomposition suggestion if necessary
+# 3. Review the results → go to Step 4
 # ============================================================
 
 ---START---
 
-Giả định rằng các yêu cầu đã được làm rõ thông qua quá trình Q&A ở Bước 2.
+Assume that the requirements have been clarified through the Q&A process in Step 2.
 
-Hãy tiến hành **phân rã hệ thống (Decomposition)** tính năng này thành các Module / Sub-module nhỏ hơn để dễ quản lý kiểm thử.
+Let's proceed **decompose the system (Decomposition)** this feature into smaller Modules / Sub-modules for easier test management.
 
-## Yêu cầu output:
+## Output request:
 
-### 1. Phân rã Module (Feature Mapping)
+### 1. Module Decomposition (Feature Mapping)
 
-Chia tính năng thành các Module và Sub-module cụ thể.
+Divide features into specific Modules and Sub-modules.
 
-[Gợi ý phạm vi phân rã (chọn 1 hoặc kết hợp):
-- **Theo cụm UI:** Header, Sidebar, Data Table, Form nhập liệu, Popup, Dialog...
-- **Theo luồng tác vụ:** Flow tạo mới, Flow chỉnh sửa, Flow xóa, Flow tìm kiếm...
-- **Theo đối tượng:** Quản lý User, Quản lý Product, Quản lý Order...]
+[Suggested decomposition scope (choose 1 or combination):
+- **By UI cluster:** Header, Sidebar, Data Table, Input form, Popup, Dialog...
+- **By task flow:** Create new flow, Edit flow, Deletion flow, search flow...
+- **According to object:** User Management, Product Management, Order Management...]
 
-### 2. Mô tả chức năng
+### 2. Function description
 
-Với mỗi Module/Sub-module, cung cấp:
-- Tên Module (đặt tên ngắn gọn, rõ nghĩa)
-- Mô tả chức năng (1-2 câu)
-- Các thành phần UI chính (nếu có)
+For each Module/Sub-module, provide:
+- Module name (give a short, clear name)
+- Function description functions (1-2 sentences)
+- Main UI components (if any)
 
-### 3. Sơ đồ phụ thuộc (Dependencies)
+### 3. Dependencies diagram
 
-Chỉ ra sự phụ thuộc và dữ liệu tương tác giữa các Module:
+Indicates the dependency and interaction data between Modules:
 
-[Gợi ý: Ví dụ:
-- Module "Data Table" hiển thị dữ liệu phụ thuộc vào dữ liệu từ Module "Form Đăng ký"
-- Module "Chi tiết Khách hàng" phụ thuộc vào Module "Danh sách Khách hàng"
-- Module "Xuất báo cáo" phụ thuộc vào dữ liệu chạy Filter/Search...]
+[Hint: For example:
+- Module "Data Table" displays data that depends on data from Module "Registration Form"
+- Module "Customer Details" depends on Module "Customer List"
+- Module "Export report" depends on data running Filter/Search...]
 
 ---
 
-Trình bày kết quả bằng **Markdown**, có thể dùng bảng hoặc sơ đồ cây (tree diagram).
+Present results using **Markdown**, can use table or tree diagram.

@@ -1,88 +1,88 @@
 ---
 name: generate-test-data
-description: Sinh test data có cấu trúc, unique, traceable cho test cases. Hỗ trợ UI forms, API payloads, data-driven tests.
+description: Generate structured, unique, traceable test data for test cases. Supports UI forms, API payloads, data-driven tests.
 ---
 
-# $generate-test-data — Sinh Test Data Có Cấu Trúc
+# $generate-test-data — Generate Structured Test Data
 
-> User cung cấp feature/module hoặc test cases cần sinh data.
-> AI phân tích fields, constraints, sinh bộ data đầy đủ (positive, negative, boundary, edge cases) với format sẵn sàng sử dụng.
+> User provides the feature/module or test case that needs to generate data.
+> AI analyzes fields, constraints, generates full data sets (positive, negative, boundary, edge cases) with ready-to-use format.
 
-> **BẮT BUỘC (MANDATORY):** Trước khi bắt đầu, PHẢI nạp và đọc kỹ:
-> - **Skill:** `.agents/skills/test-data-generator/SKILL.md` — Quy tắc sinh data
+> **REQUIRED (MANDATORY):** Before starting, MUST load and read carefully:
+> - **Skill:** `.agents/skills/test-data-generator/SKILL.md` — Rules for generating data
 > - **Rule:** `.agents/rules/automation_rules.md` — Section Test Data
 
 ---
 
-## Input cần từ User
+## Input needed from User
 
-| Input | Bắt buộc | Mô tả |
+| Input | Required | Description |
 |-------|----------|-------|
-| Feature / Module | ✅ | VD: "Form đăng ký", "API Create User", "Trang Login" |
-| Fields cần data | ⚠️ Nên có | Danh sách fields + constraints. Nếu không có → AI tự phân tích từ DOM/Spec |
-| URL trang / Swagger spec | ❌ | Nếu có → AI inspect DOM/Spec để lấy validation rules chính xác |
-| Test cases | ❌ | Nếu đã có test cases → AI sinh data match từng TC |
-| Output format | ❌ | `json` (mặc định), `csv`, `markdown table`, `code` (TypeScript/Java/Python) |
-| Ngôn ngữ data | ❌ | Tiếng Việt / Tiếng Anh (mặc định: theo context) |
+| Features / Modules | ✅ | For example: "Registration form", "API Create User", "Login page" |
+| Fields need data | ⚠️ Should have | List of fields + constraints. If not → AI analyzes itself from DOM/Spec |
+| Page URL / Swagger spec | ❌ | If yes → AI inspect DOM/Spec to get the correct validation rules |
+| Test cases | ❌ | If there are test cases → AI generates data to match each TC |
+| Output format | ❌ | `json` (default), `csv`, `markdown table`, `code` (TypeScript/Java/Python) |
+| Data language | ❌ | English (default); other languages only when localization testing is required |
 
 ---
 
-## Các bước thực hiện
+## Steps to implement
 
-### Bước 1: Phân tích Fields & Constraints
+### Step 1: Analyze Fields & Constraints
 
-1. **Xác định nguồn thông tin:**
+1. **Identify the information source:**
 
-   | Nguồn | Cách lấy | Ưu tiên |
+   | Source | How to get | Priority |
    |-------|----------|---------|
-   | User cung cấp trực tiếp | Đọc từ input | ⭐ Cao nhất |
-   | DOM thực tế (UI form) | `browser_navigate` → `browser_snapshot` → phân tích input fields | ⭐ Cao |
-   | Swagger/OpenAPI spec | `read_url_content` → parse schema + constraints | ⭐ Cao |
-   | Test cases đã có | Đọc test steps → trích xuất fields | Trung bình |
-   | Đoán từ tên module | Dựa trên kinh nghiệm domain | ⭐ Thấp nhất |
+   | User provided directly | Read from input | ⭐ Highest |
+   | Actual DOM (UI form) | `browser_navigate` → `browser_snapshot` → analyze input fields | ⭐ High |
+   | Swagger/OpenAPI spec | `read_url_content` → parse schema + constraints | ⭐ High |
+   | Test cases already exist | Read test steps → extract fields | Average |
+   | Guess from module name | Based on domain experience | ⭐ Lowest |
 
-2. **Với mỗi field, xác định:**
+2. **For each field, specify:**
 
-   | Attribute | Ví dụ |
+   | Attribute | Example |
    |-----------|-------|
-   | **Tên field** | email, password, name, phone |
-   | **Kiểu dữ liệu** | string, number, boolean, date, file, enum |
-   | **Required?** | Bắt buộc hay tùy chọn |
+   | **Field name** | email, password, name, phone |
+   | **Data type** | string, number, boolean, date, file, enum |
+   | **Required?** | Required or optional |
    | **Validation rules** | min/maxLength, pattern/regex, format (email, phone), unique |
-   | **Giá trị mặc định** | Nếu có |
+   | **Default value** | If there is |
    | **Enum values** | VD: status = ["AVAILABLE", "UNAVAILABLE"] |
-   | **Quan hệ phụ thuộc** | VD: `password_confirm` phải khớp `password` |
+   | **Dependent relationship** | For example: `password_confirm` must match `password` |
 
-3. **Trình bày bảng Fields cho User xác nhận (CHECKPOINT ⏸️):**
+3. **Presenting the Fields table for User confirmation (CHECKPOINT ⏸️):**
 
    ```markdown
    | # | Field | Type | Required | Constraints | Notes |
    |---|-------|------|----------|-------------|-------|
-   | 1 | email | string | ✅ | format: email, unique | Dùng để login |
+   | 1 | email | string | ✅ | format: email, unique | Used to login |
    | 2 | password | string | ✅ | minLength: 6 | |
    | 3 | name | string | ✅ | maxLength: 100 | |
-   | 4 | phone | string | ❌ | pattern: /^0[0-9]{9}$/ | 10 chữ số, bắt đầu bằng 0 |
+   | 4 | phone | string | ❌ | pattern: /^0[0-9]{9}$/ | 10 digits, starting with 0 |
    ```
 
-   > Chờ User xác nhận hoặc bổ sung constraints trước khi sang Bước 2.
+   > Wait for the User to confirm or add constraints before going to Step 2.
 
 ---
 
-### Bước 2: Sinh Test Data theo 4 Categories
+### Step 2: Generate Test Data according to 4 Categories
 
-Với mỗi field đã xác định, sinh data theo bảng sau:
+For each identified field, generate data according to the following table:
 
 #### 2A. Positive Data (Happy Path)
 
-- Giá trị hợp lệ, đúng format, trong constraints
-- Tất cả required fields được điền
-- Dữ liệu phải **unique + traceable**
+- Valid value, correct format, in constraints
+- All required fields are filled in
+- Data must be **unique + traceable**
 
 **Format unique data:**
 ```
 <prefix>_<testName>_<timestamp>
 ```
-Ví dụ:
+Example:
 ```
 email:    auto_register_1712049200@test.com
 username: user_login_1712049200
@@ -91,47 +91,47 @@ code:     TC_BOOK_1712049200
 
 #### 2B. Negative Data
 
-| Loại | Mô tả | Ví dụ |
+| Type | Description | Example |
 |------|--------|-------|
-| **Missing required** | Bỏ trống field bắt buộc | `email: ""` |
+| **Missing required** | Leave the required field | blank `email: ""` |
 | **Invalid format** | Sai format | `email: "not-an-email"` |
-| **Invalid type** | Sai kiểu dữ liệu | `price: "abc"` (expect number) |
-| **Duplicate** | Giá trị đã tồn tại | `email: "existing@test.com"` |
-| **Invalid characters** | Ký tự không được phép | `name: "<script>alert(1)</script>"` |
-| **Wrong relationship** | Vi phạm quan hệ fields | `password_confirm ≠ password` |
+| **Invalid type** | Wrong data type | `price: "abc"` (expect number) |
+| **Duplicate** | Value already exists | `email: "existing@test.com"` |
+| **Invalid characters** | Not allowed character | `name: "<script>alert(1)</script>"` |
+| **Wrong relationship** | Violation of the fields | relationship `password_confirm ≠ password` |
 
 #### 2C. Boundary Values
 
-| Loại | Mô tả | Ví dụ (field có minLength=6, maxLength=20) |
+| Type | Description | For example (field has minLength=6, maxLength=20) |
 |------|--------|-------|
-| **Min** | Đúng bằng min | `"abcdef"` (6 chars) |
-| **Min - 1** | Dưới min | `"abcde"` (5 chars) |
-| **Max** | Đúng bằng max | `"a" * 20` (20 chars) |
-| **Max + 1** | Vượt max | `"a" * 21` (21 chars) |
-| **Empty** | Chuỗi rỗng | `""` |
-| **Zero** | Số 0 (cho number fields) | `0` |
-| **Negative** | Số âm (cho number fields) | `-1` |
+| **Min** | Exactly equal to min | `"abcdef"` (6 chars) |
+| **Min - 1** | Below min | `"abcde"` (5 chars) |
+| **Max** | Exactly equal to max | `"a" * 20` (20 chars) |
+| **Max + 1** | Exceeding max | `"a" * 21` (21 chars) |
+| **Empty** | Empty string | `""` |
+| **Zero** | Number 0 (for number fields) | `0` |
+| **Negative** | Negative numbers (for number fields) | `-1` |
 
 #### 2D. Edge Cases
 
-| Loại | Mô tả | Ví dụ |
+| Type | Description | Example |
 |------|--------|-------|
-| **Unicode** | Ký tự đặc biệt Unicode | `"Nguyễn Văn 🎉"` |
-| **Very long** | Chuỗi cực dài | `"a" * 10000` |
-| **Whitespace** | Khoảng trắng đầu/cuối | `"  email@test.com  "` |
+| **Unicode** | Unicode special characters | `"Nguyen Van 🎉"` |
+| **Very long** | Extremely long chain | `"a" * 10000` |
+| **Whitespace** | Leading/trailing whitespace | `"  email@test.com  "` |
 | **SQL injection** | Pattern SQL injection | `"'; DROP TABLE users; --"` |
-| **HTML tags** | HTML trong text field | `"<b>bold</b><img src=x onerror=alert(1)>"` |
-| **Null/undefined** | Giá trị null | `null` |
-| **Special numbers** | Số đặc biệt | `0.1 + 0.2`, `Number.MAX_SAFE_INTEGER`, `NaN` |
-| **Date edge** | Ngày đặc biệt | `"2024-02-29"` (năm nhuận), `"2024-12-31"`, `"1970-01-01"` |
+| **HTML tags** | HTML in text field | `"<b>bold</b><img src=x onerror=alert(1)>"` |
+| **Null/undefined** | Null value | `null` |
+| **Special numbers** | Special issue | `0.1 + 0.2`, `Number.MAX_SAFE_INTEGER`, `NaN` |
+| **Date edge** | Special day | `"2024-02-29"` (leap year), `"2024-12-31"`, `"1970-01-01"` |
 
 ---
 
-### Bước 3: Đóng gói Output
+### Step 3: Packaging Output
 
-Trả kết quả theo format User yêu cầu (mặc định: JSON):
+Return results in the required format User (default: JSON):
 
-#### Format JSON (mặc định)
+#### Format JSON (default)
 
 ```json
 {
@@ -141,22 +141,22 @@ Trả kết quả theo format User yêu cầu (mặc định: JSON):
   "positive": [
     {
       "id": "POS_01",
-      "description": "Đăng ký thành công với tất cả fields hợp lệ",
+      "description": "Successful registration with all valid fields",
       "data": {
         "email": "auto_register_1712049200@test.com",
         "password": "Test@12345",
         "name": "Auto User Register",
         "phone": "0912345001"
       },
-      "expectedResult": "Tạo tài khoản thành công, status 201"
+      "expectedResult": "Account created successfully, status 201"
     }
   ],
   "negative": [
     {
       "id": "NEG_01",
-      "description": "Email trống",
+      "description": "Empty email",
       "data": { "email": "", "password": "Test@12345", "name": "Test User" },
-      "expectedResult": "Lỗi validation: Email is required",
+      "expectedResult": "Validation error: Email is required",
       "targetField": "email",
       "negativeType": "missing_required"
     },
@@ -164,7 +164,7 @@ Trả kết quả theo format User yêu cầu (mặc định: JSON):
       "id": "NEG_02",
       "description": "Email sai format",
       "data": { "email": "not-email", "password": "Test@12345", "name": "Test User" },
-      "expectedResult": "Lỗi validation: Invalid email format",
+      "expectedResult": "Validation error: Invalid email format",
       "targetField": "email",
       "negativeType": "invalid_format"
     }
@@ -172,9 +172,9 @@ Trả kết quả theo format User yêu cầu (mặc định: JSON):
   "boundary": [
     {
       "id": "BND_01",
-      "description": "Password đúng min length (6 chars)",
+      "description": "Password correct min length (6 chars)",
       "data": { "email": "auto_bnd01_1712049200@test.com", "password": "Abc@12", "name": "Test User" },
-      "expectedResult": "Thành công",
+      "expectedResult": "Success",
       "targetField": "password",
       "boundaryType": "min"
     }
@@ -182,9 +182,9 @@ Trả kết quả theo format User yêu cầu (mặc định: JSON):
   "edgeCases": [
     {
       "id": "EDGE_01",
-      "description": "Name chứa Unicode tiếng Việt + emoji",
-      "data": { "email": "auto_edge01_1712049200@test.com", "password": "Test@12345", "name": "Nguyễn Văn 🎉" },
-      "expectedResult": "Thành công — hệ thống chấp nhận Unicode",
+      "description": "Name contains Vietnamese Unicode + emoji",
+      "data": { "email": "auto_edge01_1712049200@test.com", "password": "Test@12345", "name": "Nguyen Van 🎉" },
+      "expectedResult": "Success — the system accepts Unicode",
       "targetField": "name",
       "edgeType": "unicode"
     }
@@ -197,8 +197,8 @@ Trả kết quả theo format User yêu cầu (mặc định: JSON):
 ```markdown
 | ID | Category | Description | email | password | name | Expected Result |
 |----|----------|-------------|-------|----------|------|-----------------|
-| POS_01 | Positive | Đăng ký thành công | auto_reg@test.com | Test@12345 | Auto User | 201 Created |
-| NEG_01 | Negative | Email trống | (empty) | Test@12345 | Test User | 422: Email is required |
+| POS_01 | Positive | Registered successfully | auto_reg@test.com | Test@12345 | Auto User | 201 Created |
+| NEG_01 | Negative | Empty email | (empty) | Test@12345 | Test User | 422: Email is required |
 | BND_01 | Boundary | Password min length | auto_bnd@test.com | Abc@12 | Test User | 201 Created |
 ```
 
@@ -227,40 +227,40 @@ export const registrationData = {
 
 ---
 
-## Data Rules (BẮT BUỘC)
+## Data Rules (REQUIRED)
 
-| # | Rule | Mô tả |
+| # | Rule | Description |
 |---|------|-------|
-| 1 | **Unique** | Không trùng lặp trong test suite — dùng timestamp/random |
-| 2 | **Traceable** | Có thể truy ngược test nào sinh ra data — dùng prefix + test name |
-| 3 | **No real PII** | KHÔNG dùng dữ liệu cá nhân thật (số CCCD, email thật, SĐT thật) |
-| 4 | **Respect constraints** | Data phải tuân theo validation rules đã phân tích |
-| 5 | **Include expectedResult** | Mỗi data set PHẢI có expected result để dùng cho assertion |
-| 6 | **Deterministic khi cần** | Cùng seed → cùng data (cho reproducible tests) |
+| 1 | **Unique** | No duplicates in test suite — use timestamp/random |
+| 2 | **Traceable** | You can trace back which test generated the data — using prefix + test name |
+| 3 | **No real PII** | DO NOT use real personal data (CCCD number, real email, real phone number) |
+| 4 | **Respect constraints** | Data must comply with the analyzed validation rules |
+| 5 | **Include expectedResult** | Each data set MUST have an expected result to use for assertion |
+| 6 | **Deterministic when needed** | Same seed → same data (for reproducible tests) |
 
 ---
 
-## NGHIÊM CẤM
+## STRICTLY PROHIBITED
 
-| ❌ Không được làm | ✅ Thay thế đúng |
+| ❌ Do not do | ✅ Correct replacement |
 |-------------------|-----------------| 
-| Dùng placeholder (`email hợp lệ`, `mã số hợp lệ`) | Giá trị cụ thể: `auto_tc01@test.com`, `KH-2026-0012` |
-| Hardcode data trùng lặp giữa các test | Random data với prefix + timestamp |
-| Dùng dữ liệu cá nhân thật | Data giả lập: `auto_*@test.com` |
-| Chỉ sinh positive data | Bắt buộc cả 4 categories: Positive + Negative + Boundary + Edge |
-| Sinh data không có expected result | Mỗi data set PHẢI nêu rõ expected result |
-| Đoán validation rules không kiểm tra | Inspect DOM/Spec hoặc hỏi User |
-| Đọc `.env` để lấy credentials | Hỏi User hoặc dùng placeholder `[FROM_ENV]` |
+| Use placeholder (`valid email`, `valid code`) | Specific values: `auto_tc01@test.com`, `KH-2026-0012` |
+| Hardcode data duplicates between tests | Random data with prefix + timestamp |
+| Use real personal data | Emulator data: `auto_*@test.com` |
+| Only generates positive data | All 4 categories are required: Positive + Negative + Boundary + Edge |
+| Generate data without expected result | Each data set MUST state expected result |
+| Guess validation rules don't check | Inspect DOM/Spec or ask User |
+| Read `.env` to get credentials | Ask User or use placeholder `[FROM_ENV]` |
 
 ---
 
-## Checklist cuối
+## Final Checklist
 
-- [ ] Đã phân tích đầy đủ fields + constraints
-- [ ] User đã xác nhận bảng fields trước khi sinh data
-- [ ] Data có đủ 4 categories (Positive, Negative, Boundary, Edge Cases)
-- [ ] Mỗi data set có expected result rõ ràng
+- [ ] Fully analyzed fields + constraints
+- [ ] User has confirmed the fields table before generating data
+- [ ] Data has all 4 categories (Positive, Negative, Boundary, Edge Cases)
+- [ ] Each data set has a clear expected result
 - [ ] Data unique + traceable (prefix + timestamp/random)
-- [ ] Không chứa real PII
-- [ ] Format output đúng yêu cầu User (JSON/CSV/Markdown/Code)
-- [ ] Boundary values đúng theo constraints (min, min-1, max, max+1)
+- [ ] Does not contain real PII
+- [ ] Format output correctly according to User requirements (JSON/CSV/Markdown/Code)
+- [ ] Boundary values correct according to constraints (min, min-1, max, max+1)

@@ -3,102 +3,102 @@ name: generate-automation-from-testcases
 description: Convert manual test cases into automation scripts autonomously using the 6-step AI-RBT Framework and Codex tools.
 ---
 
-# Workflow: Sinh Automation Scripts từ Manual Test Cases
+# Workflow: Generating Automation Scripts from Manual Test Cases
 
-> **BẮT BUỘC (MANDATORY SKILLS):** Bạn PHẢI nạp và đọc kỹ nội dung các skills sau trước khi bắt đầu:
-> - **`$qa-automation-engineer`** (`.agents/skills/qa-automation-engineer/SKILL.md`) — Quy tắc automation chung + workflow routing
-> - **`$ui-debug-agent`** (`.agents/skills/ui-debug-agent/SKILL.md`) — Inspect DOM, thu thập locators
-> - **`$smart-locator-agent`** (`.agents/skills/smart-locator-agent/SKILL.md`) — Sinh locator ổn định
-> - **`$test-data-generator`** (`.agents/skills/test-data-generator/SKILL.md`) — Sinh test data unique, traceable
+> **REQUIRED (MANDATORY SKILLS):** You MUST load and carefully read the content of the following skills before starting:
+> - **`$qa-automation-engineer`** (`.agents/skills/qa-automation-engineer/SKILL.md`) — General automation rules + workflow routing
+> - **`$ui-debug-agent`** (`.agents/skills/ui-debug-agent/SKILL.md`) — Inspect DOM, collect locators
+> - **`$smart-locator-agent`** (`.agents/skills/smart-locator-agent/SKILL.md`) — Generate stable locators
+> - **`$test-data-generator`** (`.agents/skills/test-data-generator/SKILL.md`) — Generate unique, traceable test data
 
-Workflow này giúp agent đọc file manual test cases do user cung cấp, tự mở browser inspect UI, thu thập locators thực tế, sinh automation scripts hoàn chỉnh (POM + Test), chạy test và tự sửa lỗi cho đến khi PASS.
+This workflow helps the agent read the manual test cases file provided by the user, automatically open the browser to inspect the UI, collect actual locators, generate complete automation scripts (POM + Test), run tests and self-correct errors until PASS.
 
-## ⚠️ Nguyên tắc thực thi
+## ⚠️ Implementation guidelines
 
-- **Vai trò:** Agent đóng vai Senior Automation Engineer — tuân thủ Clean Code + POM
-- **Tất cả output bằng Tiếng Việt**
-- **TUYỆT ĐỐI KHÔNG ĐOÁN locator** — phải inspect DOM thực tế bằng MCP browser tools
-- **Desktop viewport 1920×1080** cho tất cả UI debugging
-- ⚠️ **Rule E3 (CRITICAL):** Khi test FAIL → tự đọc log → phân tích → sửa code → chạy lại. **CẤM hỏi user trong quá trình fix lỗi.** Chỉ hỏi khi gặp business rule mâu thuẫn hoặc hết 5 vòng auto-heal
-- **Artifact `task.md`** — PHẢI tạo để theo dõi tiến độ 6 bước
+- **Role:** Agent plays the role of Senior Automation Engineer — clean Code compliant + POM
+- **All output in English**
+- **ABSOLUTELY DO NOT GUESS the locator** — must inspect the actual DOM using MCP browser tools
+- **Desktop viewport 1920×1080** for all UI debugging
+- ⚠️ **Rule E3 (CRITICAL):** When testing FAIL → read the log yourself → analyze → fix the code → run again. **PROHIBITED asking users during the process of fixing errors.** Only ask when encountering conflicting business rules or running out of 5 auto-heal rounds
+- **Artifact `task.md`** — MUST be created to track 6-step progress
 
-## Workflow này khác gì `$generate-automation-from-ui-flow`?
+## How is this Workflow different? `$generate-automation-from-ui-flow`?
 
-| | `from_testcases` (workflow này) | `from_ui_flow` |
+| | `from_testcases` (this workflow) | `from_ui_flow` |
 |---|---|---|
-| **Input** | File manual test cases có cấu trúc (MD/Excel/JSON) | Mô tả UI steps bằng lời hoặc chỉ URL |
-| **Đã có TC** | ✅ Có sẵn — đọc và convert | ❌ Chưa có — agent tự khám phá |
-| **Approach** | Đọc TC → inspect UI verify → sinh code | Chạy thật trên browser → thu thập → sinh code |
+| **Input** | Structured test case manual file (MD/Excel/JSON) | Describe UI steps in words or just URL |
+| **Already has TC** | ✅ Available — read and convert | ❌ Not yet — self-discovery agent |
+| **Approach** | Read TC → inspect UI verify → generate code | Run it in the browser → collect → generate code |
 
-## Input cần thu thập
+## Input to collect
 
-| Input | Cách lấy | Độ ưu tiên |
+| Input | How to get | Priority |
 |---|---|---|
-| **File test cases** (MD/Excel/JSON/URL) | User cung cấp path hoặc URL | ⭐ Bắt buộc |
-| **URL ứng dụng** | User cung cấp hoặc trong TC | ⭐ Bắt buộc |
-| **Credentials** (nếu cần login) | User cung cấp hoặc dùng fixture sẵn | Tùy chọn |
-| **Tech stack** | User chỉ định hoặc detect từ project | Tùy chọn |
+| **File test cases** (MD/Excel/JSON/URL) | User provides path or URL | ⭐ Required |
+| **URL application** | User provided or in TC | ⭐ Required |
+| **Credentials** (if login required) | User provides or uses available fixture | Options |
+| **Tech stack** | User specifies or detects from project | Options |
 
-Nếu user chưa cung cấp đủ → hỏi trước khi bắt đầu.
+If the user has not provided enough → ask before starting.
 
-## Các bước thực hiện
+## Implementation steps
 
-### Bước 1: Khởi tạo, Phân tích & Lên Kế Hoạch (Context & Analysis)
+### Step 1: Initialize, Analyze & Plan (Context & Analysis)
 
-1. **Đọc file test cases** do user cung cấp:
+1. **Read the test case file** provided by the user:
    - File local → `view_file`
    - URL (Google Sheets, Confluence, etc.) → `read_url_content`
-   - Xác định format: Markdown table, Excel, JSON, hoặc free-form text
+   - Determine format: Markdown table, Excel, JSON, or free-form text
 
-2. **Parse test cases** và trích xuất:
-   - Danh sách TC (ID, Title, Steps, Expected Results, Test Data, Priority)
-   - Các pages/screens mà TC đi qua
+2. **Parse test cases** and extract:
+   - TC list (ID, Title, Steps, Expected Results, Test Data, Priority)
+   - Pages/screens that TC goes through
    - Pre-conditions (login, setup data, navigate...)
-   - Dependencies giữa các TC (nếu có)
+   - Dependencies between TCs (if any)
 
-3. **Xác định tech stack** (nếu chưa rõ):
+3. **Define tech stack** (if not clear):
 
-   | Framework | Ngôn ngữ | Runner | Khi nào chọn |
+   | Frameworks | Language | Runner | When to choose |
    |---|---|---|---|
-   | Playwright | TypeScript | Playwright Test | Mặc định cho web |
-   | Playwright | Python | Pytest | Khi project dùng Python |
-   | Selenium | Java | TestNG | Khi user yêu cầu Java |
+   | Playwright | TypeScript | Playwright Test | Default for web |
+   | Playwright | Python | Pytest | When the project uses Python |
+   | Selenium | Java | TestNG | When the user requests Java |
    | Appium | Java | TestNG | Mobile app |
 
-4. **Tạo artifact `task.md`** để theo dõi tiến độ:
+4. **Create artifact `task.md`** to track progress:
    ```markdown
    # Automation Generation Progress
-   - [x] Bước 1: Phân tích test cases
-   - [ ] Bước 2: Khảo sát UI (MCP Recon)
-   - [ ] Bước 3: Thiết kế POM
-   - [ ] Bước 4: Chuẩn bị test data
-   - [ ] Bước 5: Sinh automation scripts
-   - [ ] Bước 6: Chạy test + Auto-heal
+   - [x] Step 1: Analyze test cases
+   - [ ] Step 2: Survey UI (MCP Recon)
+   - [ ] Step 3: Design POM
+   - [ ] Step 4: Prepare test data
+   - [ ] Step 5: Generate automation scripts
+   - [ ] Step 6: Run test + Auto-heal
 
    ## Test Cases to Automate
    | TC ID | Title | Pages | Priority | Status |
    |---|---|---|---|---|
-   | TC01 | Login thành công | LoginPage, DashboardPage | P1 | ⏳ |
+   | TC01 | Login successful | LoginPage, DashboardPage | P1 | ⏳ |
    | TC02 | Login sai password | LoginPage | P1 | ⏳ |
    ```
 
-### Bước 2: Khảo sát UI tự động bằng MCP (Autonomous UI Recon)
+### Step 2: Automated UI survey using MCP (Autonomous UI Recon)
 
-1. **Mở browser** bằng MCP và navigate theo test case steps:
+1. **Open browser** using MCP and navigate according to test case steps:
    ```
-   browser_navigate → URL ứng dụng
+   browser_navigate → Application URL
    browser_resize → 1920 × 1080
-   browser_wait_for → page load hoàn tất
-   browser_snapshot → thu thập DOM
+   browser_wait_for → page load completed
+   browser_snapshot → collect DOM
    ```
 
-2. **Với mỗi page trong test cases**, thực hiện:
-   - `browser_snapshot` → đọc accessibility tree
-   - Xác định tất cả elements cần tương tác (inputs, buttons, links, dropdowns...)
-   - Thu thập locator tốt nhất cho mỗi element (theo priority trong skill `$smart-locator-agent`)
-   - Verify locator bằng cách thử tương tác (`browser_click`, `browser_type`)
+2. **For each page in test case**, execute:
+   - `browser_snapshot` → read accessibility tree
+   - Identify all elements need interaction (inputs, buttons, links, dropdowns...)
+   - Collect the best locator for each element (according to priority in skill `$smart-locator-agent`)
+   - Verify locator by interactive test (`browser_click`, `browser_type`)
 
-3. **Ghi nhận vào bảng Locator Collection:**
+3. **Record in Locator Collection table:**
 
    | Page | Element | Action | Primary Locator | Fallback Locator | Verified |
    |---|---|---|---|---|---|
@@ -107,103 +107,103 @@ Nếu user chưa cung cấp đủ → hỏi trước khi bắt đầu.
    | LoginPage | Login button | Click | `getByRole('button', {name: 'Login'})` | `button[type=submit]` | ✅ |
    | DashboardPage | Welcome text | Assert | `getByRole('heading', {name: /Welcome/})` | `.welcome-header` | ✅ |
 
-4. **Xử lý tình huống:**
+4. **Handle the situation:**
 
-   | Tình huống | Cách xử lý |
+   | Situation | How to handle |
    |---|---|
-   | URL bị chặn / cần VPN | Thông báo user |
-   | Cần đăng nhập | Dùng fixture sẵn có hoặc hỏi user credentials |
-   | Element không tìm thấy | Snapshot lại → thử locator khác → báo user nếu DOM thay đổi |
-   | CAPTCHA / 2FA | Thông báo user — không thể automate |
-   | Dynamic content / SPA | `browser_wait_for` text cụ thể trước khi snapshot |
+   | URL blocked / need VPN | User notification |
+   | Login required | Use existing fixture or ask user credentials |
+   | Element not found | Snapshot again → try another locator → notify user if DOM changes |
+   | CAPTCHA / 2FA | User notification — cannot automate |
+   | Dynamic content / SPA | `browser_wait_for` specific text before snapshot |
 
-5. **TUYỆT ĐỐI KHÔNG SUY ĐOÁN selector** — mọi locator phải verified trên DOM thực tế.
+5. **ABSOLUTELY DO NOT RULE selector** — every locator must be verified on the actual DOM.
 
-### Bước 3: Thiết kế POM (Page Object Model Architecture)
+### Step 3: Design POM (Page Object Model Architecture)
 
-1. **Xác định danh sách Page classes** cần tạo:
-   - Mỗi page/screen trong test flow → 1 Page class
-   - Xem xét tạo `BasePage` nếu chưa có trong project
+1. **Determine the list of Page classes** needs to create:
+   - Each page/screen in the test flow → 1 Page class
+   - Consider creating `BasePage` if not already available in project
 
-2. **Sinh Page Object classes** bằng `write_to_file`:
+2. **Generate Page Object classes** with `write_to_file`:
 
-   **Cấu trúc mỗi Page class:**
+   **Structure of each Page class:**
    ```
-   - Locators (khai báo ở đầu class — từ Bước 2)
-   - Constructor (nhận page/driver instance)
-   - Action methods (mô tả hành vi user, không mô tả DOM)
-   - Verification methods (kiểm tra state/text sau action)
+   - Locators (declared at the beginning of the class — from Step 2)
+   - Constructor (receive page/driver instance)
+   - Action methods (describe user behavior, not DOM)
+   - Verification methods (check state/text after action)
    ```
 
-   **Nguyên tắc:**
-   - Method name mô tả hành vi: `login()`, `fillRegistrationForm()`, không phải `clickButton()`
-   - Không hardcode waits — chỉ smart waits
-   - Locator lấy từ Bước 2 (đã verify) — KHÔNG ĐOÁN
-   - Return `this` hoặc next page object cho method chaining (nếu phù hợp)
+   **Rule:**
+   - Method name describes behavior: `login()`, `fillRegistrationForm()`, not `clickButton()`
+   - No hardcode waits — only smart waits
+   - Locator taken from Step 2 (verified) — NO GUESSING
+   - Return `this` or next page object for method chaining (if appropriate)
 
-3. **Kiểm tra project structure hiện tại:**
-   - Nếu project đã có pages/ → sinh file vào đúng thư mục
-   - Nếu project mới → tạo structure theo skill `$framework-architect`
-   - Không tạo duplicate — kiểm tra page đã tồn tại chưa trước khi tạo mới
+3. **Check the current project structure at:**
+   - If the project already has pages/ → create file in the correct folder
+   - If new project → create structure according to skill `$framework-architect`
+   - Do not create duplicates — check if the page already exists before creating a new one
 
-### Bước 4: Chuẩn bị Dữ liệu (Test Data Strategy)
+### Step 4: Prepare Data (Test Data Strategy)
 
-1. **Phân tích test data** từ test cases:
-   - Data nào cần **unique per run** (email, username, ID) → sinh random + traceable
-   - Data nào **cố định** (URL, config values) → đọc từ env/config
-   - Data nào cần **nhiều bộ** (data-driven) → tạo file external (JSON/YAML)
+1. **Analyze test data** from test cases:
+   - Which data needs **unique per run** (email, username, ID) → generate random + traceable
+   - Which data **fixed** (URL, config values) → read from env/config
+   - Which data needs **a lot set** (data-driven) → create external file (JSON/YAML)
 
-2. **Sinh test data utilities** (dùng skill `$test-data-generator`):
+2. **Generate test data utilities** (using skill `$test-data-generator`):
    ```
    Format: <prefix>_<testName>_<timestamp>
-   Ví dụ:
+   Example:
    - Email:    auto_login_1712049200@test.com
    - Username: auto_user_1712049200
    - Code:     TC_REG_1712049200
    ```
 
 3. **Sensitive data** (credentials):
-   - Đọc từ env variables hoặc config file
-   - **KHÔNG hardcode** trong test code
-   - **KHÔNG đọc .env trực tiếp** (quy tắc bảo mật)
+   - Read from env variables or config file
+   - **DO NOT hardcode** in test code
+   - **Do NOT read .env directly** (security rules)
 
-### Bước 5: Sinh Automation Scripts (Test Classes)
+### Step 5: Generate Automation Scripts (Test Classes)
 
-1. **Tạo test classes** — mỗi test case hoặc nhóm TC liên quan → 1 test file:
+1. **Create test classes** — each test case or related TC group → 1 test file:
 
-   **Cấu trúc mỗi test:**
+   **Structure of each test:**
    ```
    Setup (Arrange):
-   - Khởi tạo page objects
-   - Chuẩn bị test data
-   - Navigate đến trang cần test
-   - Login (nếu cần, qua fixture)
+   - Initialize page objects
+   - Prepare test data
+   - Navigate to the page to be tested
+   - Login (if necessary, via fixture)
 
    Execution (Act):
-   - Thực hiện các bước theo test case
-   - Gọi methods từ Page Objects
+   - Perform steps according to test case
+   - Call methods from Page Objects
 
    Verification (Assert):
-   - Assert kết quả với expected results từ TC
-   - Assertion message rõ ràng, dễ debug khi fail
+   - Assert results with expected results from TC
+   - Assertion message is clear, easy to debug when failing
    ```
 
-2. **Assertions bắt buộc:**
-   - Mỗi TC PHẢI có ít nhất 1 assertion
-   - Assert message mô tả rõ: `"Expected dashboard to show after login"`
-   - Dùng soft assertions khi cần check nhiều điểm
-   - Timeout phù hợp (không để default quá ngắn)
+2. **Assertions required:**
+   - Each TC MUST have at least 1 assertion
+   - Assert message clearly describes: `"Expected dashboard to show after login"`
+   - Use soft assertions when you need to check multiple points
+   - Timeout is appropriate (no default is too short)
 
-3. **Nguyên tắc code:**
-   - Không `waitForTimeout()` / `Thread.sleep()` — chỉ smart waits
-   - Không inline locator trong test — locator trong Page class
-   - Import gọn gàng — không unused imports
-   - Test independent — không phụ thuộc thứ tự chạy
-   - Cleanup/teardown nếu test tạo data
+3. **Code principles:**
+   - No `waitForTimeout()` / `Thread.sleep()` — only smart waits
+   - No inline locator in test — locator in Page class
+   - Neat imports — no unused imports
+   - Test independent — no depends on running order
+   - Cleanup/teardown if test generates data
 
-### Bước 6: Chạy Thử Nghiệm & Tự Sửa Lỗi (Execution & Auto-Heal — RULE E3)
+### Step 6: Run Test & Auto-Heal (Execution & Auto-Heal — RULE E3)
 
-1. **Chạy test** bằng `run_command`:
+1. **Run test** with `run_command`:
    ```bash
    # Playwright TS
    npx playwright test <test_file> --headed
@@ -215,64 +215,64 @@ Nếu user chưa cung cấp đủ → hỏi trước khi bắt đầu.
    mvn test -Dtest=<TestClass>
    ```
 
-2. **Theo dõi kết quả** qua `command_status`:
+2. **Track results** via `command_status`:
 
-   **Nếu PASS:**
-   - Chạy lại **1 lần nữa** để confirm stability
-   - Cập nhật `task.md`: TC status → ✅ PASS
+   **If PASS:**
+   - Run **1 again** to confirm stability
+   - Update `task.md`: TC status → ✅ PASS
    - Cleanup debug logs, commented code
 
-   **Nếu FAIL → Vào vòng lặp Auto-Heal:**
+   **If FAIL → Enter Auto-Heal loop:**
 
    ```
-   WHILE test FAIL (tối đa 5 vòng):
-     1. Đọc error log / stack trace → xác định step fail
-     2. Phân loại lỗi:
+   WHILE test FAIL (maximum 5 rounds):
+     1. Read error log / stack trace → determine step failure
+     2. Error classification:
 
-        | Lỗi | Hành động |
+        | Error | Action |
         |---|---|
-        | Element not found | Mở MCP → snapshot → verify/thay locator |
-        | Click intercepted | Chờ overlay biến mất → retry click |
-        | Timeout | Tăng timeout hoặc thêm wait condition |
-        | Assertion fail | Kiểm tra expected value vs actual → cập nhật assertion |
-        | Navigation error | Kiểm tra URL, redirect, page load |
-        | Test data conflict | Sinh data unique mới |
-        | Import/compile error | Sửa import, check class name |
+        | Element not found | Open MCP → snapshot → verify/replace locator |
+        | Click intercepted | Wait for the overlay to disappear → retry click |
+        | Timeouts | Increase timeout or add wait condition |
+        | Assertion failed | Check expected value vs actual → update assertion |
+        | Navigation error | Check URL, redirect, page load |
+        | Test data conflicts | Generate new unique data |
+        | Import/compile error | Edit import, check class name |
 
-     3. Sửa code bằng replace_file_content / multi_replace_file_content
-     4. Chạy lại test
-     5. Ghi log vào task.md: "Vòng 2: Fix locator XYZ → PASS"
+     3. Edit the code with replace_file_content / multi_replace_file_content
+     4. Rerun test
+     5. Log into task.md: "Round 2: Fix locator XYZ → PASS"
    ```
 
-3. **⚠️ Rule E3 — CẤM HỎI USER khi fix lỗi.** Chỉ được hỏi khi:
-   - Business logic mâu thuẫn (TC nói A nhưng app hiển thị B)
-   - Server/app không accessible
-   - Đã hết 5 vòng auto-heal mà vẫn fail
+3. **⚠️ Rule E3 — PROHIBITED ASKING USER when fixing errors.** Only asked when:
+   - Business logic is inconsistent (TC says A but app displays B)
+   - Server/app is not accessible
+   - 5 auto-heal rounds have passed but still failed
 
-4. **Verify stability** — test phải PASS **2 lần liên tiếp**:
+4. **Verify stability** — test must PASS **twice in a row**:
    ```bash
    # Playwright
    npx playwright test <test_file> --repeat-each=2 --retries=0
    ```
 
-### Bước 7: Cleanup & Delivery
+### Step 7: Cleanup & Delivery
 
-1. **Code cleanup** (bắt buộc):
-   - [ ] Xóa `console.log()` / `print()` / debug log tạm
-   - [ ] Xóa locator không còn sử dụng
-   - [ ] Xóa commented-out code
-   - [ ] Không còn `waitForTimeout()` / `Thread.sleep()`
-   - [ ] Không còn hardcoded test data (email, password)
-   - [ ] Import gọn gàng — không unused imports
+1. **Code cleanup** (required):
+   - [ ] Delete `console.log()` / `print()` / temporary debug log
+   - [ ] Delete unused locator
+   - [ ] Delete commented-out code
+   - [ ] No more `waitForTimeout()` / `Thread.sleep()`
+   - [ ] No more hardcoded test data (email, password)
+   - [ ] Neat import — no unused imports
 
-2. **Cập nhật artifact `task.md`** với kết quả cuối:
+2. **Update artifact `task.md`** with final result:
    ```markdown
-   ## Kết Quả
-   | TC ID | Title | Status | Stability | Ghi chú |
+   ## Result
+   | TC ID | Title | Status | Stability | Notes |
    |---|---|---|---|---|
-   | TC01 | Login thành công | ✅ PASS | 2/2 stable | — |
+   | TC01 | Login successful | ✅ PASS | 2/2 stable | — |
    | TC02 | Login sai password | ✅ PASS | 2/2 stable | — |
-   | TC03 | Đăng ký tài khoản | ⚠️ SKIP | — | Cần CAPTCHA |
+   | TC03 | Register an account | ⚠️ SKIP | — | Need CAPTCHA |
 
    ## Files Created
    - src/pages/login.page.ts
@@ -280,17 +280,17 @@ Nếu user chưa cung cấp đủ → hỏi trước khi bắt đầu.
    - src/tests/login.spec.ts
    ```
 
-3. **Báo cáo** cho user:
-   - Tổng: X TC PASS / Y TC FAIL / Z TC SKIP
-   - Danh sách files đã tạo/sửa
+3. **Report** to user:
+   - Total: X TC PASS / Y TC FAIL / Z TC SKIP
+   - List of created/modified files
    - Known issues / limitations
-   - Bảng Locator Collection (reference)
+   - Locator Collection table (reference)
 
 ## Output
 
-- **Artifact `task.md`** — checklist tiến độ + kết quả chạy test
-- **Page Object classes** — 1 file per page, locators verified từ DOM
-- **Test classes** — automation scripts hoàn chỉnh, đã PASS stable
-- **Test data utilities** — generators cho data unique + traceable
-- **Bảng Locator Collection** — tất cả elements + primary/fallback locators
-- **Báo cáo kết quả** — PASS/FAIL/SKIP summary
+- **Artifact `task.md`** — progress checklist + test run results
+- **Page Object classes** — 1 file per page, locators verified from DOM
+- **Test classes** — complete automation scripts, PASS stable
+- **Test data utilities** — generators for unique + traceable data
+- **Locator Collection table** — all elements + primary/fallback locators
+- **Result report** — PASS/FAIL/SKIP summary

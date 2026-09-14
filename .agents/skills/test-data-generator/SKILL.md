@@ -1,6 +1,6 @@
 ---
 name: test-data-generator
-description: Skill sinh test data có cấu trúc, unique, traceable cho automation tests, bao gồm positive, negative, boundary và edge cases.
+description: Skill in generating structured, unique, traceable test data for automation tests, including positive, negative, boundary and edge cases.
 ---
 
 # Test Data Generator
@@ -151,13 +151,13 @@ Provide data in structured format:
 
 ## Multi-Step Data Pipeline (Cross-Module)
 
-> Mở rộng cho bài toán: test data cần đi qua **nhiều modules nối tiếp** mới tạo ra được data hoàn chỉnh cho module cuối.
+> Extended use case: test data must pass through **multiple sequential modules** before complete data is created for the final module.
 
-### Khi nào dùng
+### When to use
 
-- Tính năng đi qua chuỗi N modules (VD: Đối tác → Thanh toán → Thuế → Biên bản)
-- Data module sau **phụ thuộc** output module trước (Reference fields)
-- Cần tạo data thật trên hệ thống qua browser
+- The feature goes through a chain of N modules (eg: Partners → Payment → Tax → Minutes)
+- Data from the following module **depends on** output the previous module (Reference fields)
+- Need to create real data on the system through the browser
 
 ### Data Chain Pattern
 
@@ -173,12 +173,12 @@ Module N → Input: {id_1..id_N-1} → Output: Final Result
 
 ### Field Classification
 
-| Loại field | Mô tả | Cách sinh data |
+| Field type | Description | How to generate data |
 |-----------|-------|----------------|
-| **Dimension field** | Giá trị thuộc chiều kết hợp trong ma trận | Lấy chính xác từ bộ combo — KHÔNG random |
-| **Supporting field** | Bắt buộc nhưng không phải dimension | Random + unique + traceable |
-| **Reference field** | ID/code từ output module trước | Copy từ output module trước trong chuỗi |
-| **Computed field** | Tự tính từ formula/business rules | Tính theo formula — phải verify |
+| **Dimension field** | Values ​​belonging to the combined dimension in the matrix | Get exactly from the combo set — NOT random |
+| **Supporting field** | Required but not dimension | Random + unique + traceable |
+| **Reference field** | ID/code from previous output module | Copy from previous output module in string |
+| **Computed field** | Self-adjective formula/business rules | Calculated by formula — must verify |
 
 ### Data Chain Tracing Format
 
@@ -186,25 +186,25 @@ Module N → Input: {id_1..id_N-1} → Output: Final Result
 auto_combo{XX}_{module_short}_{timestamp}
 ```
 
-Ví dụ cho combo 01:
+Example for combo 01:
 ```
 Module 1: partner_name  = "auto_c01_partner_1712049200"
 Module 2: payment_desc  = "auto_c01_payment_1712049200"
 Module 3: tax_note      = "auto_c01_tax_1712049200"
-→ Có thể trace: combo 01 tạo ra những data nào ở mỗi module
+→ Can trace: what data does combo 01 create in each module
 ```
 
 ---
 
 ## Combinatorial Data Generation
 
-> Sinh bộ data cho **ma trận kết hợp đa chiều** — mỗi bộ kết hợp = 1 bộ data hoàn chỉnh.
+> Generate data set for **multidimensional combination matrix** — each combination = 1 complete data set.
 
-### Khi nào dùng
+### When to use
 
-- Đã có ma trận kết hợp (từ `$generate-cross-module-test-plan`)
-- Cần sinh N bộ data tương ứng N bộ kết hợp
-- Mỗi bộ data phải có expected output (template, formula, computed values)
+- There is already an association matrix (from `$generate-cross-module-test-plan`)
+- Need to generate N data sets corresponding to N combinations
+- Each data set must have expected output (template, formula, computed values)
 
 ### Combinatorial Data Structure
 
@@ -227,20 +227,20 @@ Module 3: tax_note      = "auto_c01_tax_1712049200"
 }
 ```
 
-### Rules cho Combinatorial Data
+### Rules for Combinatorial Data
 
 | # | Rule |
 |---|------|
-| 1 | Dimension values PHẢI đúng 100% so với ma trận — KHÔNG random |
-| 2 | Mỗi combo dùng data riêng (unique per combo) |
-| 3 | Computed values phải đúng theo formula |
-| 4 | Mỗi combo PHẢI có expected output |
+| 1 | Dimension values ​​MUST be 100% correct relative to the matrix — NOT random |
+| 2 | Each combo uses its own data (unique per combo) |
+| 3 | Computed values ​​must be correct according to formula |
+| 4 | Each combo MUST have an expected output |
 | 5 | Traceable: prefix `auto_combo{XX}` |
 
-### Workflow tham chiếu
+### Reference Workflow
 
-- `$generate-cross-module-test-plan` → Sinh ma trận kết hợp (input cho skill này)
-- `$generate-combinatorial-test-data` → Workflow chính dùng skill này cho combinatorial data
+- `$generate-cross-module-test-plan` → Generate combination matrix (input for this skill)
+- `$generate-combinatorial-test-data` → Main Workflow uses this skill for combinatorial data
 
 ---
 

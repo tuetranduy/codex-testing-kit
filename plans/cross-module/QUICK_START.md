@@ -1,177 +1,177 @@
-# 📋 Hướng Dẫn Nhanh: Cross-Module Testing & Ma Trận Kết Hợp
+# 📋 Quick Guide: Cross-Module Testing & Combination Matrix
 
-## 🔀 Chọn Luồng Sử Dụng
+## 🔀 Select Flow Using
 
-### Luồng 1: Antigravity (Slash Command) — Tự động (Đề xuất ⭐)
+### Flow 1: Antigravity (Slash Command) — Automatic (Recommended ⭐)
 
-> Dùng khi bạn đang sử dụng **Antigravity** (Google Gemini plugin).
+> Use when you are using **Antigravity** (Google Gemini plugin).
 
 ```
 $generate-cross-module-test-plan
 
-Tính năng: [Tên tính năng, VD: "Biên bản thanh toán cho đối tác"]
+Feature: [Feature name, eg: "Payment minutes for partners"]
 URL: [https://your-app.com]
-Tài khoản: [admin@test.com / Test@123]
+Account: [admin@test.com / Test@123]
 
-Các modules liên quan:
-1. [Module 1: Quản lý đối tác — chọn loại đối tác]
-2. [Module 2: Tạo thanh toán — chọn VND/USD]
-3. [Module 3: Cấu hình thuế — chọn loại thuế]
-4. [Module 4: Quản lý công nợ — chọn loại công nợ]
-5. [Module cuối: Sinh biên bản — output]
+Related modules:
+1. [Module 1: Partner management — select partner type]
+2. [Module 2: Create payment — select VND/USD]
+3. [Module 3: Tax configuration — select tax type]
+4. [Module 4: Debt management — select debt type]
+5. [Last module: Generate minutes — output]
 
-Chiến lược ma trận: pairwise (hoặc: business-critical / full-cartesian)
+Matrix strategy: pairwise (or: business-critical / full-cartesian)
 ```
 
-→ AI tự mở browser → khám phá từng module → vẽ Data Flow → sinh ma trận kết hợp.
+→ AI automatically opens browser → explore each module → draw Data Flow → generate combination matrix.
 
 ---
 
-### Luồng 2: Copy-Paste vào ChatGPT / Claude — Thủ công
+### Flow 2: Copy-Paste into ChatGPT / Claude — Manually
 
-> Dùng khi bạn muốn dùng AI khác (không phải Antigravity).
+> Use when you want to use another AI (not Antigravity).
 
-**Prompt mẫu — Copy paste vào chat AI:**
+**Prompt sample — Copy paste into chat AI:**
 
 ```
-Bạn là Senior QA Engineer chuyên Combinatorial Testing.
+You are a Senior QA Engineer specializing in Combinatorial Testing.
 
-Tôi có tính năng "[TÊN TÍNH NĂNG]" đi qua nhiều modules nối tiếp nhau.
-Mỗi module có nhiều lựa chọn, và bộ kết hợp các lựa chọn quyết định output cuối.
+I have the feature "[FEATURE NAME]" going through multiple modules one after another.
+Each module has multiple options, and the combination of options determines the final output.
 
-Các modules và dimensions:
-- Module 1 [TÊN]: dimension [TÊN CHIỀU] = [giá trị 1, giá trị 2, ...]
-- Module 2 [TÊN]: dimension [TÊN CHIỀU] = [giá trị 1, giá trị 2, ...]
-- Module 3 [TÊN]: dimension [TÊN CHIỀU] = [giá trị 1, giá trị 2, ...]
+Modules and dimensions:
+- Module 1 [NAME]: dimension [DIMENSION NAME] = [value 1, value 2, ...]
+- Module 2 [NAME]: dimension [DIMENSION NAME] = [value 1, value 2, ...]
+- Module 3 [NAME]: dimension [NAME] DIMENSION] = [value 1, value 2, ...]
 - ...
 
-Hãy thực hiện:
-1. Vẽ Data Flow Diagram giữa các modules (module nào output gì → input module nào)
-2. Liệt kê tất cả constraints (bộ kết hợp không hợp lệ)
-3. Sinh bảng ma trận kết hợp theo chiến lược Pairwise Testing
-4. Với mỗi bộ kết hợp, ghi rõ Expected Output (template, công thức nếu có)
+Do:
+1. Draw a Data Flow Diagram between modules (which module outputs what → which input module)
+2. List all constraints (invalid combinations)
+3. Generate an association matrix table according to Pairwise Testing strategy
+4. For each combination set, specify Expected Output (template, formula if any)
 
-Output dạng bảng Markdown, sẵn sàng copy sang Excel.
+Output in Markdown table format, ready to copy to Excel.
 ```
 
 ---
 
-## 🎯 Luồng End-to-End — Từng bước
+## 🎯 End-to-End Stream — Step by Step
 
-### Bước 1: Phân tích Cross-Module & Sinh Ma Trận
+### Step 1: Analyze Cross-Module & Generate Matrix
 
 ```
 $generate-cross-module-test-plan
 
-Tính năng: Biên bản thanh toán cho đối tác
+Feature: Minutes of payment to partner
 URL: https://example.com/partners
 ```
 
-**Kết quả:** AI sinh ra:
-- 📊 Data Flow Diagram (module nào → module nào)
-- 📋 Bảng Dimensions (tất cả chiều + values)
-- 📈 **Ma trận kết hợp** (Pairwise ~20 bộ thay vì 216 bộ Full)
+**Result:** WHO generated:
+- 📊 Data Flow Diagram (which module → which module)
+- 📋 Dimensions table (all dimensions + values)
+- 📈 **Matrix combination** (Pairwise ~20 sets instead of 216 Full sets)
 
-**⏸️ User review:** Kiểm tra ma trận → bổ sung/sửa → xác nhận OK.
+**⏸️ User review:** Check the matrix → add/edit → confirm OK.
 
 ---
 
-### Bước 2: Sinh Test Data cho Ma Trận
+### Step 2: Generate Test Data for the Matrix
 
 ```
 $generate-combinatorial-test-data
 
-Ma trận: [paste bảng ma trận từ Bước 1]
-Mode: GENERATE (hoặc PIPELINE nếu muốn tạo data thật trên hệ thống)
-Format: json (hoặc: csv, markdown, typescript)
+Matrix: [paste the matrix table from Step 1]
+Mode: GENERATE (or PIPELINE if you want to create real data on the system)
+Format: json (or: csv, markdown, typescript)
 ```
 
-**Kết quả:**
-- Mode GENERATE: File JSON/CSV chứa N bộ data, mỗi bộ = 1 combo
-- Mode PIPELINE: AI chạy browser thật → tạo data trên hệ thống → report pass/fail
+**Result Result:**
+- Mode GENERATE: File JSON/CSV contains N sets of data, each set = 1 combo
+- Mode PIPELINE: AI runs real browser → creates data on the system → report pass/fail
 
 ---
 
-### Bước 3: Sinh Test Cases (Tùy chọn)
+### Step 3: Generate Test Cases (Optional)
 
 ```
 $generate-manual-testcases-rbt
 
-Requirements: [paste requirements + ma trận kết hợp từ Bước 1]
+Requirements: [paste requirements + combination matrix from Step 1]
 ```
 
-→ AI sinh test cases chi tiết cho từng bộ kết hợp quan trọng.
+→ AI generates detailed test cases for each important combination.
 
 ---
 
-### Bước 4: Sinh Automation Scripts (Tùy chọn)
+### Step 4: Generate Automation Scripts (Optional)
 
 ```
 $generate-automation-from-testcases
 
 URL: https://example.com
-Test cases: [paste test cases từ Bước 3]
+Test cases: [paste test cases from Step 3]
 Framework: Playwright TypeScript
 ```
 
-→ AI sinh scripts + tự chạy + tự fix → PASS stable.
+→ AI generates scripts + runs automatically + fixes automatically → PASS stable.
 
 ---
 
-## 📊 Ví Dụ Thực Tế: Biên Bản Thanh Toán Đối Tác
+## 📊 Realistic Example: Payment Minutes for Partner
 
-### Input (bạn cung cấp):
+### Input (you provide):
 
 ```
-Tính năng: Biên bản thanh toán cho đối tác
+Features: Payment minutes for partner
 Modules:
-1. Quản lý Đối tác: Loại = [Tổ chức, Cá nhân, Hộ KD]
-2. Thanh toán: Loại = [VND, USD]
-3. Thuế: Loại = [PIT, VAT, Nhà thầu, Miễn thuế]
-4. Công nợ: Loại = [Thường, Tạm ứng, Điều chỉnh]
-5. Nguồn tài sản: Loại = [Quỹ A, Quỹ B, Quỹ C]
+1. Partner Management: Type = [Organization, Individual, Business Household]
+2. Payment: Type = [VND, USD]
+3. Tax: Type = [PIT, VAT, Contractor, Tax Exempt]
+4. Debt: Type = [Ordinary, Advance, Adjustment]
+5. Source of assets: Type = [Fund A, Fund B, Fund C]
 ```
 
-### Output (AI sinh ra):
+### Output (AI generated):
 
 **Data Flow:**
 ```
-Đối tác → Thanh toán → Thuế → Công nợ → Biên bản
-(type)     (currency)   (Phụ thuộc     (Phụ thuộc
-                         type+currency)  tất cả)
+Partners → Payment → Tax → Debt → Minutes
+(type) (currency) (Dependency (Dependency
+                         type+currency) all)
 ```
 
-**Ma trận Pairwise (20 bộ thay vì 3×2×4×3×3 = 216 bộ):**
+**Pairwise match (20 sets instead of 3×2×4×3×3 = 216 sets):**
 
-| # | Đối tác | TT | Thuế | Công nợ | Nguồn | Expected |
+| # | Partners | TT | Tax | Debt | Source | Expected |
 |---|---------|------|------|---------|-------|----------|
-| 1 | Tổ chức | VND | VAT | Thường | Quỹ A | BB_TC_VND_VAT |
-| 2 | Tổ chức | USD | PIT | Tạm ứng | Quỹ B | BB_TC_USD_PIT |
-| 3 | Cá nhân | VND | PIT | Thường | Quỹ A | BB_CN_VND_PIT |
-| 4 | Cá nhân | USD | VAT | Điều chỉnh | Quỹ C | BB_CN_USD_VAT |
-| 5 | Hộ KD | VND | Nhà thầu | Thường | Quỹ B | BB_HKD_VND_NT |
+| 1 | Organization | VND | VAT | Usually | Fund A | BB_TC_VND_VAT |
+| 2 | Organization | USD | PIT | Advance | Fund B | BB_TC_USD_PIT |
+| 3 | Personal | VND | PIT | Usually | Fund A | BB_CN_VND_PIT |
+| 4 | Personal | USD | VAT | Adjust | Fund C | BB_CN_USD_VAT |
+| 5 | Business households | VND | Contractor | Usually | Fund B | BB_HKD_VND_NT |
 | ... | ... | ... | ... | ... | ... | ... |
 
-→ Cover 100% cặp giữa 2 dimensions bất kỳ, chỉ cần ~20 bộ!
+→ Cover 100% of pairs between any 2 dimensions, only need ~20 sets!
 
 ---
 
-## 💡 Mẹo Tối Ưu
+## 💡 Optimal Tips
 
-1. **Bắt đầu với Pairwise** — đủ tốt cho 90% trường hợp, giảm 80-90% công sức
-2. **Cung cấp business rules** nếu có — AI sẽ map vào cột "Expected Output" chính xác hơn
-3. **Review Data Flow ở Bước 2** — đây là checkpoint quan trọng nhất, sai ở đây → ma trận sẽ sai
-4. **Dùng Mode PIPELINE** khi test data phải tạo thật qua UI (không thể seed database)
-5. **Chạy trong cùng 1 conversation** với Antigravity để AI giữ context xuyên suốt
-6. **Chia batch** nếu ma trận > 30 bộ — tránh timeout và giữ chất lượng
+1. **Start with Pairwise** — good enough for 90% of cases, reduce 80-90% of effort
+2. **Provide business rules** if any — AI will map it to the "Expected" column Output" is more accurate than
+3. **Review Data Flow in Step 2** — this is the most important checkpoint, wrong here → the matrix will be wrong
+4. **Use Mode PIPELINE** when testing data must be actually created via UI (cannot seed database)
+5. **Run in the same conversation** with Antigravity so AI can keep context throughout
+6. **Batch** if matrix > 30 sets — avoid timeout and keep quality
 
 ---
 
-## ⚠️ Phân Biệt: Khi Nào KHÔNG Cần Workflow Này?
+## ⚠️ Distinguish: When Workflow is NOT needed Hey?
 
-| Tình huống | Dùng workflow nào? |
+| Situation | Which workflow to use? |
 |------------|-------------------|
-| Test 1 module đơn lẻ, form đơn giản | `$generate-manual-testcases-rbt` hoặc `$generate-testcases-from-requirements` |
-| Nhiều modules nhưng **độc lập** (không ảnh hưởng lẫn nhau) | `$generate-application-test-plan` |
-| Nhiều modules **nối tiếp**, output phụ thuộc **bộ kết hợp** | ✅ `$generate-cross-module-test-plan` ← **Dùng workflow này** |
-| Chỉ cần test data cho 1 form | `$generate-test-data` |
+| Test a single module, simple form | `$generate-manual-testcases-rbt` or `$generate-testcases-from-requirements` |
+| Many modules but **independent** (do not affect each other) | `$generate-application-test-plan` |
+| Multiple modules **serial**, output depends on **combiner** | ✅ `$generate-cross-module-test-plan` ← **Use this workflow** |
+| Just need to test data for 1 form | `$generate-test-data` |

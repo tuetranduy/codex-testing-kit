@@ -1,86 +1,86 @@
-# 📋 Hướng Dẫn Nhanh: Sử Dụng AI-RBT 6 Bước
+# 📋 Quick Guide: Using AI-RBT 6 Steps
 
-## 🔀 Chọn Luồng Sử Dụng
+## 🔀 Choose Stream Use
 
-Có **2 luồng** riêng biệt, tuỳ tool AI bạn đang dùng:
+Yes **2 separate** streams, depending on the AI tool you are using:
 
-### Luồng 1: Antigravity (Slash Command) — Tự động
-
-```
-Gõ: $generate-manual-testcases-rbt + dán requirements
-→ AI tự chạy 6 bước theo skill, dừng ở checkpoint chờ bạn
-→ KHÔNG cần copy-paste prompt templates
-```
-
-**Ưu điểm:** Nhanh, tự động, agent nhớ context xuyên suốt.
-**Nhược điểm:** Hướng dẫn ở mức tổng quát (không chi tiết bằng prompt templates).
-
-### Luồng 2: Copy-Paste Prompt — Thủ công (ChatGPT / Claude / AI bất kỳ)
+### Stream 1: Antigravity (Slash Command) — Automatically
 
 ```
-Copy prompt Bước 1 → paste vào chat → AI xử lý
-→ Copy prompt Bước 2 → paste → AI xử lý
-→ ... lặp lại đến Bước 6
+Type: $generate-manual-testcases-rbt + paste requirements
+→ AI automatically runs 6 steps according to skill, stops at checkpoint waiting for you
+→ NO need to copy-paste prompt templates
 ```
 
-**Ưu điểm:** Prompt chi tiết hơn, có ví dụ cụ thể, gợi ý sâu hơn.
-**Nhược điểm:** Phải copy-paste thủ công 6 lần.
+**Advantages:** Fast, automatic, agent remembers context throughout.
+**Disadvantages:** Instructions are at a general level (not as detailed as prompt templates).
+
+### Flow 2: Copy-Paste Prompt — Manual (ChatGPT / Claude / Any AI)
+
+```
+Copy prompt Step 1 → paste into chat → AI processes
+→ Copy prompt Step 2 → paste → AI processes
+→ ... repeat to Step 6
+```
+
+**Advantages:** Prompt is more detailed, has specific examples, and deeper suggestions.
+**Disadvantages:** Must copy-paste manually 6 times.
 
 ---
 
-## Luồng 1: Antigravity — Prompt nhanh
+## Flow 1: Antigravity — Quick Prompt
 
 ```
 $generate-manual-testcases-rbt
 
-Dự án: [Tên dự án]
-Tính năng: [Tên tính năng]
-Mục tiêu: [Mô tả ngắn]
+Project: [Project name]
+Feature: [Feature name]
+Goal: [Short description]
 
-[Dán requirements/user stories vào đây]
+[Paste requirements/user stories here]
 ```
 
-Khi AI dừng ở checkpoint, chỉ cần trả lời câu hỏi hoặc gõ:
+When the AI stops at the checkpoint, just answer the question or type:
 ```
-Tiếp tục sang Bước [X]
+Next Continue to Step [X]
 ```
 
 ---
 
-## Luồng 2: Copy-Paste — Hướng dẫn từng bước
+## Flow 2: Copy-Paste — Step-by-step guide
 
-| Bước | Tên | Prompt file | Chờ User? |
+| Step | Name | Prompt file | Wait User? |
 |------|-----|-------------|-----------|
-| **1** | Context & Role-play | Copy `plans/manual/01_context_and_roleplay/prompt.txt` + điền `[...]` | ✅ Chờ xác nhận |
-| **2** | Analysis & QnA | Copy `plans/manual/02_analysis_and_qna/prompt.txt` | ✅ **Chờ trả lời Q&A** |
+| **1** | Context & Role-play | Copy `plans/manual/01_context_and_roleplay/prompt.txt` + fill in `[...]` | ✅ Waiting for confirmation |
+| **2** | Analysis & QnA | Copy `plans/manual/02_analysis_and_qna/prompt.txt` | ✅ **Waiting for reply Q&A** |
 | **3** | Decomposition | Copy `plans/manual/03_decomposition/prompt.txt` | Review nhanh |
-| **4** | Traceability | Copy `plans/manual/04_traceability/prompt.txt` | ✅ **Chờ review scenarios** |
-| **5** | RBT & TC Generation | Copy `plans/manual/05_rbt_and_tc_generation/prompt.txt` | Review kết quả |
-| **6** | Template Mapping | Copy `plans/manual/06_template_mapping/prompt.txt` | Copy bảng → Excel |
+| **4** | Traceability | Copy `plans/manual/04_traceability/prompt.txt` | ✅ **Waiting for review scenarios** |
+| **5** | RBT & TC Generation | Copy `plans/manual/05_rbt_and_tc_generation/prompt.txt` | Review results |
+| **6** | Template Mapping | Copy `plans/manual/06_template_mapping/prompt.txt` | Copy table → Excel |
 
-### Sơ đồ luồng:
+### Flow diagram:
 
 ```
-[Bước 1] Copy prompt + dán tài liệu requirements
-    ↓  AI xác nhận hiểu → User xác nhận OK
-[Bước 2] Copy prompt phân tích
-    ↓  AI đặt câu hỏi → ⏸️ User trả lời từng câu
-[Bước 3] Copy prompt phân rã
-    ↓  AI sinh Module list → User review nhanh
-[Bước 4] Copy prompt traceability
-    ↓  AI sinh scenarios → ⏸️ User review + bổ sung
-[Bước 5] Copy prompt sinh TC
-    ↓  AI sinh test cases chi tiết → User review
-[Bước 6] Copy prompt chuẩn hóa
-    ↓  AI sinh bảng Markdown → Copy vào Excel/Jira ✅
+[Step 1] Copy prompt + paste requirements document
+    ↓ AI confirms understanding → User confirms OK
+[Step 2] Copy analysis prompt
+    ↓ AI asks questions → ⏸️ User answers each question
+[Step 3] Copy decomposition prompt
+    ↓ AI generates Module list → User quick review
+[Step 4] Copy traceability prompt
+    ↓ AI generates scenarios → ⏸️ User reviews + adds
+[Step 5] Copy prompt generates TC
+    ↓ AI generates detailed test cases → User review
+[Step 6] Copy standardized prompt
+    ↓ AI generates Markdown table → Copy to Excel/Jira ✅
 ```
 
 ---
 
-## Mẹo Tối Ưu
+## Optimal Tips
 
-1. **Bước 2 là quan trọng nhất** — Đừng vội, trả lời kỹ từng câu hỏi AI đặt ra
-2. **Chia module khi nhiều** — Ở Bước 5, nếu có >5 modules, yêu cầu AI sinh từng module
-3. **Review trước khi format** — Ở Bước 5, review test cases trước khi sang Bước 6
-4. **Dùng cùng conversation** — Chạy tất cả 6 bước trong **cùng 1 conversation** để AI giữ context
-5. **Luồng Copy-Paste chi tiết hơn** — Nếu cần chất lượng cao nhất, dùng Luồng 2 (kể cả khi đang dùng Antigravity)
+1. **Step 2 is the most important** — Don't rush, answer each question AI asks carefully
+2. **Dividing modules when there are many** — In Step 5, if there are >5 modules, ask AI to generate each module
+3. **Review before format** — In Step 5, review test cases before going to Step 6
+4. **Use with conversation** — Run all 6 steps in **with 1 conversation** so AI keeps context
+5. **More detailed Copy-Paste Flow** — If you need the highest quality, use Stream 2 (including while using Antigravity)

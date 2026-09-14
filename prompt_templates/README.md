@@ -1,14 +1,14 @@
 # Codex Prompt Templates
 
-Thư mục này chứa các prompt mẫu đã tích hợp sẵn lệnh gọi **Codex skill**.
+This directory contains sample prompts that have built-in calls to **Codex skill**.
 
-Khi paste prompt vào Codex App, CLI hoặc IDE Extension, Codex sẽ nhận diện skill ở dòng đầu tiên, đọc file `SKILL.md` tương ứng trong `.agents/skills/` và thực hiện đúng workflow.
+When pasting the prompt into Codex App, CLI or IDE Extension, Codex will recognize the skill in the first line, read the corresponding `SKILL.md` file in `.agents/skills/` and execute the correct workflow.
 
 ---
 
-## Danh Sách Prompt
+## Prompt List
 
-| # | File | Codex workflow skill | Skill nền tảng |
+| # | File | Codex workflow skill | Foundation skills |
 |---|------|----------------------|----------------|
 | 01 | `prompt_01_generate_requirements.txt` | `$generate-requirements-from-website` | `$requirements-analyzer` |
 | 02 | `prompt_02_generate_test_cases.txt` | `$generate-testcases-from-requirements` | `$rbt-manual-testing` |
@@ -21,19 +21,19 @@ Khi paste prompt vào Codex App, CLI hoặc IDE Extension, Codex sẽ nhận di�
 | 08 | `prompt_08_analyze_flaky_tests.txt` | `$analyze-flaky-tests` | `$flaky-test-analyzer` |
 | 09 | `prompt_09_generate_api_tests.txt` | `$generate-api-tests-from-swagger` | `$qa-automation-engineer` |
 
-> Prompt 02 mặc định dùng **QUICK mode** qua `$generate-testcases-from-requirements`. Muốn chạy quy trình AI-RBT 6 bước đầy đủ, đổi dòng đầu thành `$generate-manual-testcases-rbt`.
+> Prompt 02 defaults to using **QUICK mode** via `$generate-testcases-from-requirements`. To run the full 6-step AI-RBT process, change the first line to `$generate-manual-testcases-rbt`.
 
-## Cách Sử Dụng
+## How to Use
 
-1. Chọn file prompt phù hợp.
-2. Thay các placeholder `[...]` bằng dữ liệu thực tế.
-3. Giữ nguyên dòng `$skill-name` ở đầu file.
-4. Copy toàn bộ nội dung và paste vào Codex.
-5. Kiểm tra các checkpoint hoặc câu hỏi làm rõ do skill yêu cầu.
+1. Select the appropriate prompt file.
+2. Replace placeholders `[...]` with actual data.
+3. Keep the line `$skill-name` at the beginning of the file.
+4. Copy the entire content and paste it into Codex.
+5. Check checkpoints or clarification questions required by the skill.
 
-## Quy Ước Tên
+## Name Convention
 
-- Codex skill được gọi bằng dấu `$`.
-- Tên skill dùng **kebab-case**, ví dụ `$generate-automation-from-testcases`.
-- Skill vật lý nằm tại `.agents/skills/<skill-name>/SKILL.md`.
-- Không dùng slash command dạng cũ `/generate_automation_from_testcases`.
+- Codex skill is called by the mark `$`.
+- Skill name used **kebab-case**, for example `$generate-automation-from-testcases`.
+- Physics skill located at `.agents/skills/<skill-name>/SKILL.md`.
+- Do not use old slash command `/generate_automation_from_testcases`.

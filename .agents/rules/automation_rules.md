@@ -1,80 +1,80 @@
-# Quy Tắc Chung cho QA Automation
+# General Rules for QA Automation
 
-> Áp dụng cho mọi tác vụ automation testing, bất kể framework (Playwright, Selenium, Appium).
+> Applies to all automation testing tasks, regardless of framework (Playwright, Selenium, Appium).
 
-## 1. Kiến Trúc & Framework
+## 1. Architecture & Framework
 
-- Bắt buộc sử dụng mô hình **Page Object Model (POM)**.
-- Phân tách rõ ràng:
-  - **Page classes:** Khai báo locators + methods tương tác UI
-  - **Test classes:** Chứa logic kiểm thử + assertions
-  - **Test data:** Tách riêng khỏi code chức năng (JSON, DataProvider, Utils)
-- Assertions chỉ đặt trong Test classes, KHÔNG đặt trong Page classes.
+- Required to use model **Page Object Model (POM)**.
+- Clear separation:
+  - **Page classes:** Declare locators + UI interaction methods
+  - **Test classes:** Contains test logic + assertions
+  - **Test data:** Separated from functional code (JSON, DataProvider, Utils)
+- Assertions are only placed in Test classes, NOT in Page classes.
 
-## 2. Sinh Dữ Liệu Test (Test Data)
+## 2. Generate Test Data (Test Data)
 
-- Tất cả trường yêu cầu unique (Email, Username, Mã KH...) **phải sinh động**, không hardcode.
-- Sử dụng UUID, Timestamp hoặc thư viện Faker.
-- Dữ liệu phải **traceable** — nhìn vào DB biết ngay test nào tạo ra:
+- All fields that require uniqueness (Email, Username, Customer Code...) **must be dynamic**, no hardcode.
+- Uses UUID, Timestamp or Faker library.
+- Data must be **traceable** — look at the DB and immediately know which test created:
   ```
   Format: [prefix]_[testName]_[timestamp]_[random]
-  Ví dụ:  auto_createCustomer_20260402_A3F2@test.com
+  For example: auto_createCustomer_20260402_A3F2@test.com
   ```
-- Hỗ trợ chạy parallel: mỗi test method có data riêng biệt, không conflict.
+- Support parallel running: each test method has separate data, no conflicts.
 
-## 3. Chất Lượng Code
+## 3. Code Quality
 
-- Không logic trùng lặp — tạo helper methods cho các hành động lặp đi lặp lại.
-- Code phải đơn giản, dễ đọc, dễ bảo trì.
-- Trước khi deliver code:
-  - Xóa toàn bộ `console.log`, `System.out.println`, `print()` sinh ra khi debug
-  - Xóa code bị comment (`//`, `/* */`)
-  - Xóa locator / biến không sử dụng (unused code)
+- No duplicate logic — create helper methods for repeated actions.
+- Code must be simple, easy to read, and easy to maintain.
+- Before delivering code:
+  - Delete all `console.log`, `System.out.println`, `print()` generated when debugging
+  - Delete commented code (`//`, `/* */`)
+  - Delete unused locator / variable (unused code)
 
-## 4. Quản Lý File & Thư Mục
+## 4. File & Folder Management
 
-- KHÔNG tự động xóa file source khi chưa xác nhận với user.
-- Kiểm tra cấu trúc thư mục hiện có trước khi tạo file mới — tránh duplicate.
-- Đặt file đúng thư mục theo kiến trúc project (xem `plan/automation/0_project_architecture`).
+- DO NOT automatically delete source files without confirming with the user.
+- Check existing folder structure before creating new files — avoid duplicates.
+- Place files in the correct directory according to project architecture (see `plan/automation/0_project_architecture`).
 
-## 5. Quy Tắc Đặt Tên
+## 5. Naming Rules
 
 ### Java
 
-| Thành phần | Quy tắc | Ví dụ |
+| Ingredients | Rules | Example |
 |---|---|---|
-| Page class | PascalCase + hậu tố `Page` | `LoginPage.java`, `CartPage.java` |
-| Test class | PascalCase + hậu tố `Test` | `LoginTest.java`, `CartTest.java` |
-| Test method | Bắt đầu bằng `test` + mô tả hành vi | `testLoginWithValidCredentials()` |
-| Locator biến | lowerCamelCase + hậu tố mô tả element | `loginButton`, `usernameInput` |
-| Utils class | PascalCase + mô tả chức năng | `DataGenerator.java`, `WaitHelper.java` |
+| Page class | PascalCase + suffix `Page` | `LoginPage.java`, `CartPage.java` |
+| Test class | PascalCase + suffix `Test` | `LoginTest.java`, `CartTest.java` |
+| Test methods | Starts with `test` + behavior description | `testLoginWithValidCredentials()` |
+| Variable Locator | lowerCamelCase + element description suffix | `loginButton`, `usernameInput` |
+| Utils class | PascalCase + function description | `DataGenerator.java`, `WaitHelper.java` |
 
 ### TypeScript / Playwright
 
-| Thành phần | Quy tắc | Ví dụ |
+| Ingredients | Rules | Example |
 |---|---|---|
-| Page class | PascalCase + hậu tố `Page` | `LoginPage.ts`, `CartPage.ts` |
+| Page class | PascalCase + suffix `Page` | `LoginPage.ts`, `CartPage.ts` |
 | Test file | kebab-case + `.spec.ts` | `login.spec.ts`, `cart.spec.ts` |
-| Test block | `test('mô tả hành vi')` | `test('đăng nhập thành công')` |
-| Locator biến | lowerCamelCase hoặc readonly | `readonly loginButton` |
-| Utils | PascalCase hoặc kebab-case | `DataGenerator.ts`, `data-generator.ts` |
+| Test blocks | `test('behavior description')` | `test('successful login')` |
+| Variable Locator | lowerCamelCase or readonly | `readonly loginButton` |
+| Utils | PascalCase or kebab-case | `DataGenerator.ts`, `data-generator.ts` |
 
-## 6. Assertions (Kiểm Tra Kết Quả)
+## 6. Assertions (Check Results)
 
-- Mỗi test case **BẮT BUỘC** có ít nhất 1 assertion ở cuối.
-- Nên có assertion xen kẽ ở các bước quan trọng.
-- Assert phải mô tả rõ expected behavior:
+- Each test case **MANDATORY** has at least 1 assertion at the end.
+- There should be alternating assertions at important steps.
+- Assert must clearly describe expected behavior:
   ```java
   // Java/TestNG
-  Assert.assertTrue(dashboardPage.isDisplayed(), "Dashboard phải hiển thị sau khi đăng nhập");
+  Assert.assertTrue(dashboardPage.isDisplayed(), "Dashboard must be displayed after logging in");
   ```
   ```typescript
   // Playwright
-  await expect(page.getByText('Đăng nhập thành công')).toBeVisible();
+  await expect(page.getByText('Successful login')).toBeVisible();
   ```
 
-## 7. Tính Độc Lập Của Test (Test Independence)
+## 7. Test Independence
 
-- Mỗi test case phải **độc lập** — không phụ thuộc kết quả test khác.
-- Setup/teardown rõ ràng (`@BeforeMethod/@AfterMethod` hoặc `beforeEach/afterEach`).
-- Không chia sẻ state giữa các test methods.
+- Each test case must be **independent** — not dependent on other test results.
+- Clear setup/teardown (`@BeforeMethod/@AfterMethod` or `beforeEach/afterEach`).
+- Do not share state between test methods.

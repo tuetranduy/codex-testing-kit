@@ -1,25 +1,25 @@
 ---
 name: generate-automation-framework
-description: Thiết kế và scaffold automation framework hoàn chỉnh. Hỗ trợ Playwright, Selenium, Appium — Web, Mobile, API.
+description: Design and complete scaffold automation framework. Supports Playwright, Selenium, Appium — Web, Mobile, API.
 ---
 
-# Workflow: Thiết Kế Automation Framework
+# Workflow: Automation Framework Design
 
-> **BẮT BUỘC (MANDATORY SKILL):** Bạn PHẢI nạp và đọc kỹ nội dung của skill **`$framework-architect`** (tại `.agents/skills/framework-architect/SKILL.md`) trước khi bắt đầu. Ngoài ra, tham khảo thêm skill **`$qa-automation-engineer`** để nắm các quy tắc automation chung.
+> **REQUIRED (MANDATORY SKILL):** You MUST load and carefully read the content of skill **`$framework-architect`** (at `.agents/skills/framework-architect/SKILL.md`) before starting. In addition, refer to the skill **`$qa-automation-engineer`** to understand general automation rules.
 
-Workflow này giúp agent thiết kế, scaffold và triển khai một automation framework hoàn chỉnh từ đầu, phù hợp với nhu cầu cụ thể của project.
+This workflow helps agents design, scaffold and deploy a complete automation framework from scratch, tailored to the specific needs of the project.
 
-## ⚠️ Nguyên tắc thực thi
+## ⚠️ Implementation principles
 
-- **Tất cả output bằng Tiếng Việt**
-- **KHÔNG đoán** tech stack — phải hỏi user xác nhận trước khi scaffold
-- **PHẢI tạo artifact `task.md`** để theo dõi tiến độ
-- Mỗi file sinh ra phải **biên dịch/chạy được ngay** — không để placeholder `// TODO`
-- Framework phải tuân thủ design principles trong skill `$framework-architect`
+- **All output in English**
+- **DO NOT guess** tech stack — must ask user for confirmation before scaffolding
+- **MUST create artifact `task.md`** to track progress
+- Each generated file must be **compiled/runable immediately** — no placeholder `// TODO`
+- Framework must comply with design principles in skill `$framework-architect`
 
-## Stacks hỗ trợ
+## Stacks supporting
 
-| Platform | Stack | Ngôn ngữ | Runner | Report |
+| Platform | Stack | Language | Runner | Report |
 |---|---|---|---|---|
 | 🌐 Web | Playwright | TypeScript | Playwright Test | HTML Report, Allure |
 | 🌐 Web | Playwright | Java | TestNG / JUnit5 | Allure |
@@ -31,26 +31,26 @@ Workflow này giúp agent thiết kế, scaffold và triển khai một automati
 | 🔌 API | REST Assured | Java | TestNG | Allure |
 | 🔌 API | Playwright API | TypeScript | Playwright Test | HTML Report |
 
-## Các bước thực hiện
+## Steps to implement
 
-### Bước 1: Thu thập yêu cầu (Requirements Gathering — ⏸️ CHECKPOINT)
+### Step 1: Collect requirements (Requirements Gathering — ⏸️ CHECKPOINT)
 
-1. **Hỏi user** các thông tin cần thiết:
+1. **Ask user** for the necessary information:
 
-   | Câu hỏi | Mục đích | Mặc định nếu không trả lời |
+   | Question | Purpose | Default if not answered |
    |---|---|---|
-   | Ứng dụng cần test là gì? (Web / Mobile / API / Hybrid) | Chọn platform | Web |
-   | Framework nào? (Playwright / Selenium / Appium) | Chọn tool | Playwright |
-   | Ngôn ngữ? (TypeScript / Java / Python) | Chọn language | TypeScript (Playwright), Java (Selenium/Appium) |
-   | Project name? | Đặt tên thư mục | `automation-framework` |
-   | Có cần CI/CD pipeline không? | Sinh pipeline config | Có (GitHub Actions) |
-   | Reporting tool? | Tích hợp report | Mặc định theo stack |
-   | Có test API song song không? | Thêm API testing layer | Không |
-   | Parallel execution? | Config parallel | Không |
+   | What is the application to test? (Web / Mobile / API / Hybrid) | Select platform | Web |
+   | Which framework? (Playwright / Selenium / Appium) | Select tools | Playwright |
+   | Language? (TypeScript / Java / Python) | Select language | TypeScript (Playwright), Java (Selenium/Appium) |
+   | Project name? | Name the folder | `automation-framework` |
+   | Is a CI/CD pipeline needed? | Generate pipeline config | Yes (GitHub Actions) |
+   | Reporting tool? | Report integration | Default by stack |
+   | Is there parallel API testing? | Add API testing layer | No |
+   | Parallel execution? | Config parallel | No |
 
-2. **Xác nhận lại** với user trước khi scaffold:
+2. **Reconfirm** with the user before scaffolding:
    ```
-   📋 Tóm tắt framework sẽ tạo:
+   📋 Summary of the framework to be created:
    - Platform: Web
    - Framework: Playwright
    - Language: TypeScript
@@ -59,32 +59,32 @@ Workflow này giúp agent thiết kế, scaffold và triển khai một automati
    - CI/CD: GitHub Actions
    - Project name: my-automation
    
-   Bạn xác nhận để tôi bắt đầu scaffold không?
+   Can you confirm that I can start the scaffold?
    ```
 
-3. **Chờ user xác nhận** trước khi sang Bước 2
+3. **Wait for user to confirm** before going to Step 2
 
-### Bước 2: Scaffold Project Structure (Foundation)
+### Step 2: Scaffold Project Structure (Foundation)
 
-1. **Tạo artifact `task.md`** để theo dõi checklist:
+1. **Create artifact `task.md`** to track checklist:
    ```markdown
    # Framework Setup Progress
-   - [x] Bước 1: Thu thập yêu cầu
-   - [ ] Bước 2: Scaffold project structure
-   - [ ] Bước 3: Sinh base classes
-   - [ ] Bước 4: Sinh example tests
-   - [ ] Bước 5: Cấu hình reporting & CI/CD
-   - [ ] Bước 6: Verify & Deliver
+   - [x] Step 1: Collect requirements
+   - [ ] Step 2: Scaffold project structure
+   - [ ] Step 3: Generate base classes
+   - [ ] Step 4: Generate example tests
+   - [ ] Step 5: Configure reporting & CI/CD
+   - [ ] Step 6: Verify & Deliver
    ```
 
-2. **Tạo thư mục project** theo template trong skill `$framework-architect`:
-   - Tham khảo mục **Project Structure Templates** trong SKILL.md
-   - Tạo toàn bộ thư mục + file cấu hình gốc
+2. **Create project folder** according to template in skill `$framework-architect`:
+   - Refer to section **Project Structure Templates** in SKILL.md
+   - Create entire folder + original configuration file
 
-3. **Sinh file cấu hình build** (tuỳ stack):
+3. **Generate configuration file build** (depending on stack):
 
    **Playwright + TypeScript:**
-   - `package.json` — dependencies: `@playwright/test`, devDependencies phù hợp
+   - `package.json` — dependencies: `@playwright/test`, appropriate devDependencies
    - `playwright.config.ts` — baseURL, viewport (1920x1080), timeout, retries, reporter
    - `tsconfig.json` — paths, strict mode
    - `.env.example` — template environment variables
@@ -97,63 +97,63 @@ Workflow này giúp agent thiết kế, scaffold và triển khai một automati
    **Appium + Java:**
    - `pom.xml` — dependencies: appium-java-client, selenium-java, testng, allure
    - `testng.xml` — suite configuration
-   - Capabilities config file (JSON/YAML) cho Android + iOS
+   - Capabilities config file (JSON/YAML) for Android + iOS
 
    **Playwright + Python:**
    - `requirements.txt` — playwright, pytest, pytest-playwright, allure-pytest
    - `pyproject.toml` — pytest config, tool settings
    - `conftest.py` — root fixtures, browser setup
 
-4. **Tạo file .gitignore** phù hợp (node_modules, target, __pycache__, .env, reports...)
-5. **Tạo README.md** với hướng dẫn:
+4. **Create appropriate .gitignore** file (node_modules, target, __pycache__, .env, reports...)
+5. **Create README.md** with instructions:
    - Prerequisites (Node.js, Java, Python version)
    - Installation steps
-   - Cách chạy test
+   - How to run test
    - Project structure overview
    - Conventions (naming, coding standards)
 
-### Bước 3: Sinh Core Classes (Base Layer)
+### Step 3: Generate Core Classes (Base Layer)
 
 1. **Configuration Management:**
 
-   | Stack | File | Nội dung |
+   | Stack | File | Content |
    |---|---|---|
-   | Playwright TS | `src/utils/env.config.ts` | Đọc `.env`, export typed config object |
-   | Selenium Java | `src/main/.../config/ConfigReader.java` | Đọc properties file, singleton pattern |
-   | Appium Java | `src/main/.../config/AppConfig.java` | Đọc capabilities JSON, env variables |
-   | Playwright Python | `src/utils/config.py` | Đọc `.env` bằng `python-dotenv` |
+   | Playwright TS | `src/utils/env.config.ts` | Read `.env`, export typed config object |
+   | Selenium Java | `src/main/.../config/ConfigReader.java` | Read properties file, singleton pattern |
+   | Appium Java | `src/main/.../config/AppConfig.java` | Read capabilities JSON, env variables |
+   | Playwright Python | `src/utils/config.py` | Read `.env` with `python-dotenv` |
 
 2. **Browser / Driver Management:**
 
-   | Stack | File | Nội dung |
+   | Stack | File | Content |
    |---|---|---|
-   | Playwright TS | `playwright.config.ts` + fixtures | Browser config trong config, auth trong fixtures |
+   | Playwright TS | `playwright.config.ts` + fixtures | Browser config in config, auth in fixtures |
    | Selenium Java | `DriverFactory.java` | Factory pattern, WebDriverManager, thread-safe |
    | Appium Java | `AppiumDriverFactory.java` + `CapabilitiesManager.java` | Appium server URL, desired capabilities per device |
-   | Playwright Python | `conftest.py` | Fixtures cho browser, context, page |
+   | Playwright Python | `conftest.py` | Fixtures for browser, context, page |
 
 3. **Base Page / Screen class:**
    - Common methods: `navigate()`, `click()`, `type()`, `getText()`, `isVisible()`
-   - Built-in smart waits (KHÔNG có hard sleep)
+   - Built-in smart waits (NO hard sleep)
    - Screenshot on failure
-   - Logging mỗi action
+   - Logging each action
 
 4. **Base Test class:**
-   - Setup: khởi tạo browser/driver, navigate to baseURL
-   - Teardown: đóng browser/driver, capture screenshot nếu fail
+   - Setup: initialize browser/driver, navigate to baseURL
+   - Teardown: close browser/driver, capture screenshot if fail
    - Test lifecycle hooks (beforeAll, afterAll, beforeEach, afterEach)
 
 5. **Utilities:**
-   - `TestDataGenerator` — sinh email, username, phone unique + traceable
-   - `WaitHelper` — custom wait conditions (nếu cần ngoài built-in)
+   - `TestDataGenerator` — generates email, username, phone unique + traceable
+   - `WaitHelper` — custom wait conditions (if needed other than built-in)
    - `ScreenshotUtil` — capture + attach to report
    - `Logger` — structured logging (Log4j / winston / Python logging)
 
-### Bước 4: Sinh Example Tests (Validation Layer)
+### Step 4: Generate Example Tests (Validation Layer)
 
-1. **Tạo ít nhất 1 example Page Object:**
-   - `LoginPage` (hoặc `LoginScreen` cho mobile) với locators + methods thực tế
-   - Locator dùng placeholder mô tả rõ cần thay thế:
+1. **Create at least 1 example Page Object:**
+   - `LoginPage` (or `LoginScreen` for mobile) with actual locators + methods
+   - Locator uses a clearly described placeholder that needs to be replaced:
      ```typescript
      // REPLACE: Update locator after inspecting actual DOM
      readonly usernameInput = this.page.getByLabel('Username');
@@ -161,51 +161,51 @@ Workflow này giúp agent thiết kế, scaffold và triển khai một automati
      readonly loginButton = this.page.getByRole('button', { name: 'Login' });
      ```
 
-2. **Tạo ít nhất 1 example Test:**
-   - `LoginTest` — demo happy path (login thành công)
-   - Có đầy đủ: Arrange → Act → Assert
-   - Assertion có message rõ ràng
-   - Test data dùng TestDataGenerator (nếu applicable)
+2. **Create at least 1 example Test:**
+   - `LoginTest` — demo happy path (successful login)
+   - Complete: Arrange → Act → Assert
+   - Assertion has clear message
+   - Test data using TestDataGenerator (if applicable)
 
-3. **Tạo 1 example data-driven test** (nếu phù hợp):
-   - Đọc data từ file JSON/YAML/CSV
-   - Parameterized test với nhiều bộ data
+3. **Create 1 example data-driven test** (if applicable):
+   - Read data from file JSON/YAML/CSV
+   - Parameterized test with many data sets
 
-### Bước 5: Cấu hình Reporting & CI/CD (Integration Layer)
+### Step 5: Configure Reporting & CI/CD (Integration Layer)
 
 1. **Reporting setup:**
 
-   | Stack | Report | Cấu hình |
+   | Stack | Report | Configuration |
    |---|---|---|
-   | Playwright TS | HTML + Allure | `reporter` trong playwright.config.ts |
+   | Playwright TS | HTML + Allure | `reporter` in playwright.config.ts |
    | Selenium Java | Allure | `allure-testng` dependency + `@Step`, `@Attachment` annotations |
    | Appium Java | Allure + ExtentReports | `allure-testng` + `ExtentManager` singleton |
    | Playwright Python | pytest-html + Allure | `conftest.py` hooks + pytest addopts |
 
    - Screenshot auto-attach on failure
-   - Test step logging trong report
+   - Test step logging in report
 
-2. **CI/CD Pipeline** (nếu user yêu cầu):
+2. **CI/CD Pipeline** (if user requests):
 
    **GitHub Actions template:**
    ```yaml
-   # Sinh file .github/workflows/<framework>.yml
-   # Nội dung tùy stack: install deps → run tests → upload report
+   # Generate file .github/workflows/<framework>.yml
+   # Content depends on stack: install deps → run tests → upload report
    ```
 
    - Install dependencies
-   - Run tests (headless mode cho CI)
+   - Run tests (headless mode for CI)
    - Upload test report as artifact
-   - Parallel execution (nếu được yêu cầu)
-   - Environment variables từ GitHub Secrets
+   - Parallel execution (if required)
+   - Environment variables from GitHub Secrets
 
-3. **Docker support** (optional — chỉ nếu user yêu cầu):
-   - Dockerfile cho test execution environment
-   - docker-compose.yml nếu cần Selenium Grid / Appium server
+3. **Docker support** (optional — only if user requires):
+   - Dockerfile for test execution environment
+   - docker-compose.yml if needed Selenium Grid / Appium server
 
-### Bước 6: Verify & Deliver (Quality Gate)
+### Step 6: Verify & Deliver (Quality Gate)
 
-1. **Kiểm tra framework build được:**
+1. **Check the framework can be built:**
    ```bash
    # Playwright TS
    npm install && npx playwright install && npx playwright test --list
@@ -220,40 +220,40 @@ Workflow này giúp agent thiết kế, scaffold và triển khai một automati
    pip install -r requirements.txt && playwright install
    ```
 
-2. **Chạy example test** để verify framework hoạt động:
-   - Nếu PASS → framework sẵn sàng
-   - Nếu FAIL do thiếu app/URL → acceptable (ghi note trong README)
-   - Nếu FAIL do lỗi code framework → sửa ngay
+2. **Run example test** to verify the framework works:
+   - If PASS → framework ready
+   - If FAIL due to missing app/URL → acceptable (write note in README)
+   - If FAIL due to framework code error → fix immediately
 
-3. **Review checklist** trước khi bàn giao:
-   - [ ] Project structure đúng template
-   - [ ] Tất cả dependencies đã khai báo
-   - [ ] Config management hoạt động (đọc .env)
-   - [ ] Base Page/Test có đầy đủ common methods
-   - [ ] POM pattern được tuân thủ
-   - [ ] Smart waits — không có hard sleep
-   - [ ] Example test chạy được (hoặc chạy được khi có app)
-   - [ ] README.md hướng dẫn đầy đủ
-   - [ ] .gitignore bao phủ đúng
-   - [ ] Reporting tích hợp
-   - [ ] Không có debug log, commented code, TODO placeholder
+3. **Review checklist** before handover:
+   - [ ] Project structure correct template
+   - [ ] All dependencies declared
+   - [ ] Config management active (read .env)
+   - [ ] Base Page/Test has all common methods
+   - [ ] POM pattern is followed
+   - [ ] Smart waits — no hard sleep
+   - [ ] Example test runs (or runs when app is available)
+   - [ ] README.md full instructions
+   - [ ] .gitignore includes correct coverage
+   - [ ] Integrated reporting
+   - [ ] No debug log, commented code, TODO placeholder
 
-4. **Cập nhật `task.md`** với trạng thái hoàn thành
+4. **Update `task.md`** with completed status
 
-## Xử lý tình huống đặc biệt
+## Handling special situations
 
-| Tình huống | Cách xử lý |
+| Situation | How to handle |
 |---|---|
-| **User muốn hybrid (Web + Mobile)** | Tạo shared layer (utils, config) + tách pages vs screens |
-| **User muốn hybrid (Web + API)** | Thêm API layer song song (api helpers + api tests folder) |
-| **User có framework cũ cần refactor** | Đọc code hiện tại → đề xuất migration plan → refactor từng phần |
-| **User muốn multi-browser** | Config parallel projects trong playwright.config.ts hoặc test suite XML |
-| **User muốn multi-device (Appium)** | CapabilitiesManager hỗ trợ load từ JSON per device (Android/iOS) |
-| **User không biết chọn stack** | Gợi ý dựa trên: team skill, project type, CI infra |
+| **User wants hybrid (Web + Mobile)** | Create shared layer (utils, config) + separate pages vs screens |
+| **User wants hybrid (Web + API)** | Add parallel layer API (api helpers + api tests folder) |
+| **User has an old framework that needs to be refactored** | Read current code → propose migration plan → refactor each part |
+| **User wants multi-browser** | Config parallel projects in playwright.config.ts or test suite XML |
+| **User wants multi-device (Appium)** | CapabilitiesManager supports loading from JSON per device (Android/iOS) |
+| **User doesn't know how to choose stack** | Suggestions based on: team skill, project type, CI infra |
 
 ## Output
 
-- **Project structure** đầy đủ (tất cả thư mục + files)
+- **Project structure** full (all folders + files)
 - **Build config** (package.json / pom.xml / requirements.txt)
 - **Framework config** (playwright.config.ts / testng.xml / conftest.py)
 - **Base classes** (BasePage, BaseTest, DriverFactory, ConfigReader)
@@ -262,4 +262,4 @@ Workflow này giúp agent thiết kế, scaffold và triển khai một automati
 - **Reporting integration** (Allure / HTML Report)
 - **CI/CD pipeline** (GitHub Actions template)
 - **README.md** (setup guide + project overview)
-- **Artifact `task.md`** (checklist tiến độ)
+- **Artifact `task.md`** (progress checklist)

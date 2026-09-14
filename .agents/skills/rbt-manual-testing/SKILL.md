@@ -1,375 +1,375 @@
 ---
 name: rbt-manual-testing
-description: Skill sinh manual test cases với 2 modes — QUICK (sinh nhanh từ requirements) và FULL RBT (quy trình AI-RBT 6 bước có đánh giá rủi ro). Master skill cho mọi tác vụ manual test case.
+description: Skill to generate manual test cases with 2 modes — QUICK (quick generation from requirements) and FULL RBT (6-step AI-RBT process with risk assessment). Master skill for all manual test case tasks.
 ---
 
 # RBT Manual Testing
 
 ## Description
 
-Đây là **Master Skill** cho mọi tác vụ sinh manual test cases. Skill cung cấp **2 chế độ hoạt động** (modes) để phù hợp với mọi quy mô yêu cầu:
+This is **Master Skill** for all manual test case generation tasks. Skill offers **2** operating modes (modes) to suit all scale requirements:
 
-| Mode | Khi nào dùng | Thời gian |
+| Mode | When to use | Time |
 |------|-------------|-----------|
-| **QUICK** | Module đơn giản, cần TC nhanh, requirements rõ ràng | 1 lượt (không chờ user) |
-| **FULL RBT** | Module phức tạp, cần phân tích rủi ro, hệ thống lớn | 6 bước tuần tự (có checkpoint) |
+| **QUICK** | Simple module, need fast implementation, clear requirements | 1 turn (no user waiting) |
+| **FULL RBT** | Complex module, need to analyze risks, large system | 6 sequential steps (with checkpoint) |
 
-**Nguyên tắc cốt lõi:**
-- **Human Strategy:** Con người xác định chiến lược, mức độ rủi ro và tiêu chuẩn
-- **AI Execution:** AI thực hiện phân tích, viết TCs và rà soát lỗ hổng
-- **Human Verification:** Con người kiểm tra lại kết quả trước khi chốt
+**Core principles:**
+- **Human Strategy:** Humans define strategy, risk levels and standards
+- **AI Execution:** AI performs analysis, writing TCs and checking vulnerabilities
+- **Human Verification:** Humans check the results before finalizing
 
 ---
 
 ## When to Use
 
-Sử dụng skill này khi:
+Use this skill when:
 
-- Sinh manual test cases từ requirements / user stories
-- Phân tích requirements để phát hiện ambiguity
-- Phân rã hệ thống thành modules / features
-- Xây dựng traceability matrix
-- Áp dụng Risk-Based Testing (đánh giá rủi ro cho test cases)
-- Chuẩn hóa test cases sang bảng Markdown (Jira/Excel format)
-- Sinh test cases nhanh từ requirements đơn giản
+- Generate manual test cases from requirements / user stories
+- Analyze requirements to detect ambiguity
+- Decompose the system into modules / features
+- Build traceability matrix
+- Apply Risk-Based Testing (risk assessment for test cases)
+- Standardize test cases to Markdown table (Jira/Excel format)
+- Generate test cases quickly from simple requirements
 
-**KHÔNG** sử dụng skill này khi:
+**DO NOT** Use this skill when:
 
-- Cần sinh automation code → dùng `$qa-automation-engineer`
-- Cần inspect DOM / sinh locator → dùng `$ui-debug-agent` / `$smart-locator-agent`
-- Chỉ cần sinh test data → dùng `$test-data-generator`
+- Needed generate automation code → use `$qa-automation-engineer`
+- Need to inspect DOM / generate locator → use `$ui-debug-agent` / `$smart-locator-agent`
+- Just need to generate test data → use `$test-data-generator`
 
 ---
 
-## Mode Routing — Cách chọn mode
+## Mode Routing — How to choose mode
 
-Agent tự động chọn mode dựa trên **trigger keywords** và **ngữ cảnh**:
+Agent automatically selects mode based on **trigger keywords** and **context**:
 
 ### → Mode QUICK
 
-Kích hoạt khi:
-- User dùng workflow `$generate-testcases-from-requirements`
-- User nói: "sinh test cases nhanh", "tạo TC từ requirement này", "viết test cases cho form..."
-- Requirements đã rõ ràng, scope nhỏ (1 module / 1 tính năng)
-- User không yêu cầu phân tích rủi ro hay quy trình bài bản
+Triggers when:
+- User uses workflow `$generate-testcases-from-requirements`
+- User says: "generate test cases quickly", "generate test cases from this requirement", "write test cases for the form..."
+- Requirements are clear, small scope (1 module / 1 feature)
+- User does not require risk analysis or formal process
 
 ### → Mode FULL RBT
 
-Kích hoạt khi:
-- User dùng workflow `$generate-manual-testcases-rbt`
-- User nói: "quy trình 6 bước", "phân tích RBT", "sinh test cases đầy đủ", "sinh bộ TC bài bản"
-- Scope lớn (nhiều modules, hệ thống phức tạp)
-- User yêu cầu Traceability Matrix hoặc đánh giá Risk Level
-- Requirements chưa rõ ràng, cần phân tích Ambiguity
+Activates when:
+- User uses workflow `$generate-manual-testcases-rbt`
+- User says: "6-step process", "RBT analysis", "generate full test cases", "generate methodical TC"
+- Large Scope (many, complex systems)
+- User requires Traceability Matrix or Risk Level assessment
+- Requirements are not clear, need to analyze Ambiguity
 
-### → Khi không rõ
+### → When unclear
 
-Nếu không xác định được mode, agent **hỏi user**:
+If mode cannot be determined, agent **ask user**:
 ```
-Bạn muốn sinh test cases theo chế độ nào?
-1. QUICK — Sinh nhanh từ requirements (không qua bước phân tích)
-2. FULL RBT — Quy trình 6 bước đầy đủ (phân tích → phân rã → RBT → sinh TC)
+Which mode do you want to generate test cases?
+1. QUICK — Quick generation from requirements (no analysis step)
+2. FULL RBT — Full 6-step process (analysis → decomposition → RBT → TC generation)
 ```
 
 ---
 
-# Mode 1: QUICK — Sinh Test Cases Nhanh
+# Mode 1: QUICK — Generate Test Cases Quickly
 
-## Mục đích
+## Purpose
 
-Sinh test cases **nhanh, đủ chất lượng** từ requirements/user stories đã rõ ràng, phù hợp cho module đơn giản hoặc khi cần kết quả ngay.
+Generate test cases **quickly, with enough quality** from requirements/user stories are clear, suitable for simple modules or when immediate results are needed.
 
-## Quy trình (1 lượt duy nhất)
+## Process (1 turn only)
 
-**Agent phải:**
+**Agent right:**
 
-1. **Đọc và hiểu requirements** được cung cấp
-2. **Xác định các luồng chính:**
-   - Happy Path (luồng chính)
-   - Negative Path (dữ liệu sai, thiếu)
-   - Boundary Cases (giá trị biên)
-3. **Áp dụng kỹ thuật thiết kế test case** tự động:
-   - **Equivalence Partitioning (EP):** Chia input thành nhóm tương đương
-   - **Boundary Value Analysis (BVA):** Test giá trị tại ranh giới
-   - **Decision Table:** Liệt kê tổ hợp điều kiện (nếu có nhiều rules)
-   - **State Transition:** Test chuyển đổi trạng thái (nếu có workflow)
-4. **Validation chuyên biệt từng trường (Field-Level Validation):**
-   - Liệt kê **tất cả input fields** trên form/UI
-   - Sinh validation test cases **riêng cho TỪNG trường** theo đặc tính riêng của nó
-   - Áp dụng checklist validation theo loại field (xem bảng Field-Level Validation bên dưới)
-   - **KHÔNG** gộp validation nhiều trường vào 1 test case
-5. **Sinh test cases** với đầy đủ fields:
-   - TC ID (format: `[DỰ_ÁN]_[MODULE]_TC_[SỐ]`)
+1. **Read and understand the requirements** provided
+2. **Identify the main flows:**
+   - Happy Path (main flow)
+   - Negative Path (wrong, missing data)
+   - Boundary Cases (boundary values)
+3. **Apply automatic** test case design technique:
+   - **Equivalence Partitioning (EP):** Divide input into equivalent groups
+   - **Boundary Value Analysis (BVA):** Test value at boundary
+   - **Decision Table:** List condition combination (if there are multiple rules)
+   - **State Transition:** Test state transition (if there is a workflow)
+4. Field-Level Validation **Field-Level Validation:**
+   - List **all input fields** on form/UI
+   - Generate validation test cases **separately for EACH field** according to its own characteristics it
+   - Apply validation checklist according to field type (see Field-Level Validation table below)
+   - **DO NOT** combines validation of multiple fields into 1 test case
+5. **Generate test cases** with full fields:
+   - TC ID (format: `[PROJECT]_[MODULE]_TC_[NUMBER]`)
    - Module
    - Test Case Title / Test Scenario
    - Pre-conditions
-   - Test Steps (đánh số)
-   - Expected Results (đánh số tương ứng)
-   - Test Data (**phải cụ thể**, không placeholder)
+   - Test Steps (numbered)
+   - Expected Results (numbered accordingly)
+   - Test Data (**must be specific**, no placeholder)
    - Priority (Critical / High / Medium / Low)
-6. **Xuất ra bảng Markdown** chuẩn, sẵn sàng copy sang Excel/Jira
+6. **Export to standard Markdown table** , ready to copy to Excel/Jira
 
-## Bảng Output Standard (chuẩn hóa đầy đủ Metadata)
+## Output Standard table (fully standardized Metadata)
 
 ```markdown
 | TC ID | Module | Test Scenario | Pre-Condition | Test Steps | Expected Result | Test Data | Priority | Automatable | Auto Type | Tags |
 ```
 
-> **Giải thích Metadata Automation:**
-> - **Automatable:** `Yes` / `No` / `Partial` (Độ khả thi để viết script tự động)
-> - **Auto Type:** `UI` / `API` / `Unit` / `N/A` (Loại automation phù hợp)
+> **Explanation Metadata Automation:**
+> - **Automatable:** `Yes` / `No` / `Partial` (Feasibility to write automatic script)
+> - **Auto Type:** `UI` / `API` / `Unit` / `N/A` (Suitable automation type)
 > - **Tags:** `@Smoke`, `@Regression`, `@CriticalPath`, `@Security`, `@Boundary`
 
-## Quy tắc Test Data (áp dụng cho cả 2 modes)
+## Test Data rules (applies to both modes)
 
 ```
-❌ Sai: "Nhập mã số hợp lệ"
-✅ Đúng: "Nhập mã: KH-2026-0012"
+❌ Incorrect: "Enter valid code"
+✅ Correct: "Enter code: KH-2026-0012"
 
-❌ Sai: "Nhập email hợp lệ"
-✅ Đúng: "Nhập email: test_khachhang_01@domain.com"
+❌ Incorrect: "Enter a valid email"
+✅ Correct: "Enter email: test_khachhang_01@domain.com"
 
-❌ Sai: "Nhập giá trị vượt giới hạn"
-✅ Đúng: "Nhập 256 ký tự vào trường Name (max: 255)"
+❌ Incorrect: "Enter a value beyond the limit"
+✅ Correct: "Enter 256 characters in the Name field (max: 255)"
 ```
 
-## Bảng Field-Level Validation Checklist (15 Field Types)
+## Field-Level Validation Checklist table (15 Field Types)
 
-Khi form/UI có các input fields, agent **BẮT BUỘC** phải liệt kê từng trường và sinh validation TCs riêng theo loại:
+When the form/UI has input fields, agent **MANDATORY** must list each field and generate separate validation TCs by type:
 
-| Loại Field | Validation cần test |
+| Field Type | Validation needs testing |
 |---|---|
-| **Text (Name, Address...)** | Required/Optional · Min/Max length · Whitespace-only · Ký tự đặc biệt (`<>&"'`) · XSS injection (`<script>alert(1)</script>`) · SQL injection (`' OR 1=1--`) · Unicode/Emoji · Leading/trailing spaces |
-| **Email** | Format hợp lệ (`user@domain.com`) · Thiếu `@` · Thiếu domain · Domain không hợp lệ · Nhiều `@` · Ký tự đặc biệt trước `@` · Max length · Case sensitivity · Email đã tồn tại (nếu unique) |
-| **Phone** | Chỉ số · Prefix hợp lệ (ví dụ: `+84`, `0`) · Min/Max length · Chữ cái xen lẫn · Dấu `-`, `.`, khoảng trắng · Mã vùng không hợp lệ |
-| **Date / DateTime** | Format đúng (dd/MM/yyyy, ISO...) · Ngày không tồn tại (`31/02`, `30/02`) · Năm nhuận (`29/02/2024`) · Quá khứ / tương lai · Min/max date · Timezone |
-| **Number / Currency** | Min/Max value · Số âm · Số 0 · Số thập phân · Ký tự không phải số · Overflow · Leading zeros · Định dạng currency |
-| **Dropdown / Select** | Giá trị mặc định · Tất cả options hợp lệ · Option disabled · Thay đổi selection · Required validation |
-| **Checkbox / Radio** | Trạng thái mặc định · Check/Uncheck · Required validation · Nhóm radio (chỉ chọn 1) |
-| **File Upload** | File type hợp lệ/không hợp lệ · Max size · File rỗng (0 KB) · Tên file ký tự đặc biệt · Multiple files · Kéo thả vs nút chọn |
-| **Password** | Min/Max length · Ký tự đặc biệt · Chữ hoa/thường · Số · Copy-paste bị chặn? · Hiện/ẩn password · Confirm password |
+| **Text (Name, Address...)** | Required/Optional · Min/Max length · Whitespace-only · Special characters (`<>&"'`) · XSS injection (`<script>alert(1)</script>`) · SQL injection (`' OR 1=1--`) · Unicode/Emoji · Leading/trailing spaces |
+| **Email** | Valid format (`user@domain.com`) · Missing `@` · Missing domain · Invalid domain · Multiple `@` · Special character before `@` · Max length · Case sensitivity · Email already exists (if unique) |
+| **Phone** | Index · Valid prefix (e.g. `+84`, `0`) · Min/Max length · Mixed letters · Marks `-`, `.`, spaces · Invalid area code |
+| **Date / DateTime** | Correct format (dd/MM/yyyy, ISO...) · Date does not exist (`31/02`, `30/02`) · Leap year (`29/02/2024`) · Past / future · Min/max date · Timezone |
+| **Number / Currency** | Min/Max value · Negative numbers · Zeros · Decimals · Non-numeric characters · Overflow · Leading zeros · Currency format |
+| **Dropdown / Select** | Default value · All valid options · Option disabled · Change selection · Required validation |
+| **Checkbox / Radio** | Default state · Check/Uncheck · Required validation · Radio group (select only 1) |
+| **File Upload** | Valid/invalid file type · Max size · Empty file (0 KB) · File name with special characters · Multiple files · Drag and drop vs select button |
+| **Password** | Min/Max length · Special characters · Upper/lowercase letters · Numbers · Copy-paste blocked? · Show/hide password · Confirm password |
 | **Textarea** | Max length · Line breaks · HTML tags · Resize · Character counter |
-| **OTP / MFA Code** | Auto-focus ô tiếp theo · Paste chuỗi OTP · Hết hạn timeout · Vượt số lần nhập sai (retry limit/lockout) · Re-send OTP rate limit |
-| **Date Range / Time Picker** | Ngày kết thúc < Ngày bắt đầu · Khung giờ trùng lặp (time conflict) · Giới hạn khoảng ngày (VD: max 30 ngày) · Quá khứ/Tương lai restriction |
-| **Rich Text Editor (WYSIWYG)** | Sanitize HTML tags nguy hiểm (`<script>`, `<iframe>`) · Paste văn bản kèm format/ảnh · Character counter tính theo text thô vs HTML markup |
-| **Multi-Select / Tag Input** | Giới hạn số lượng tag · Tag trùng lặp · Xóa tag bằng Backspace/nút X · Tag có ký tự đặc biệt |
-| **Range Slider / Stepper** | Giới hạn min/max · Bước nhảy (step increment violation) · Nhập tay trực tiếp so với kéo slider |
+| **OTP / MFA Code** | Auto-focus the next cell · Paste the OTP string · Timeout expires · Exceed the number of incorrect entries (retry limit/lockout) · Re-send OTP rate limit |
+| **Date Range / Time Picker** | End date < Start date · Time conflict · Date range limit (eg: max 30 days) · Past/Future restriction |
+| **Rich Text Editor (WYSIWYG)** | Sanitize dangerous HTML tags (`<script>`, `<iframe>`) · Paste text with format/image · Character counter calculated based on raw text vs HTML markup |
+| **Multi-Select / Tag Input** | Limit the number of tags · Duplicate tags · Delete tags with Backspace/X button · Tags with special characters |
+| **Range Slider / Stepper** | Min/max limit · Step increment violation · Direct hand input vs. dragging slider |
 
-## Scenarios Chuyên Sâu & Non-Functional Checklist (Áp dụng nâng cao)
+## In-depth Scenarios & Non-Functional Checklist (Advanced application)
 
-Agent phải tích hợp thêm các tình huống kiểm thử nâng cao khi phân tích module:
+Agent must integrate more advanced test scenarios when analyzing modules:
 
 1. **Race Condition & Double Submit:**
-   - Double click liên tiếp nút Save/Submit (ngăn tạo 2 bản ghi trùng)
-   - Concurrent editing: 2 tabs/users cùng sửa 1 bản ghi đồng thời
+   - Double click the Save/Submit button consecutively (prevents creating 2 duplicate records)
+   - Concurrent editing: 2 tabs/users edit 1 record at the same time
 2. **Session & Network Resilience:**
-   - Session timeout / Token hết hạn giữa chừng khi đang điền form
-   - Network interruption (mất mạng khi submit payload, slow 3G timeout, retry logic)
+   - Session timeout / Token expires midway while filling out the form
+   - Network interruption (loss of network when submitting payload, slow 3G timeout, retry logic)
 3. **Localization & UTF-8 / Emoji:**
-   - Nhập tiếng Việt đầy đủ dấu (`Tiếng Việt có dấu phức tạp ỨỜÁ...`)
-   - Nhập emoji (`😀🎉🚀`) và ký tự đa ngôn ngữ (RTL, tiếng Trung, Nhật, Ả Rập)
+   - Enter Vietnamese with full diacritics (`Vietnamese has complex diacritics UUÁ...`)
+   - Enter emoji (`😀🎉🚀`) and multilingual characters (RTL, Chinese, Japanese, Arabic)
 4. **Keyboard Accessibility (A11y):**
-   - Điều hướng bằng phím `Tab` theo thứ tự hợp lý, kích hoạt bằng `Enter`/`Space`
-   - Hiển thị viền focus state rõ ràng
-5. **HTTP Status Codes (Cho API Test Cases):**
-   - Assert đầy đủ các status codes tiêu chuẩn: `200/201 Success`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `409 Conflict`, `422 Unprocessable Entity`, `429 Rate Limit`, `500/503 Server Error`.
+   - Navigate with `Tab` keys in logical order, activate with `Enter`/`Space`
+   - Displays the focus state border clearly
+5. **HTTP Status Codes (For API Test Cases):**
+   - Asserts all standard status codes: `200/201 Success`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `409 Conflict`, `422 Unprocessable Entity`, `429 Rate Limit`, `500/503 Server Error`.
 
 ---
 
-## 🛡️ AI Self-Quality Gate (Quy trình Tự Kiểm Định Chất Lượng)
+## 🛡️ AI Self-Quality Gate (Self-Quality Inspection Process)
 
-Trước khi xuất kết quả cuối cùng cho user, Agent **BẮT BUỘC** tự rà soát qua 5 tiêu chí:
-- [ ] **1. Unique TC ID:** Đảm bảo không trùng mã TC ID và đúng quy tắc dự án (`PROJECT_MODULE_TC_001`).
-- [ ] **2. 1-to-1 Step-Expected Matching:** Các bước `Test Steps` (đánh số 1,2,3) khớp 1-1 với `Expected Result` (đánh số 1,2,3).
-- [ ] **3. Concrete Test Data:** 100% test data chứa giá trị cụ thể, không còn từ ngữ mơ hồ ("hợp lệ", "dữ liệu đúng").
-- [ ] **4. Field Validation Coverage:** Mọi input field trên UI đều có ít nhất 1 Positive TC và 2+ Negative/Boundary TCs.
-- [ ] **5. Automation Metadata Ready:** 100% test cases được gắn đầy đủ `Automatable`, `Auto Type`, và `@Tag`.
+Before exporting the final results to the user, Agent **MANDATORY** self-checks through 5 criteria:
+- [ ] **1. Unique TC ID:** Make sure there are no duplicate TC ID codes and project rules (`PROJECT_MODULE_TC_001`).
+- [ ] **2. 1-to-1 Step-Expected Matching:** Steps `Test Steps` (numbered 1,2,3) match 1-1 with `Expected Result` (numbered 1,2,3).
+- [ ] **3. Concrete Test Data:** 100% of test data contains specific values, no more vague words ("valid", "correct data").
+- [ ] **4. Field Validation Coverage:** Every input field on the UI has at least 1 Positive TC and 2+ Negative/Boundary TCs.
+- [ ] **5. Automation Metadata Ready:** 100% test cases fully installed `Automatable`, `Auto Type`, and `@Tag`.
 
-> **Nguyên tắc:** Mỗi trường có đặc tính riêng → validation riêng. Agent PHẢI phân tích từng field trước khi sinh TCs, không được dùng chung 1 bộ validation cho tất cả fields.
+> **Principle:** Each field has its own characteristics → its own validation. Agent MUST analyze each field before generating TCs, cannot use the same validation set for all fields.
 
 ## Anti-Patterns (Mode QUICK)
 
-- ❌ Sinh test data chung chung / placeholder
-- ❌ Chỉ có Happy Path, thiếu Negative/Boundary
-- ❌ Bỏ qua validation rules trong requirements
-- ❌ Test Steps mơ hồ ("nhập dữ liệu" → phải ghi rõ nhập gì, ở đâu)
-- ❌ Gộp validation nhiều trường vào 1 test case → mỗi trường phải có TC validation riêng
-- ❌ Dùng chung 1 bộ validation cho tất cả fields (mỗi field type có checklist riêng)
-- ❌ Bỏ qua security validation (XSS, SQL injection) cho text fields
+- ❌ Generate generic test data / placeholder
+- ❌ Only has Happy Path, lacks Negative/Boundary
+- ❌ Ignore validation rules in requirements
+- ❌ Ambiguous Test Steps ("enter data" → must clearly state what and where to enter)
+- ❌ Combine validation of multiple fields into 1 test case → each field must have its own validation TC
+- ❌ Use the same validation set for all fields (each field type has its own checklist)
+- ❌ Skip security validation (XSS, SQL injection) for text fields
 
 ---
 
-# Mode 2: FULL RBT — Quy Trình AI-RBT 6 Bước
+# Mode 2: FULL RBT — AI-RBT Process 6 Steps
 
-## Mục đích
+## Purpose
 
-Quy trình bài bản, tuần tự cho module phức tạp. Bao gồm phân tích Ambiguity, phân rã hệ thống, Traceability Matrix, đánh giá Risk Level, và sinh test cases chi tiết.
+Methodical, sequential process for complex modules. Includes Ambiguity analysis, system decomposition, Traceability Matrix, Risk Level assessment, and detailed test case generation.
 
-> ⚠️ **QUAN TRỌNG:** Quy trình này **BẮT BUỘC chạy tuần tự** từng bước. KHÔNG được gộp nhiều bước chạy 1 lần. Mỗi bước phải hoàn thành và được user xác nhận trước khi sang bước tiếp.
+> ⚠️ **IMPORTANT:** This process **MANDATORY runs sequentially** step by step. DO NOT combine multiple steps at once. Each step must be completed and confirmed by the user before moving on to the next step.
 
 > [!NOTE]
-> **2 luồng sử dụng riêng biệt:**
-> - **Luồng Codex skill:** Thực hiện theo hướng dẫn tổng quát bên dưới. Không cần đọc file `prompt.txt`.
-> - **Luồng Copy-Paste:** QA team copy tuần tự từ `plans/manual/01_context_and_roleplay/prompt.txt` đến `plans/manual/06_template_mapping/prompt.txt` vào chat AI, từng bước một.
+> **2 separate usage threads:**
+> - **Codex skill thread:** Follow the general instructions below. There is no need to read `prompt.txt`.
+> - **Copy-Paste Stream:** QA team copies sequentially from `plans/manual/01_context_and_roleplay/prompt.txt` to `plans/manual/06_template_mapping/prompt.txt` into AI chat, step by step.
 
-### Bước 1: Context & Role-play (Khởi tạo ngữ cảnh)
+### Step 1: Context & Role-play (Initialize context)
 
-**Mục đích:** Thiết lập vai trò Senior QA Engineer và nạp bối cảnh dự án.
+**Purpose:** Set up the Senior QA Engineer role and load the project context.
 
-**Agent phải:**
-1. Yêu cầu user cung cấp:
-   - Tên dự án / tính năng
-   - Mô tả hệ thống hiện tại
-   - Mục tiêu kiểm thử MVP
-   - Tài liệu yêu cầu (Requirements, User Stories, Figma link, PDF...)
-2. Đọc kỹ tài liệu và xác nhận đã hiểu bối cảnh
-3. Tóm tắt scope kiểm thử
-4. **Chờ user xác nhận** trước khi sang Bước 2
+**Agent must:**
+1. Require user to provide:
+   - Project/feature name
+   - Current system description
+   - MVP testing goals
+   - Requirement documents (Requirements, User Stories, Figma link, PDF...)
+2. Read the document carefully and confirm you understand the context
+3. Summary of testing scope
+4. **Wait for user confirmation** before going to Step 2
 
-**Output:** Xác nhận hiểu bối cảnh + tóm tắt scope kiểm thử.
+**Output:** Confirm understanding of context + summary of testing scope.
 
 ---
 
-### Bước 2: Analysis & QnA (Phân tích yêu cầu)
+### Step 2: Analysis & QnA (Requirements analysis)
 
-**Mục đích:** Phân tích tài liệu để phát hiện điểm mờ, thiếu sót, mâu thuẫn.
+**Purpose:** Analyze documents to detect blurriness, omissions, and contradictions.
 
-**Agent phải:**
-1. Xác định các luồng:
-   - Happy Path (luồng chính)
-   - Alternate Paths (luồng rẽ nhánh)
-   - Exception Paths (luồng ngoại lệ)
-2. Phát hiện Ambiguities:
-   - Yêu cầu thiếu sót (không quy định độ dài textbox, timeout, hành vi mất kết nối...)
-   - Yêu cầu mâu thuẫn
-   - Yêu cầu chưa rõ ràng
-3. Đặt câu hỏi Q&A có đánh số thứ tự (Q1, Q2...) cho user/PO/BA giải đáp, mỗi câu kèm ngữ cảnh và assumption nếu không được trả lời
-4. **DỪNG LẠI — Chờ user trả lời** các câu hỏi trước khi tiếp tục
+**Agent must:**
+1. Identify flows:
+   - Happy Path (main thread)
+   - Alternate Paths (branch thread)
+   - Exception Paths (exceptional thread)
+2. Detect Ambiguities:
+   - Missing requirements (not specifying textbox length, timeout, loss of connection behavior...)
+   - Conflicting requirements
+   - Unclear requirements
+3. Ask Q&A questions with sequential numbers (Q1, Q2...) for the user/PO/BA to answer, each question with context and assumption if not answered
+4. **STOP — Wait for user to answer** questions before continuing
 
-**Output:** Danh sách luồng + Ambiguities + Câu hỏi Q&A.
+**Output:** Stream list + Ambiguities + Q&A.
 
 > [!IMPORTANT]
-> **Đây là điểm nghẽn quan trọng nhất.** Nếu agent bỏ qua bước này và tự đoán logic, test cases sẽ sai nghiêm trọng. Agent PHẢI dừng lại và đợi user phản hồi.
+> **This is the most important bottleneck.** If the agent skips this step and guesses the logic, the test cases will be seriously wrong. The agent MUST stop and wait for the user to respond.
 
 ---
 
-### Bước 3: Decomposition (Phân rã hệ thống)
+### Step 3: Decomposition
 
-**Mục đích:** Chia tính năng phức tạp thành các Module / Sub-module nhỏ, dễ quản lý.
+**Purpose:** Divide complex features into small, easy-to-manage Modules / Sub-modules.
 
-**Agent phải:**
-1. Phân rã theo 1 trong 2 cách:
-   - **Theo UI:** Header, Data Table, Form popup, Sidebar...
-   - **Theo luồng:** Flow tạo mới, Flow chỉnh sửa, Flow xóa...
-2. Mô tả ngắn gọn chức năng từng Module
-3. Chỉ ra Dependencies giữa các Module
+**Agent must:**
+1. Decompose in 1 of 2 ways:
+   - **According to UI:** Header, Data Table, Form popup, Sidebar...
+   - **By flow:** Create new flow, Edit flow, Delete flow...
+2. Briefly describe the function of each Module
+3. Indicate Dependencies between Modules
 
-**Output:** Danh sách Modules/Sub-modules + Dependencies.
+**Output:** List of Modules/Sub-modules + Dependencies.
 
 ---
 
-### Bước 4: Traceability (Đảm bảo độ bao phủ)
+### Step 4: Traceability (Ensure coverage)
 
-**Mục đích:** Thiết lập ma trận truy vết để đảm bảo 100% requirements được phủ test scenarios.
+**Purpose:** Set up a traceability matrix to ensure 100% of requirements are covered in test scenarios.
 
-**Agent phải:**
-1. Map mỗi Module/Rule với mã Yêu cầu (REQ-01, REQ-02...)
-2. Cross-check xem có yêu cầu nào bị thiếu trong danh sách phân rã (Gap Analysis)
-3. Liệt kê High-Level Test Scenarios cho từng Module, tập trung:
-   - Security / phân quyền
+**Agent must be:**
+1. Map each Module/Rule with Requirement code (REQ-01, REQ-02...)
+2. Cross-check if there are any missing requirements in the breakdown list (Gap Analysis)
+3. List High-Level Test Scenarios for each Module, focus:
+   - Security / decentralization
    - UI Validation
    - Business Logic
    - Data Integrity
    - Error Handling
-4. **Chờ user review** danh sách scenarios trước khi sinh test case chi tiết
+4. **Waiting for user review** list of scenarios before generating detailed test cases
 
 **Output:** Traceability Matrix + High-Level Test Scenarios.
 
 > [!WARNING]
-> **Human Checkpoint:** User cần review danh sách scenarios để bổ sung các trường hợp đặc thù mà AI có thể bỏ sót. Đây là bước đánh giá rủi ro do con người thực hiện.
+> **Human Checkpoint:** User needs to review the list of scenarios to add special cases that AI may miss. This is the human risk assessment step.
 
 ---
 
-### Bước 5: RBT & TC Generation (Sinh Test Case chi tiết)
+### Step 5: RBT & TC Generation (Generate detailed Test Cases)
 
-**Mục đích:** Sinh test cases chi tiết theo chiến lược Risk-Based Testing.
+**Purpose:** Generate detailed test cases according to the Risk-Based Testing strategy.
 
-**Agent phải:**
-1. Đánh giá Risk Level cho mỗi Module:
-   - **High Risk:** Test kỹ, nhiều cases (nghiệp vụ quan trọng, liên quan tiền, bảo mật)
-   - **Medium Risk:** Test vừa phải
-   - **Low Risk:** Test cơ bản, happy path
-2. Sinh test case với đầy đủ fields:
+**Agent must:**
+1. Assess Risk Level for each Module:
+   - **High Risk:** Test thoroughly, many cases (important operations, money related, security)
+   - **Medium Risk:** Moderate test
+   - **Low Risk:** Basic test, happy path
+2. Generate test cases with full fields:
    - Module / Sub-module
    - Test Case Title
    - Pre-conditions
-   - Test Steps (đánh số)
-   - Expected Results (đánh số tương ứng)
-   - Test Data (**phải cụ thể**, không dùng placeholder chung chung)
+   - Test Steps (numbered)
+   - Expected Results (numbered accordingly)
+   - Test Data (**must be specific**, do not use generic placeholders)
    - Priority
-3. Bao phủ đa dạng:
+3. Diverse coverage:
    - Happy Path
-   - Negative Path (giá trị biên, vượt ký tự)
-   - Edge Cases (timeout, mất kết nối...)
-4. **Validation chuyên biệt từng trường (Field-Level Validation):**
-   - Liệt kê **tất cả input fields** trên form/UI đang test
-   - Sinh validation TCs **riêng cho TỪNG trường** theo đặc tính riêng
-   - Tham chiếu **Bảng Field-Level Validation** ở phần Mode QUICK để chọn validation phù hợp
-   - **KHÔNG** gộp validation nhiều trường vào 1 TC
-5. Áp dụng **kỹ thuật thiết kế test case** phù hợp:
-   - **Equivalence Partitioning:** Chia input thành nhóm tương đương, test đại diện mỗi nhóm
-   - **Boundary Value Analysis (BVA):** Test giá trị tại ranh giới (min, min+1, max-1, max)
-   - **Decision Table:** Liệt kê tổ hợp điều kiện → kết quả (cho logic nhiều điều kiện)
-   - **State Transition:** Test chuyển đổi trạng thái hợp lệ + không hợp lệ (cho workflow)
-6. Nếu scenarios quá nhiều → sinh từng Module một, hỏi user để tiếp tục
+   - Negative Path (boundary value, exceeding characters)
+   - Edge Cases (timeout, lost connection...)
+4. **Validation specific to each field (Field-Level Validation):**
+   - List **all input fields** on the form/UI under test
+   - Generate validation TCs **separately for each field** according to its own characteristics
+   - Reference **Field-Level Validation table** in the Mode QUICK section to select the appropriate validation
+   - **DO NOT** combines validation of multiple fields into 1 TC
+5. Apply **test case design technique** appropriately:
+   - **Equivalence Partitioning:** Divide input into equivalent groups, test representative of each group
+   - **Boundary Value Analysis (BVA):** Test value at boundary (min, min+1, max-1, max)
+   - **Decision Table:** List condition → result combination (for multi-condition logic)
+   - **State Transition:** State transition test valid + invalid state (for workflow)
+6. If the scenarios are too many → generate each Module one by one, ask the user to continue
 
-**Output:** Danh sách Test Cases chi tiết có Risk Level.
+**Output:** List of detailed Test Cases with Risk Level.
 
 ---
 
-### Bước 6: Template Mapping (Chuẩn hóa Format & Metadata)
+### Step 6: Template Mapping (Standardize Format & Metadata)
 
-**Mục đích:** Đóng gói test cases thành bảng Markdown chuẩn đầy đủ metadata cho Automation, sẵn sàng copy sang Excel/Jira hoặc sync vào Google Sheets.
+**Purpose:** Pack test cases into standard Markdown tables with full metadata for Automation, ready to copy to Excel/Jira or sync to Google Sheets.
 
-**Agent phải:**
-1. Chuẩn hóa toàn bộ test cases vào bảng Markdown:
+**Agent must:**
+1. Standardize all test cases into Markdown table:
 
 ```markdown
 | TC ID | Module | Risk Level | Test Title | Pre-Condition | Test Steps | Expected Result | Priority | Test Data | Automatable | Auto Type | Tags |
 ```
 
-2. Quy tắc bảng:
-   - TC ID theo format thống nhất (ví dụ: `CRM_CUST_TC_001`)
-   - Test Steps và Expected Result đánh số, dùng `<br>` xuống dòng trong cell
-   - Gắn đầy đủ metadata `Automatable` (`Yes`/`No`/`Partial`), `Auto Type` (`UI`/`API`/`Unit`/`N/A`), và `@Tags` (`@Smoke`, `@Regression`, `@CriticalPath`...)
-   - **TUYỆT ĐỐI không được bỏ sót** bất kỳ test case nào đã sinh ở Bước 5
-   - Nếu quá dài → chia thành Part 1, Part 2... và hỏi user để tiếp tục
-3. **Chạy Self-Quality Gate:** Kiểm định lại 5 tiêu chí chất lượng trước khi xuất Artifact (`test_cases_<module>.md`).
+2. Table rules:
+   - TC ID in uniform format (for example: `CRM_CUST_TC_001`)
+   - Test Steps and Expected Result numbering, using `<br>` newline in cell
+   - Append full metadata `Automatable` (`Yes`/`No`/`Partial`), `Auto Type` (`UI`/`API`/`Unit`/`N/A`), and `@Tags` (`@Smoke`, `@Regression`, `@CriticalPath`...)
+   - **ABSOLUTELY do not omit** any test cases generated in Step 5
+   - If too long → divide into Part 1, Part 2... and ask the user to continue
+3. **Run Self-Quality Gate:** Verify 5 quality criteria before exporting Artifact (`test_cases_<module>.md`).
 
-**Output:** Bảng Test Cases Markdown hoàn chỉnh kèm Metadata Automation.
+**Output:** Complete Markdown Test Cases table with Metadata Automation.
 
 ---
 
-## Anti-Patterns (NGHIÊM CẤM — áp dụng cho cả 2 modes)
+## Anti-Patterns (STRICTLY PROHIBITED — applies to both modes)
 
-- ❌ Gộp nhiều bước chạy 1 lần trong FULL RBT (PHẢI tuần tự)
-- ❌ Tự đoán business logic khi chưa hỏi user (Bước 2 - FULL RBT)
-- ❌ Bỏ qua bước phân tích Ambiguity (FULL RBT)
-- ❌ Sinh test data chung chung / placeholder
-- ❌ Rút gọn hoặc bỏ sót test case khi mapping sang bảng
-- ❌ Sinh tất cả test cases 1 lần cho hệ thống lớn (phải chia module)
-- ❌ Chỉ có Happy Path, thiếu Negative/Boundary cases (QUICK)
-- ❌ Test Steps mơ hồ, không ghi rõ dữ liệu nhập
-- ❌ Gộp validation nhiều trường vào 1 test case → mỗi trường phải có TC validation riêng
-- ❌ Dùng chung 1 bộ validation cho tất cả fields (Email ≠ Phone ≠ Date ≠ Text)
-- ❌ Bỏ qua security validation (XSS, SQL injection) cho text/textarea fields
-- ❌ Không liệt kê danh sách fields trước khi sinh validation TCs
+- ❌ Combine multiple steps to run at once in FULL RBT (MUST be sequential)
+- ❌ Self-guess business logic without asking the user (Step 2 - FULL RBT)
+- ❌ Skip the Ambiguity analysis step (FULL RBT)
+- ❌ Generate generic test data / placeholder
+- ❌ Shorten or omit test cases when mapping to table
+- ❌ Generate all test cases at once for a large system (must be divided into modules)
+- ❌ Only has Happy Path, lacks Negative/Boundary cases (QUICK)
+- ❌ Test Steps are vague, do not specify input data
+- ❌ Incorporate validation of many fields into 1 test case → each field must have its own validation TC
+- ❌ Use the same validation set for all fields (Email ≠ Phone ≠ Date ≠ Text)
+- ❌ Ignore security validation (XSS, SQL injection) for text/textarea fields
+- ❌ Do not list fields before generating validation TCs
 
 ---
 
 ## Prompt Templates
 
-Các prompt template mẫu cho quy trình FULL RBT nằm tại:
+Template prompts The sample for the FULL RBT process is located at:
 
 ```
 plans/manual/
@@ -381,9 +381,9 @@ plans/manual/
 └── 06_template_mapping/prompt.txt
 ```
 
-Agent cần đọc prompt template tương ứng **trước khi** thực hiện mỗi bước (FULL RBT mode).
+The agent needs to read the corresponding prompt template **before** executes each step (FULL RBT mode).
 
-Mode QUICK không yêu cầu đọc prompt templates — agent áp dụng trực tiếp các kỹ thuật EP/BVA/Decision Table.
+QUICK Mode does not require reading prompt templates — the agent applies EP/BVA/Decision Table techniques directly.
 
 ---
 
@@ -391,19 +391,19 @@ Mode QUICK không yêu cầu đọc prompt templates — agent áp dụng trực
 
 ### Mode QUICK
 
-| Output | Mô tả |
+| Output | Description |
 |--------|--------|
-| Bảng TC Markdown | Test Cases đầy đủ, sẵn sàng copy sang Excel/Jira |
+| TC Markdown table | Full Test Cases, ready to copy to Excel/Jira |
 
 ### Mode FULL RBT
 
-| Bước | Output |
+| Step | Output |
 |------|--------|
-| 1 | Xác nhận bối cảnh |
-| 2 | Luồng + Ambiguities + Câu hỏi Q&A |
+| 1 | Confirm context |
+| 2 | Stream + Ambiguities + Q&A |
 | 3 | Module Decomposition + Dependencies |
 | 4 | Traceability Matrix + High-Level Scenarios |
-| 5 | Test Cases chi tiết (Risk Level + Test Data) |
-| 6 | Bảng Markdown chuẩn (Jira/Excel ready) |
+| 5 | Detailed Test Cases (Risk Level + Test Data) |
+| 6 | Standard Markdown table (Jira/Excel ready) |
 
-Tất cả output phải bằng **Tiếng Việt**, format **Markdown**, sử dụng **Artifact** nếu nội dung dài.
+All output must be in **English**, format **Markdown**, use **Artifact** if the content is long.
