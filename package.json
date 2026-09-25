@@ -1,0 +1,37 @@
+{
+  "name": "kysana-dashboard-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright and TypeScript UI automation for Kysana with Allure reports",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:public": "playwright test --project=chromium",
+    "test:auth": "playwright test --project=authenticated",
+    "test:dashboard": "playwright test src/tests/dashboard/dashboard.spec.ts --project=authenticated",
+    "test:dashboard:controlled": "playwright test src/tests/dashboard/controlled-dashboard.spec.ts --project=authenticated",
+    "test:dashboard:mutations": "playwright test src/tests/dashboard/notification-mutations.spec.ts --project=authenticated",
+    "test:patients": "playwright test src/tests/patients/patients-live.spec.ts --project=authenticated",
+    "test:patients:controlled": "playwright test src/tests/patients/patients-controlled.spec.ts --project=authenticated",
+    "test:patients:mutations": "playwright test src/tests/patients/patients-mutations.spec.ts --project=authenticated",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:list": "playwright test --list",
+    "typecheck": "tsc --noEmit",
+    "browsers:install": "playwright install chromium",
+    "report:html": "playwright show-report reports/playwright",
+    "allure:generate": "allure generate reports/allure-results --clean -o reports/allure-report",
+    "allure:single": "allure generate reports/allure-results --single-file --clean -o reports/allure-single",
+    "allure:open": "allure open reports/allure-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0",
+    "allure-commandline": "2.46.1",
+    "allure-playwright": "3.12.2",
+    "dotenv": "18.0.3",
+    "typescript": "5.9.3"
+  }
+}

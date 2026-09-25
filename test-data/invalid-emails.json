@@ -1,0 +1,4 @@
+[
+  { "name": "missing at sign", "email": "auto-invalid-email" },
+  { "name": "missing domain", "email": "auto-invalid@" }
+]

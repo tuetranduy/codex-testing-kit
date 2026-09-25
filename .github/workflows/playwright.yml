@@ -1,0 +1,58 @@
+name: Playwright smoke tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      authenticated:
+        description: Run authenticated smoke test using repository secrets
+        type: boolean
+        default: false
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      BASE_URL: ${{ vars.BASE_URL || 'https://dashboard.kysana.health' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      - name: Run selected suite
+        env:
+          RUN_AUTHENTICATED: ${{ github.event_name == 'workflow_dispatch' && inputs.authenticated }}
+          KYSANA_EMAIL: ${{ secrets.KYSANA_EMAIL }}
+          KYSANA_PASSWORD: ${{ secrets.KYSANA_PASSWORD }}
+        run: |
+          if [ "$RUN_AUTHENTICATED" = "true" ]; then
+            npm run test:smoke
+          else
+            npm run test:public
+          fi
+      - name: Generate Allure report
+        if: ${{ !cancelled() }}
+        run: npm run allure:generate
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-and-allure-reports
+          path: |
+            reports/
+            test-results/
+          retention-days: 7

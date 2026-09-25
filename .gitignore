@@ -149,3 +149,10 @@ requirements/
 testcases/
 /working-dir
 /test-results
+
+# Local browser authentication and generated reports
+playwright/.auth/
+allure-results/
+allure-report/
+playwright-report/
+.DS_Store

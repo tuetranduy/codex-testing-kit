@@ -1,0 +1,94 @@
+# Framework Setup Progress
+
+- [x] Confirm requested stack: Playwright, TypeScript, Allure, Kysana dashboard.
+- [x] Inspect repository rules and public application DOM.
+- [x] Scaffold configuration, page objects, fixtures, and test data.
+- [x] Implement six public smoke tests and one authenticated dashboard test.
+- [x] Add CI workflow and setup documentation.
+- [x] Type-check, run twice in headed Chromium, and generate reports.
+
+Supplied test account verified against the live dashboard DOM. Final verification: 14 passed, 0 failed, 0 skipped (seven cases × two executions), 55 seconds in headed Chromium. Allure generated and password absence checked in report files and the Playwright HTML archive. Synthetic credential-redaction checks passed.
+
+Initial authentication timeout resolved by waiting for page load before interaction. Patient workflows remain outside the implemented smoke scope. Existing root README deletion preserved; setup guide is in docs/README.md. Local HTML execution summary: working-dir/KYSANA_FRAMEWORK_report.html.
+
+# Automation Generation Progress
+
+- [x] Step 1: Analyze `manual-tests/test_cases_dashboard.md` and map all 36 dashboard cases.
+- [x] Step 2: Survey the authenticated UI at 1920×1080 and verify live locators and routes.
+- [x] Step 3: Extend the Page Object Model with Dashboard, Progress, and Meal Plan pages.
+- [x] Step 4: Separate Dataset A, B, and C expectations into `src/test-data/dashboard.data.ts`.
+- [x] Step 5: Implement live, controlled-fixture, and opt-in mutation test scripts.
+- [x] Step 6: Run the live suite and self-heal locator/assertion failures; confirm stability twice.
+
+## Test case implementation status
+
+| Test cases | Status | Execution | Notes |
+|---|---|---|---|
+| DASH_SHELL_TC_001–003 | ✅ PASS | 3/3 live | Dataset A |
+| DASH_SHARE_TC_001–002 | ✅ PASS | 2/2 live | Clipboard content verified |
+| DASH_SUMMARY_TC_001–004 | ✅ PASS | 4/4 live | Week, month, year, state retention |
+| DASH_TABLE_TC_001–003 | ✅ PASS | 3/3 live | Header, rows, loaded state, boundary values |
+| DASH_PAGE_TC_001, DASH_PAGE_TC_003 | ✅ PASS | 2/2 live | Rows per page and one-page controls |
+| DASH_EXPORT_TC_001 | ✅ PASS | 1/1 live | CSV header, filename, and rows |
+| DASH_ACTION_TC_001–003 | ✅ PASS | 3/3 live | Detail, Progress, Meal Plan |
+| DASH_NOTIFY_TC_001–002 | ✅ PASS | 2/2 live | Drawer and unread filter |
+| DASH_PROFILE_TC_001–003 | ✅ PASS | 3/3 live | Menu, localization, sign-out |
+| DASH_SORT_TC_001–006 | ⏭ SKIP by default | 0/6 | Requires `DASHBOARD_DATASET=B` |
+| DASH_PAGE_TC_002 | ⏭ SKIP by default | 0/1 | Requires `DASHBOARD_DATASET=C` |
+| DASH_EXPORT_TC_002 | ⏭ SKIP by default | 0/1 | Requires `DASHBOARD_DATASET=B` |
+| DASH_STATE_TC_001–002 | ⏭ SKIP by default | 0/2 | Requires `DASHBOARD_DATASET=D` or `E` |
+| DASH_NOTIFY_TC_003–005 | ⏭ SKIP by default | 0/3 | Requires isolated fixture plus `ALLOW_DASHBOARD_MUTATIONS=true` |
+
+## Result
+
+- Live Dataset A: **23 passed, 0 failed**.
+- Stability run: **46 passed, 0 failed** with `--repeat-each=2 --retries=0`.
+- Controlled/opt-in cases: **13 skipped by default** because the required QA fixtures are not available in the live account.
+
+## Files created or updated
+
+- `src/pages/dashboard.page.ts`
+- `src/pages/progress.page.ts`
+- `src/pages/meal-plan.page.ts`
+- `src/fixtures/auth.fixture.ts`
+- `src/test-data/dashboard.data.ts`
+- `src/tests/dashboard/dashboard.spec.ts`
+- `src/tests/dashboard/controlled-dashboard.spec.ts`
+- `src/tests/dashboard/notification-mutations.spec.ts`
+- `package.json`, `docs/README.md`, and `docs/validation.md`
+
+# Patients Automation Generation Progress
+
+- [x] Step 1: Read the manual Patients cases and keep the scope functional; exclude NFR/security.
+- [x] Step 2: Explore the live Patients list, form, detail panel, and navigation at 1920×1080.
+- [x] Step 3: Implement Patients, Patient Form, and Patient Detail page objects and auth fixtures.
+- [x] Step 4: Separate live baseline, controlled datasets, and isolated mutation workflows.
+- [x] Step 5: Implement 115 of 117 manual cases; defer TC093–094 because no selectable food suggestion was exposed in the live form.
+- [x] Step 6: Run the live functional suite, repair automation issues, repeat for stability, and record product failures.
+
+## Patients case execution status
+
+| Coverage | Status | Execution | Notes |
+|---|---|---:|---|
+| Live read-only and safe UI cases | ✅ PASS | 53/53 | Excludes the three verified application defects below |
+| KY_PAT_TC_011 | ❌ DEFECT | 0/1 | Clicking Full Name twice does not reverse the sort order |
+| KY_PAT_TC_028 | ❌ DEFECT | 0/1 | PDF is rendered as a profile image instead of rejected |
+| KY_PAT_TC_030 | ❌ DEFECT | 0/1 | Empty PNG is rendered as an image instead of rejected |
+| KY_PAT_TC_029 | ✅ PASS | 1/1 | Oversized image is rejected by the observed live UI |
+| KY_PAT_TC_012 | ⏭ GATED | 0/1 | Requires the controlled three-patient sorting fixture (Dataset B) |
+| KY_PAT_TC_014 | ⏭ GATED | 0/1 | Requires the controlled 21-patient pagination fixture (Dataset C) |
+| Create/edit/note/remove workflows | ⏭ GATED | Not run | Requires explicit isolated QA account opt-in |
+| KY_PAT_TC_093–094 | ⏭ NOT AUTOMATED | — | No selectable result appeared in live food search; avoid guessing a locator |
+
+Stability check for the 53 passing live cases: 105/106 passed across two repetitions. The single failure was a transient `net::ERR_ABORTED` while navigating to login; the isolated case rerun passed 2/2. No writes were made to the live patient dataset.
+
+## Patients files created or updated
+
+- `src/pages/patients.page.ts`
+- `src/pages/patient-form.page.ts`
+- `src/pages/patient-detail.page.ts`
+- `src/test-data/patients.data.ts`
+- `src/tests/patients/patients-live.spec.ts`
+- `src/tests/patients/patients-controlled.spec.ts`
+- `src/tests/patients/patients-mutations.spec.ts`
+- `src/fixtures/auth.fixture.ts`, `playwright.config.ts`, `package.json`, `docs/README.md`, and `docs/validation.md`

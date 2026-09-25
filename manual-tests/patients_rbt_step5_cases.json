@@ -1,0 +1,2344 @@
+[
+  {
+    "id": "KY_PAT_TC_001",
+    "module": "Patient List",
+    "risk": "High",
+    "title": "Show patient rows and columns",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Load the Patients list.",
+      "Inspect the table and footer."
+    ],
+    "expected": [
+      "The Patients list opens.",
+      "Name, Gender, Diet Style, Email, Carbohydrates, Protein, Fat, Cal, User Status and Action columns appear; each fixture patient has one row and the count matches the rows."
+    ],
+    "priority": "High",
+    "data": "Fixture rows: Max Mustermann, Sophie, tue; expected count 3",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Smoke @DataIntegrity @REQ-01 @SC-01"
+  },
+  {
+    "id": "KY_PAT_TC_002",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Show no-match empty state",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Enter zzz-no-patient-20260925 in Search by uid, name.",
+      "Inspect the rows and count."
+    ],
+    "expected": [
+      "The search value appears in the field.",
+      "No patient row is shown and the result count is zero."
+    ],
+    "priority": "Medium",
+    "data": "Search zzz-no-patient-20260925",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Search @REQ-01 @SC-02"
+  },
+  {
+    "id": "KY_PAT_TC_003",
+    "module": "Patient List",
+    "risk": "High",
+    "title": "Find full name",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Enter Sophie in Search by uid, name.",
+      "Inspect the result rows."
+    ],
+    "expected": [
+      "The search field contains the entered value.",
+      "Only Sophie is listed"
+    ],
+    "priority": "High",
+    "data": "Search Sophie",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Search @REQ-02 @SC-03"
+  },
+  {
+    "id": "KY_PAT_TC_004",
+    "module": "Patient List",
+    "risk": "High",
+    "title": "Find partial name without case sensitivity",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Enter sOpH in Search by uid, name.",
+      "Inspect the result rows."
+    ],
+    "expected": [
+      "The search field contains the entered value.",
+      "Only Sophie is listed"
+    ],
+    "priority": "High",
+    "data": "Search sOpH",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Search @REQ-02 @SC-03"
+  },
+  {
+    "id": "KY_PAT_TC_005",
+    "module": "Patient List",
+    "risk": "High",
+    "title": "Find UID",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Enter K00002 in Search by uid, name.",
+      "Inspect the result rows."
+    ],
+    "expected": [
+      "The search field contains the entered value.",
+      "Only the patient with UID #K00002 is listed"
+    ],
+    "priority": "High",
+    "data": "Search K00002",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Search @REQ-02 @SC-04"
+  },
+  {
+    "id": "KY_PAT_TC_006",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Clear search and restore rows",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Search for Sophie.",
+      "Clear the search field."
+    ],
+    "expected": [
+      "Only Sophie is listed.",
+      "All three baseline patients return and the count is 3."
+    ],
+    "priority": "Medium",
+    "data": "Search Sophie; clear to empty",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Search @REQ-02 @SC-05"
+  },
+  {
+    "id": "KY_PAT_TC_007",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Diet Style Vegan filter",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Open Diet Style and select Vegan.",
+      "Inspect rows and count."
+    ],
+    "expected": [
+      "Diet Style shows one selection.",
+      "Only Sophie is listed; count is 1."
+    ],
+    "priority": "High",
+    "data": "Diet Style Vegan; baseline Sophie",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Filter @REQ-03 @SC-06"
+  },
+  {
+    "id": "KY_PAT_TC_008",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Clear Diet Style filter",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Select Vegan in Diet Style.",
+      "Click Clear filter in the Diet Style menu."
+    ],
+    "expected": [
+      "Only Sophie is listed.",
+      "All three baseline patients return; the Diet Style selection count clears."
+    ],
+    "priority": "Medium",
+    "data": "Diet Style Vegan then Clear filter",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Filter @REQ-03 @SC-06"
+  },
+  {
+    "id": "KY_PAT_TC_009",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Gender Female filter",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Open Gender and select Female.",
+      "Inspect rows and count."
+    ],
+    "expected": [
+      "Gender shows one selection.",
+      "Only Sophie is listed; count is 1."
+    ],
+    "priority": "High",
+    "data": "Gender Female; baseline Sophie",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Filter @REQ-03 @SC-07"
+  },
+  {
+    "id": "KY_PAT_TC_010",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Combine search and filters",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Select Diet Style Vegan and Gender Female.",
+      "Search for Sophie; then clear Gender only."
+    ],
+    "expected": [
+      "Only Sophie is listed under the combined conditions.",
+      "Sophie remains listed, while the Vegan selection and search text remain active."
+    ],
+    "priority": "Medium",
+    "data": "Vegan; Female; search Sophie",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Filter @DecisionTable @REQ-03 @SC-08"
+  },
+  {
+    "id": "KY_PAT_TC_011",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Sort Full Name both directions",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Click Full Name once.",
+      "Click Full Name again."
+    ],
+    "expected": [
+      "The names are in ascending order: Max Mustermann, Sophie, tue.",
+      "The names are in descending order: tue, Sophie, Max Mustermann."
+    ],
+    "priority": "Medium",
+    "data": "Baseline names Max Mustermann, Sophie, tue",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Sorting @REQ-04 @SC-09"
+  },
+  {
+    "id": "KY_PAT_TC_012",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Sort numeric nutrient columns by value",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Click Carbohydrates, then Protein, Fat, and Cal in turn.",
+      "For each column, click again."
+    ],
+    "expected": [
+      "Each column orders rows by its numeric amount, keeping the correct patient and unit together.",
+      "Each second click reverses that column’s order."
+    ],
+    "priority": "Medium",
+    "data": "Controlled fixture values 0g, 20g, 135g, 168g, 2160kcal",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Sorting @REQ-04 @SC-09"
+  },
+  {
+    "id": "KY_PAT_TC_013",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Rows per page options",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Open the footer page-size combobox.",
+      "Select 20, then 50, then 10."
+    ],
+    "expected": [
+      "Only 10, 20, and 50 are available.",
+      "The selected page size is displayed and the row count never exceeds it."
+    ],
+    "priority": "Medium",
+    "data": "Options 10, 20, 50",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Pagination @Boundary @REQ-04 @SC-10"
+  },
+  {
+    "id": "KY_PAT_TC_014",
+    "module": "Patient List",
+    "risk": "Medium",
+    "title": "Navigate three pages",
+    "pre": "Authenticated nutritionist; controlled fixture contains Patient 001 through Patient 021; page size 10.",
+    "steps": [
+      "Open Patients and inspect page 1.",
+      "Go to page 2 and then page 3.",
+      "Go back to page 2."
+    ],
+    "expected": [
+      "Page 1 shows Patient 001 through Patient 010.",
+      "Page 2 shows Patient 011 through Patient 020; page 3 shows Patient 021 and next is disabled.",
+      "Page 2 again shows Patient 011 through Patient 020."
+    ],
+    "priority": "Medium",
+    "data": "21 fixture patients; page size 10",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Pagination @Boundary @REQ-04 @SC-10"
+  },
+  {
+    "id": "KY_PAT_TC_015",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "User ID is generated",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Inspect User ID before save.",
+      "Create QA Patient with qa.patient.20260925.001@example.test and open its detail."
+    ],
+    "expected": [
+      "User ID shows Auto-generated and cannot be edited.",
+      "The new patient has a nonempty generated UID."
+    ],
+    "priority": "High",
+    "data": "Name QA Patient; email qa.patient.20260925.001@example.test",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Smoke @DataIntegrity @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_016",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "Accept a normal Name",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Replace Name with QA Patient 001.",
+      "Save User and open the new patient."
+    ],
+    "expected": [
+      "Name shows QA Patient 001.",
+      "One patient is created and displays QA Patient 001."
+    ],
+    "priority": "High",
+    "data": "Name QA Patient 001",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Name @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_017",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "Reject blank Name",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Clear Name.",
+      "Click Save User."
+    ],
+    "expected": [
+      "Name is empty.",
+      "The form stays open and shows Name is required; no patient is created."
+    ],
+    "priority": "High",
+    "data": "Name empty; email qa.patient.20260925.001@example.test",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Name @Validation @REQ-09 @SC-20"
+  },
+  {
+    "id": "KY_PAT_TC_018",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "Reject whitespace-only Name",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Replace Name with three spaces.",
+      "Click Save User."
+    ],
+    "expected": [
+      "Name contains only spaces.",
+      "Creation is blocked as missing or invalid Name; no patient is created."
+    ],
+    "priority": "High",
+    "data": "Name three spaces",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Name @Validation @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_019",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Save Vietnamese Name",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Replace Name with Nguyễn Thị Ánh.",
+      "Save User and open the created patient."
+    ],
+    "expected": [
+      "The entered accented name remains visible.",
+      "The same accented name appears in the list and detail without altered characters."
+    ],
+    "priority": "Medium",
+    "data": "Name Nguyễn Thị Ánh",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Name @DataIntegrity @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_020",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "Accept valid Email",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Replace Email with qa.patient.20260925.002@example.test.",
+      "Save User."
+    ],
+    "expected": [
+      "The address is shown in Email.",
+      "One patient is created with the same address."
+    ],
+    "priority": "High",
+    "data": "Email qa.patient.20260925.002@example.test",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Email @REQ-09 @SC-21"
+  },
+  {
+    "id": "KY_PAT_TC_021",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "Reject blank Email",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Clear Email.",
+      "Click Save User."
+    ],
+    "expected": [
+      "Email is empty.",
+      "The form stays open and shows Email is required; no patient is created."
+    ],
+    "priority": "High",
+    "data": "Email empty; Name QA Patient",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Email @Validation @REQ-09 @SC-20"
+  },
+  {
+    "id": "KY_PAT_TC_022",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "Reject Email without at sign",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Replace Email with qapatient.example.test.",
+      "Click Save User."
+    ],
+    "expected": [
+      "The malformed address is shown in Email.",
+      "Creation is blocked with email-format feedback; no patient is created."
+    ],
+    "priority": "High",
+    "data": "Email qapatient.example.test",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Email @Validation @REQ-09 @SC-21"
+  },
+  {
+    "id": "KY_PAT_TC_023",
+    "module": "New Patient",
+    "risk": "High",
+    "title": "Reject Email without domain",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Replace Email with qapatient@.",
+      "Click Save User."
+    ],
+    "expected": [
+      "The malformed address is shown in Email.",
+      "Creation is blocked with email-format feedback; no patient is created."
+    ],
+    "priority": "High",
+    "data": "Email qapatient@",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Email @Validation @REQ-09 @SC-21"
+  },
+  {
+    "id": "KY_PAT_TC_024",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Select one Gender option",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Select Male, then Female.",
+      "Inspect the selected radio option."
+    ],
+    "expected": [
+      "Male is selected.",
+      "Only Female is selected; Male is cleared."
+    ],
+    "priority": "Medium",
+    "data": "Gender Male then Female",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Gender @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_025",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Leave optional Gender unselected",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Leave both Gender radios unselected.",
+      "Save User and open the created patient."
+    ],
+    "expected": [
+      "Neither radio is selected.",
+      "Creation succeeds and the patient shows Unknown gender."
+    ],
+    "priority": "Medium",
+    "data": "Gender unselected",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Gender @Boundary @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_026",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Upload JPEG avatar",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Choose qa-avatar-640x640.jpg for the profile image.",
+      "Inspect the image area."
+    ],
+    "expected": [
+      "The file chooser accepts the selected file.",
+      "The JPEG preview appears"
+    ],
+    "priority": "Medium",
+    "data": "qa-avatar-640x640.jpg; 640x640 pixels; 120 KB",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Photo @REQ-05 @SC-12"
+  },
+  {
+    "id": "KY_PAT_TC_027",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Upload PNG avatar",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Choose qa-avatar-640x640.png for the profile image.",
+      "Inspect the image area."
+    ],
+    "expected": [
+      "The file chooser accepts the selected file.",
+      "The PNG preview appears"
+    ],
+    "priority": "Medium",
+    "data": "qa-avatar-640x640.png; 640x640 pixels; 120 KB",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Photo @REQ-05 @SC-12"
+  },
+  {
+    "id": "KY_PAT_TC_028",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Reject PDF avatar",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Choose qa-avatar.pdf for the profile image.",
+      "Inspect the image area and validation."
+    ],
+    "expected": [
+      "The selected file is processed by the upload control.",
+      "The file is rejected or a clear validation is shown; no invalid avatar is attached."
+    ],
+    "priority": "Medium",
+    "data": "qa-avatar.pdf; 120 KB",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Photo @Validation @REQ-05 @SC-12"
+  },
+  {
+    "id": "KY_PAT_TC_029",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Reject oversized avatar",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Choose qa-avatar-6mb.png for the profile image.",
+      "Inspect the image area and validation."
+    ],
+    "expected": [
+      "The selected file is processed by the upload control.",
+      "The file is rejected or a clear validation is shown; no invalid avatar is attached."
+    ],
+    "priority": "Medium",
+    "data": "qa-avatar-6mb.png; 6 MB",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Photo @Validation @REQ-05 @SC-12"
+  },
+  {
+    "id": "KY_PAT_TC_030",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Reject empty avatar",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Choose qa-avatar-empty.png for the profile image.",
+      "Inspect the image area and validation."
+    ],
+    "expected": [
+      "The selected file is processed by the upload control.",
+      "The file is rejected or a clear validation is shown; no invalid avatar is attached."
+    ],
+    "priority": "Medium",
+    "data": "qa-avatar-empty.png; 0 KB",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Photo @Validation @REQ-05 @SC-12"
+  },
+  {
+    "id": "KY_PAT_TC_031",
+    "module": "New Patient",
+    "risk": "Medium",
+    "title": "Save multiline internal Notes",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Enter First visit. followed by a line break and Discuss meal schedule. in Notes.",
+      "Save User and reopen the patient."
+    ],
+    "expected": [
+      "Both lines remain in Notes before saving.",
+      "The saved note text is associated with that patient and retains its line break."
+    ],
+    "priority": "Medium",
+    "data": "Notes First visit.\nDiscuss meal schedule.",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Notes @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_032",
+    "module": "New Patient",
+    "risk": "Low",
+    "title": "Leave Notes empty",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Leave Notes empty.",
+      "Save User and open the patient."
+    ],
+    "expected": [
+      "Notes is blank.",
+      "Creation succeeds without an unintended note."
+    ],
+    "priority": "Low",
+    "data": "Notes empty",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Notes @Boundary @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_033",
+    "module": "New Patient",
+    "risk": "Low",
+    "title": "Clear entered Notes before save",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Enter Draft only in Notes, then clear it.",
+      "Save User and open the patient."
+    ],
+    "expected": [
+      "Notes is empty before save.",
+      "No Draft only note appears on the patient."
+    ],
+    "priority": "Low",
+    "data": "Notes Draft only then empty",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Notes @Boundary @REQ-05 @SC-11"
+  },
+  {
+    "id": "KY_PAT_TC_034",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Switch measurement units",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Enter Height 175 cm, Weight 72 kg, Goal weight 68 kg.",
+      "Click Imperial, then Metric."
+    ],
+    "expected": [
+      "Metric values are displayed in cm and kg.",
+      "The unit labels change to ft/in and lbs and back; equivalent values return without material loss from conversion rounding."
+    ],
+    "priority": "Medium",
+    "data": "Height 175 cm; Weight 72 kg; Goal weight 68 kg",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Units @DataIntegrity @REQ-06 @SC-13"
+  },
+  {
+    "id": "KY_PAT_TC_035",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Age representative value",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter 23 in Age.",
+      "Save User and reopen the patient."
+    ],
+    "expected": [
+      "Age displays 23.",
+      "The saved Age value is 23 in the patient profile or edit form."
+    ],
+    "priority": "Medium",
+    "data": "Age 23",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Age @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_036",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Age",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter -1 in Age.",
+      "Click Save User."
+    ],
+    "expected": [
+      "Age displays -1 for validation.",
+      "Creation is blocked with feedback for Age; no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Age -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Age @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_037",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Age",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, type abc in Age.",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Age does not acquire abc as a numeric value.",
+      "No alphabetic Age value is saved."
+    ],
+    "priority": "Low",
+    "data": "Age abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Age @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_038",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Height (cm) representative value",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter 175 in Height (cm).",
+      "Save User and reopen the patient."
+    ],
+    "expected": [
+      "Height (cm) displays 175.",
+      "The saved Height (cm) value is 175 in the patient profile or edit form."
+    ],
+    "priority": "Medium",
+    "data": "Height (cm) 175",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Height @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_039",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Height (cm)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter -1 in Height (cm).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Height (cm) displays -1 for validation.",
+      "Creation is blocked with feedback for Height (cm); no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Height (cm) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Height @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_040",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Height (cm)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, type abc in Height (cm).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Height (cm) does not acquire abc as a numeric value.",
+      "No alphabetic Height (cm) value is saved."
+    ],
+    "priority": "Low",
+    "data": "Height (cm) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Height @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_041",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Weight (kg) representative value",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter 72 in Weight (kg).",
+      "Save User and reopen the patient."
+    ],
+    "expected": [
+      "Weight (kg) displays 72.",
+      "The saved Weight (kg) value is 72 in the patient profile or edit form."
+    ],
+    "priority": "Medium",
+    "data": "Weight (kg) 72",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Weight @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_042",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Weight (kg)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter -1 in Weight (kg).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Weight (kg) displays -1 for validation.",
+      "Creation is blocked with feedback for Weight (kg); no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Weight (kg) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Weight @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_043",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Weight (kg)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, type abc in Weight (kg).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Weight (kg) does not acquire abc as a numeric value.",
+      "No alphabetic Weight (kg) value is saved."
+    ],
+    "priority": "Low",
+    "data": "Weight (kg) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Weight @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_044",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Goal weight (kg) representative value",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter 68 in Goal weight (kg).",
+      "Save User and reopen the patient."
+    ],
+    "expected": [
+      "Goal weight (kg) displays 68.",
+      "The saved Goal weight (kg) value is 68 in the patient profile or edit form."
+    ],
+    "priority": "Medium",
+    "data": "Goal weight (kg) 68",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goal @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_045",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Goal weight (kg)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, enter -1 in Goal weight (kg).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Goal weight (kg) displays -1 for validation.",
+      "Creation is blocked with feedback for Goal weight (kg); no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Goal weight (kg) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goal @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_046",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Goal weight (kg)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "In Metric mode, type abc in Goal weight (kg).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Goal weight (kg) does not acquire abc as a numeric value.",
+      "No alphabetic Goal weight (kg) value is saved."
+    ],
+    "priority": "Low",
+    "data": "Goal weight (kg) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goal @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_047",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Imperial Height (ft)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter 5 in Height (ft).",
+      "Save User and reopen Edit."
+    ],
+    "expected": [
+      "Height (ft) displays 5.",
+      "The Imperial edit form preserves 5 for Height (ft), allowing only normal conversion rounding."
+    ],
+    "priority": "Medium",
+    "data": "Height (ft) 5",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Heightft @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_048",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Imperial Height (ft)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter -1 in Height (ft).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Height (ft) displays -1 for validation.",
+      "Creation is blocked with feedback for Height (ft); no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Height (ft) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Heightft @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_049",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Imperial Height (ft)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and type abc in Height (ft).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Height (ft) does not acquire abc as a numeric value.",
+      "No alphabetic Height (ft) value is saved."
+    ],
+    "priority": "Low",
+    "data": "Height (ft) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Heightft @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_050",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Imperial Height (in)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter 9 in Height (in).",
+      "Save User and reopen Edit."
+    ],
+    "expected": [
+      "Height (in) displays 9.",
+      "The Imperial edit form preserves 9 for Height (in), allowing only normal conversion rounding."
+    ],
+    "priority": "Medium",
+    "data": "Height (in) 9",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Heightin @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_051",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Imperial Height (in)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter -1 in Height (in).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Height (in) displays -1 for validation.",
+      "Creation is blocked with feedback for Height (in); no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Height (in) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Heightin @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_052",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Imperial Height (in)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and type abc in Height (in).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Height (in) does not acquire abc as a numeric value.",
+      "No alphabetic Height (in) value is saved."
+    ],
+    "priority": "Low",
+    "data": "Height (in) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Heightin @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_053",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Imperial Weight (lbs)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter 159 in Weight (lbs).",
+      "Save User and reopen Edit."
+    ],
+    "expected": [
+      "Weight (lbs) displays 159.",
+      "The Imperial edit form preserves 159 for Weight (lbs), allowing only normal conversion rounding."
+    ],
+    "priority": "Medium",
+    "data": "Weight (lbs) 159",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Weightlbs @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_054",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Imperial Weight (lbs)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter -1 in Weight (lbs).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Weight (lbs) displays -1 for validation.",
+      "Creation is blocked with feedback for Weight (lbs); no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Weight (lbs) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Weightlbs @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_055",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Imperial Weight (lbs)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and type abc in Weight (lbs).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Weight (lbs) does not acquire abc as a numeric value.",
+      "No alphabetic Weight (lbs) value is saved."
+    ],
+    "priority": "Low",
+    "data": "Weight (lbs) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Weightlbs @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_056",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Accept Imperial Goal weight (lbs)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter 145 in Goal weight (lbs).",
+      "Save User and reopen Edit."
+    ],
+    "expected": [
+      "Goal weight (lbs) displays 145.",
+      "The Imperial edit form preserves 145 for Goal weight (lbs), allowing only normal conversion rounding."
+    ],
+    "priority": "Medium",
+    "data": "Goal weight (lbs) 145",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goalweightlbs @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_057",
+    "module": "Measurements",
+    "risk": "Medium",
+    "title": "Reject negative Imperial Goal weight (lbs)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and enter -1 in Goal weight (lbs).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Goal weight (lbs) displays -1 for validation.",
+      "Creation is blocked with feedback for Goal weight (lbs); no negative value is saved."
+    ],
+    "priority": "Medium",
+    "data": "Goal weight (lbs) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goalweightlbs @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_058",
+    "module": "Measurements",
+    "risk": "Low",
+    "title": "Block alphabetic Imperial Goal weight (lbs)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Imperial and type abc in Goal weight (lbs).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Goal weight (lbs) does not acquire abc as a numeric value.",
+      "No alphabetic Goal weight (lbs) value is saved."
+    ],
+    "priority": "Low",
+    "data": "Goal weight (lbs) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goalweightlbs @Validation @REQ-06 @SC-14"
+  },
+  {
+    "id": "KY_PAT_TC_059",
+    "module": "Nutrition Targets",
+    "risk": "High",
+    "title": "Auto disables manual target fields",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Click Auto in Daily Nutritional Targets.",
+      "Inspect Calories, Carbs, Protein, Fat and helper text."
+    ],
+    "expected": [
+      "Auto turns on.",
+      "All four numeric inputs are disabled and the helper says targets use height, weight, activity, and medical conditions."
+    ],
+    "priority": "High",
+    "data": "Auto on",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Auto @StateTransition @REQ-07 @SC-16"
+  },
+  {
+    "id": "KY_PAT_TC_060",
+    "module": "Nutrition Targets",
+    "risk": "High",
+    "title": "Auto off restores manual entry",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Click Auto on, then off.",
+      "Enter Calories 2200."
+    ],
+    "expected": [
+      "The four target fields are disabled while Auto is on and enabled when off.",
+      "Calories accepts 2200 in manual mode."
+    ],
+    "priority": "High",
+    "data": "Auto on then off; Calories 2200",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Auto @StateTransition @REQ-07 @SC-16"
+  },
+  {
+    "id": "KY_PAT_TC_061",
+    "module": "Nutrition Targets",
+    "risk": "High",
+    "title": "Save manual Calories (kcal)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter 2200 in Calories (kcal).",
+      "Save User and open the patient."
+    ],
+    "expected": [
+      "Calories (kcal) shows 2200.",
+      "The patient detail or edit form shows 2200 for Calories (kcal)."
+    ],
+    "priority": "High",
+    "data": "Calories (kcal) 2200",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Calories @DataIntegrity @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_062",
+    "module": "Nutrition Targets",
+    "risk": "Medium",
+    "title": "Reject negative Calories (kcal)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter -1 in Calories (kcal).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Calories (kcal) shows -1 for validation.",
+      "Creation is blocked with feedback for Calories (kcal); no negative target is saved."
+    ],
+    "priority": "Medium",
+    "data": "Calories (kcal) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Calories @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_063",
+    "module": "Nutrition Targets",
+    "risk": "Low",
+    "title": "Block alphabetic Calories (kcal)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, type abc in Calories (kcal).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Calories (kcal) does not acquire abc as a numeric value.",
+      "No alphabetic Calories (kcal) target is saved."
+    ],
+    "priority": "Low",
+    "data": "Calories (kcal) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Calories @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_064",
+    "module": "Nutrition Targets",
+    "risk": "High",
+    "title": "Save manual Carbs (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter 240 in Carbs (g).",
+      "Save User and open the patient."
+    ],
+    "expected": [
+      "Carbs (g) shows 240.",
+      "The patient detail or edit form shows 240 for Carbs (g)."
+    ],
+    "priority": "High",
+    "data": "Carbs (g) 240",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Carbs @DataIntegrity @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_065",
+    "module": "Nutrition Targets",
+    "risk": "Medium",
+    "title": "Reject negative Carbs (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter -1 in Carbs (g).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Carbs (g) shows -1 for validation.",
+      "Creation is blocked with feedback for Carbs (g); no negative target is saved."
+    ],
+    "priority": "Medium",
+    "data": "Carbs (g) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Carbs @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_066",
+    "module": "Nutrition Targets",
+    "risk": "Low",
+    "title": "Block alphabetic Carbs (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, type abc in Carbs (g).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Carbs (g) does not acquire abc as a numeric value.",
+      "No alphabetic Carbs (g) target is saved."
+    ],
+    "priority": "Low",
+    "data": "Carbs (g) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Carbs @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_067",
+    "module": "Nutrition Targets",
+    "risk": "High",
+    "title": "Save manual Protein (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter 110 in Protein (g).",
+      "Save User and open the patient."
+    ],
+    "expected": [
+      "Protein (g) shows 110.",
+      "The patient detail or edit form shows 110 for Protein (g)."
+    ],
+    "priority": "High",
+    "data": "Protein (g) 110",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Protein @DataIntegrity @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_068",
+    "module": "Nutrition Targets",
+    "risk": "Medium",
+    "title": "Reject negative Protein (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter -1 in Protein (g).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Protein (g) shows -1 for validation.",
+      "Creation is blocked with feedback for Protein (g); no negative target is saved."
+    ],
+    "priority": "Medium",
+    "data": "Protein (g) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Protein @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_069",
+    "module": "Nutrition Targets",
+    "risk": "Low",
+    "title": "Block alphabetic Protein (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, type abc in Protein (g).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Protein (g) does not acquire abc as a numeric value.",
+      "No alphabetic Protein (g) target is saved."
+    ],
+    "priority": "Low",
+    "data": "Protein (g) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Protein @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_070",
+    "module": "Nutrition Targets",
+    "risk": "High",
+    "title": "Save manual Fat (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter 70 in Fat (g).",
+      "Save User and open the patient."
+    ],
+    "expected": [
+      "Fat (g) shows 70.",
+      "The patient detail or edit form shows 70 for Fat (g)."
+    ],
+    "priority": "High",
+    "data": "Fat (g) 70",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Fat @DataIntegrity @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_071",
+    "module": "Nutrition Targets",
+    "risk": "Medium",
+    "title": "Reject negative Fat (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, enter -1 in Fat (g).",
+      "Click Save User."
+    ],
+    "expected": [
+      "Fat (g) shows -1 for validation.",
+      "Creation is blocked with feedback for Fat (g); no negative target is saved."
+    ],
+    "priority": "Medium",
+    "data": "Fat (g) -1",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Fat @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_072",
+    "module": "Nutrition Targets",
+    "risk": "Low",
+    "title": "Block alphabetic Fat (g)",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "With Auto off, type abc in Fat (g).",
+      "Inspect the field and click Save User."
+    ],
+    "expected": [
+      "Fat (g) does not acquire abc as a numeric value.",
+      "No alphabetic Fat (g) target is saved."
+    ],
+    "priority": "Low",
+    "data": "Fat (g) abc",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Fat @Validation @REQ-07 @SC-15"
+  },
+  {
+    "id": "KY_PAT_TC_073",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Daily Activity default is empty",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Inspect Daily Activity.",
+      "Leave Select level selected and save a minimally valid patient."
+    ],
+    "expected": [
+      "Select level is the default choice.",
+      "Creation succeeds without silently selecting an activity."
+    ],
+    "priority": "Medium",
+    "data": "Daily Activity Select level",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Activity @Boundary @REQ-08 @SC-17"
+  },
+  {
+    "id": "KY_PAT_TC_074",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Save Daily Activity option",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Select Very Active (hard exercise 6-7 days/week).",
+      "Save User and open detail/edit."
+    ],
+    "expected": [
+      "The chosen option is selected.",
+      "The detail and edit views both show Very Active."
+    ],
+    "priority": "Medium",
+    "data": "Daily Activity Very Active",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Activity @REQ-08 @SC-17"
+  },
+  {
+    "id": "KY_PAT_TC_075",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Change Daily Activity selection",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Select Sedentary, then Moderately Active.",
+      "Inspect the combobox."
+    ],
+    "expected": [
+      "Sedentary is selected first.",
+      "Only Moderately Active remains selected."
+    ],
+    "priority": "Low",
+    "data": "Daily Activity Sedentary then Moderately Active",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Activity @REQ-08 @SC-17"
+  },
+  {
+    "id": "KY_PAT_TC_076",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Diet Style defaults to All",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Inspect Diet Style.",
+      "Leave All selected and save a minimally valid patient."
+    ],
+    "expected": [
+      "All is selected by default.",
+      "The created patient displays All diet style."
+    ],
+    "priority": "Medium",
+    "data": "Diet Style All",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Diet @REQ-08 @SC-17"
+  },
+  {
+    "id": "KY_PAT_TC_077",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Save Vegan Diet Style",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Select Vegan in Diet Style.",
+      "Save User and open detail/edit."
+    ],
+    "expected": [
+      "Vegan is selected.",
+      "The list, detail, and edit views show Vegan."
+    ],
+    "priority": "Medium",
+    "data": "Diet Style Vegan",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Diet @REQ-08 @SC-17"
+  },
+  {
+    "id": "KY_PAT_TC_078",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Change Diet Style option",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Select Vegetarian, then All.",
+      "Inspect the combobox."
+    ],
+    "expected": [
+      "Vegetarian is selected first.",
+      "Only All remains selected."
+    ],
+    "priority": "Low",
+    "data": "Diet Style Vegetarian then All",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Diet @REQ-08 @SC-17"
+  },
+  {
+    "id": "KY_PAT_TC_079",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Select and deselect Goal",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Click Feel better.",
+      "Click Feel better again."
+    ],
+    "expected": [
+      "Feel better shows its selected state.",
+      "The selected state clears."
+    ],
+    "priority": "Medium",
+    "data": "Goal Feel better",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goal @StateTransition @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_080",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Save Goal selection",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click More energy.",
+      "Save User and open detail."
+    ],
+    "expected": [
+      "More energy shows selected state.",
+      "Goal displays More energy."
+    ],
+    "priority": "Low",
+    "data": "Goal More energy",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goal @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_081",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Leave Goal unselected",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Leave all Goal choices unselected.",
+      "Save User and open detail."
+    ],
+    "expected": [
+      "No goal is selected.",
+      "Creation succeeds without an invented goal."
+    ],
+    "priority": "Low",
+    "data": "Goal none",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Goal @Boundary @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_082",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Select and deselect Medical Condition",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Click High blood pressure.",
+      "Click High blood pressure again."
+    ],
+    "expected": [
+      "The condition shows its selected state.",
+      "The selected state clears."
+    ],
+    "priority": "Medium",
+    "data": "Medical Condition High blood pressure",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Condition @StateTransition @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_083",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Save Medical Condition",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Select Type-2-Diabetes.",
+      "Save User and open detail."
+    ],
+    "expected": [
+      "Type-2-Diabetes shows selected state.",
+      "The condition appears in the patient’s medical profile."
+    ],
+    "priority": "Low",
+    "data": "Medical Condition Type-2-Diabetes",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Condition @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_084",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Leave Medical Conditions empty",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Leave every Medical Conditions choice unselected.",
+      "Save User and open detail."
+    ],
+    "expected": [
+      "No condition is selected.",
+      "Creation succeeds without an invented condition."
+    ],
+    "priority": "Low",
+    "data": "Medical Conditions none",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Condition @Boundary @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_085",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Select Other medical condition",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Other (specify) under Medical Conditions.",
+      "Inspect the selected state and save the patient."
+    ],
+    "expected": [
+      "The Other (specify) option shows a selected state.",
+      "The saved medical profile retains the selection; no unspecified free-text rule is asserted."
+    ],
+    "priority": "Low",
+    "data": "Medical Condition Other (specify)",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Condition @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_086",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Select and deselect Allergy",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Click Tree nuts.",
+      "Click Tree nuts again."
+    ],
+    "expected": [
+      "Tree nuts shows selected state.",
+      "The selected state clears."
+    ],
+    "priority": "Medium",
+    "data": "Allergy Tree nuts",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Allergy @StateTransition @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_087",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Save Allergy",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Gluten.",
+      "Save User and open detail."
+    ],
+    "expected": [
+      "Gluten shows selected state.",
+      "Gluten appears under Allergies."
+    ],
+    "priority": "Low",
+    "data": "Allergy Gluten",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Allergy @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_088",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Leave Allergies empty",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Leave all Allergies choices unselected.",
+      "Save User and open detail."
+    ],
+    "expected": [
+      "No allergy is selected.",
+      "Creation succeeds without an invented allergy."
+    ],
+    "priority": "Low",
+    "data": "Allergies none",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Allergy @Boundary @REQ-08 @SC-18"
+  },
+  {
+    "id": "KY_PAT_TC_089",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Specify another Allergy",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Others (Specify) and enter Kiwi.",
+      "Save User and open detail."
+    ],
+    "expected": [
+      "Specify Allergy appears and contains Kiwi.",
+      "Kiwi appears in the patient’s allergies."
+    ],
+    "priority": "Medium",
+    "data": "Other allergy Kiwi",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_OtherAllergy @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_090",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Reject blank specified Allergy",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Others (Specify) and enter an empty value in Specify Allergy.",
+      "Click Save User."
+    ],
+    "expected": [
+      "Specify Allergy is shown with the entered value.",
+      "Creation is blocked because Specify Allergy is required; no patient is created."
+    ],
+    "priority": "Medium",
+    "data": "Specify Allergy ''",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_OtherAllergy @Validation @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_091",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Reject whitespace-only specified Allergy",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse.",
+    "steps": [
+      "Click Others (Specify) and enter '   ' in Specify Allergy.",
+      "Click Save User."
+    ],
+    "expected": [
+      "Specify Allergy is shown with the entered value.",
+      "Creation is blocked because Specify Allergy is required; no patient is created."
+    ],
+    "priority": "Medium",
+    "data": "Specify Allergy '   '",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_OtherAllergy @Validation @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_092",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Search Foods to Avoid",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Enter egg in Foods to Avoid Search.",
+      "Inspect the search field and food selections."
+    ],
+    "expected": [
+      "Search contains egg.",
+      "Typing alone does not add an unrelated food to the selected list."
+    ],
+    "priority": "Medium",
+    "data": "Food search egg",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_FoodsSearch @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_093",
+    "module": "Lifestyle Profile",
+    "risk": "Medium",
+    "title": "Select and save a Food to Avoid",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Name QA Patient and Email qa.patient.20260925.001@example.test are entered unless the case changes one of them; reset this fixture before reuse. Controlled food catalog contains Eggs.",
+    "steps": [
+      "Search egg under Foods to Avoid and select Eggs from the matching results.",
+      "Save User and open detail/edit."
+    ],
+    "expected": [
+      "Eggs appears as a selected food.",
+      "Eggs remains in Foods to Avoid for that patient."
+    ],
+    "priority": "Medium",
+    "data": "Food search egg; catalog item Eggs",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_FoodsSearch @DataIntegrity @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_094",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Remove a selected Food to Avoid",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case. Controlled food catalog contains Eggs.",
+    "steps": [
+      "Search egg and select Eggs.",
+      "Remove Eggs from the selected foods."
+    ],
+    "expected": [
+      "Eggs appears in the selected foods.",
+      "Eggs is no longer selected; the search field alone does not restore it."
+    ],
+    "priority": "Low",
+    "data": "Catalog item Eggs; select then remove",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_FoodsSearch @StateTransition @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_095",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Foods to Avoid no-match query",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Enter zzzfood999 in Foods to Avoid Search.",
+      "Inspect the suggestion area."
+    ],
+    "expected": [
+      "Search contains zzzfood999.",
+      "No unrelated food is selected or added."
+    ],
+    "priority": "Low",
+    "data": "Food search zzzfood999",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_FoodsSearch @Boundary @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_096",
+    "module": "Lifestyle Profile",
+    "risk": "Low",
+    "title": "Clear Foods to Avoid search",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Enter egg in Foods to Avoid Search.",
+      "Clear the search field."
+    ],
+    "expected": [
+      "Search contains egg.",
+      "Search is empty and no food is selected merely by typing."
+    ],
+    "priority": "Low",
+    "data": "Food search egg then empty",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_FoodsSearch @Boundary @REQ-08 @SC-19"
+  },
+  {
+    "id": "KY_PAT_TC_097",
+    "module": "Patient Lifecycle",
+    "risk": "High",
+    "title": "Create minimally valid patient",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Enter Name QA Patient Minimal and Email qa.patient.20260925.minimal@example.test.",
+      "Click Save User and find the new list row."
+    ],
+    "expected": [
+      "Both required fields hold the values.",
+      "Exactly one new row appears with matching name and email."
+    ],
+    "priority": "High",
+    "data": "Name QA Patient Minimal; email qa.patient.20260925.minimal@example.test",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Smoke @CriticalPath @REQ-09 @SC-21"
+  },
+  {
+    "id": "KY_PAT_TC_098",
+    "module": "Patient Lifecycle",
+    "risk": "High",
+    "title": "Cancel New Patient",
+    "pre": "Authenticated nutritionist; New Patient form open; no patient has been saved from this case.",
+    "steps": [
+      "Enter Name QA Draft and Email qa.draft.20260925@example.test.",
+      "Click Cancel and search for qa.draft.20260925@example.test."
+    ],
+    "expected": [
+      "Draft values remain in the open form.",
+      "The list opens and no QA Draft patient exists."
+    ],
+    "priority": "High",
+    "data": "Name QA Draft; email qa.draft.20260925@example.test",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@StateTransition @REQ-09 @SC-22"
+  },
+  {
+    "id": "KY_PAT_TC_099",
+    "module": "Patient Detail",
+    "risk": "High",
+    "title": "View the selected patient",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Click View in Sophie’s row.",
+      "Inspect the detail panel."
+    ],
+    "expected": [
+      "Sophie’s panel opens while the list route remains /nutritionist/clients.",
+      "UID #K00002, Sophie, Female, Vegan, 2160kcal, 20g carbs, 135g protein, 168g fat, profile, and notes are shown."
+    ],
+    "priority": "High",
+    "data": "Sophie; UID #K00002; 2160kcal; 20/135/168g",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Smoke @DataIntegrity @REQ-10 @SC-23"
+  },
+  {
+    "id": "KY_PAT_TC_100",
+    "module": "Patient Detail",
+    "risk": "Medium",
+    "title": "Close patient detail",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Close the patient detail panel.",
+      "Inspect the Patients list."
+    ],
+    "expected": [
+      "The panel closes.",
+      "The list and its rows remain available without data change."
+    ],
+    "priority": "Medium",
+    "data": "Fixture patient QA Patient, UID KQA-001",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@StateTransition @REQ-10 @SC-24"
+  },
+  {
+    "id": "KY_PAT_TC_101",
+    "module": "Edit Patient",
+    "risk": "High",
+    "title": "Preload every saved editable field",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click Edit.",
+      "Inspect Name, Gender, measurements, targets, Daily Activity, Diet Style, Goal, Conditions, and Allergies."
+    ],
+    "expected": [
+      "Edit Patient opens for UID KQA-001.",
+      "Each editable value matches the saved profile, including Daily Activity."
+    ],
+    "priority": "High",
+    "data": "Fixture QA Patient; Daily Activity Very Active; Diet Style Vegan",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@DataIntegrity @REQ-11 @SC-25"
+  },
+  {
+    "id": "KY_PAT_TC_102",
+    "module": "Edit Patient",
+    "risk": "High",
+    "title": "Keep UID and Email read-only",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click Edit.",
+      "Attempt to type into UID and Email."
+    ],
+    "expected": [
+      "The edit form opens.",
+      "UID KQA-001 and qa.patient.20260925.001@example.test remain disabled and unchanged."
+    ],
+    "priority": "High",
+    "data": "UID KQA-001; email qa.patient.20260925.001@example.test",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_UID @Field_Email @REQ-11 @SC-25"
+  },
+  {
+    "id": "KY_PAT_TC_103",
+    "module": "Edit Patient",
+    "risk": "High",
+    "title": "Save an updated Name",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click Edit and replace Name with QA Patient Updated.",
+      "Click Save Changes and inspect the list/detail."
+    ],
+    "expected": [
+      "The new Name is displayed in the form.",
+      "The list/detail show QA Patient Updated for the same UID."
+    ],
+    "priority": "High",
+    "data": "Name QA Patient Updated; UID KQA-001",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@DataIntegrity @REQ-11 @SC-26"
+  },
+  {
+    "id": "KY_PAT_TC_104",
+    "module": "Edit Patient",
+    "risk": "High",
+    "title": "Cancel an edit",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click Edit and replace Name with QA Unsaved Draft.",
+      "Click Cancel and reopen the patient."
+    ],
+    "expected": [
+      "QA Unsaved Draft is visible only in the form.",
+      "The saved Name remains QA Patient."
+    ],
+    "priority": "High",
+    "data": "Unsaved Name QA Unsaved Draft; saved Name QA Patient",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@StateTransition @REQ-11 @SC-26"
+  },
+  {
+    "id": "KY_PAT_TC_105",
+    "module": "Edit Patient",
+    "risk": "High",
+    "title": "Reject blank edited Name",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click Edit and clear Name.",
+      "Click Save Changes."
+    ],
+    "expected": [
+      "Name is empty.",
+      "The edit form stays open, shows required-name feedback, and the saved patient is unchanged."
+    ],
+    "priority": "High",
+    "data": "Name empty; UID KQA-001",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Field_Name @Validation @REQ-11 @SC-26"
+  },
+  {
+    "id": "KY_PAT_TC_106",
+    "module": "Patient Notes",
+    "risk": "Medium",
+    "title": "Add internal note",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click + Add Note and enter Discuss breakfast timing.",
+      "Click Save and inspect Notes."
+    ],
+    "expected": [
+      "The note editor contains the entered text and Save is enabled.",
+      "A new note with that text appears only for QA Patient."
+    ],
+    "priority": "Medium",
+    "data": "Note Discuss breakfast timing.",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Notes @REQ-12 @SC-27"
+  },
+  {
+    "id": "KY_PAT_TC_107",
+    "module": "Patient Notes",
+    "risk": "Medium",
+    "title": "Prevent blank note",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click + Add Note and leave Notes blank.",
+      "Inspect Save and click Cancel."
+    ],
+    "expected": [
+      "Save is disabled for the empty note.",
+      "No new note appears after Cancel."
+    ],
+    "priority": "Medium",
+    "data": "Note empty",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Notes @Validation @REQ-12 @SC-27"
+  },
+  {
+    "id": "KY_PAT_TC_108",
+    "module": "Patient Notes",
+    "risk": "Medium",
+    "title": "Cancel draft note",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click + Add Note and enter Draft care note.",
+      "Click Cancel and inspect Notes."
+    ],
+    "expected": [
+      "Save becomes enabled for the draft.",
+      "Draft care note is not added."
+    ],
+    "priority": "Medium",
+    "data": "Note Draft care note",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Notes @StateTransition @REQ-12 @SC-27"
+  },
+  {
+    "id": "KY_PAT_TC_109",
+    "module": "Patient Notes",
+    "risk": "Medium",
+    "title": "Edit an existing note",
+    "pre": "Authenticated nutritionist; QA Patient detail has note Discuss breakfast timing.",
+    "steps": [
+      "Open Note actions for Discuss breakfast timing.",
+      "Choose Edit, replace text with Discuss lunch timing., and save."
+    ],
+    "expected": [
+      "Actions for that note open.",
+      "The selected note changes to Discuss lunch timing. and no duplicate note appears."
+    ],
+    "priority": "Medium",
+    "data": "Existing note Discuss breakfast timing.; replacement Discuss lunch timing.",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Notes @REQ-12 @SC-28"
+  },
+  {
+    "id": "KY_PAT_TC_110",
+    "module": "Patient Notes",
+    "risk": "Medium",
+    "title": "Remove an existing note",
+    "pre": "Authenticated nutritionist; QA Patient detail has notes Note A and Note B.",
+    "steps": [
+      "Open Note actions for Note A.",
+      "Choose its remove action and confirm if prompted."
+    ],
+    "expected": [
+      "Actions for Note A open.",
+      "Note A disappears; Note B remains unchanged."
+    ],
+    "priority": "Medium",
+    "data": "Notes Note A and Note B",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Notes @REQ-12 @SC-28"
+  },
+  {
+    "id": "KY_PAT_TC_111",
+    "module": "Remove Patient",
+    "risk": "High",
+    "title": "Cancel patient removal",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Open Sophie’s row action menu and click Remove Patient.",
+      "Click Cancel in the confirmation."
+    ],
+    "expected": [
+      "A dialog identifies Sophie and explains that her account and data stay active.",
+      "Sophie remains in the nutritionist list."
+    ],
+    "priority": "High",
+    "data": "Sophie; UID #K00002",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Removal @StateTransition @REQ-13 @SC-29"
+  },
+  {
+    "id": "KY_PAT_TC_112",
+    "module": "Remove Patient",
+    "risk": "High",
+    "title": "Confirm patient removal",
+    "pre": "Authenticated nutritionist; isolated QA fixture patient QA Remove, UID KQA-REMOVE-001, exists and its account can be checked independently.",
+    "steps": [
+      "Open QA Remove’s row action menu and click Remove Patient.",
+      "Click Remove, then check the list and independent patient account."
+    ],
+    "expected": [
+      "The dialog identifies QA Remove and explains the unlinking effect.",
+      "QA Remove leaves this nutritionist’s list; the patient account and data remain active."
+    ],
+    "priority": "High",
+    "data": "Name QA Remove; UID KQA-REMOVE-001",
+    "automatable": "Partial",
+    "auto_type": "UI",
+    "tags": "@Removal @CriticalPath @REQ-13 @SC-30"
+  },
+  {
+    "id": "KY_PAT_TC_113",
+    "module": "Linked Actions",
+    "risk": "Low",
+    "title": "Open Meal Plan for selected patient",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click Meal Plan in QA Patient’s detail panel.",
+      "Inspect the destination patient identity."
+    ],
+    "expected": [
+      "The selected patient’s meal-plan area opens",
+      "The destination identifies QA Patient or UID KQA-001, without opening another patient."
+    ],
+    "priority": "Low",
+    "data": "Patient QA Patient; UID KQA-001; action Meal Plan",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Navigation @REQ-14 @SC-31"
+  },
+  {
+    "id": "KY_PAT_TC_114",
+    "module": "Linked Actions",
+    "risk": "Low",
+    "title": "Open Lab Reports for selected patient",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click Lab Reports in QA Patient’s detail panel.",
+      "Inspect the destination patient identity."
+    ],
+    "expected": [
+      "The selected patient’s lab-report area opens",
+      "The destination identifies QA Patient or UID KQA-001, without opening another patient."
+    ],
+    "priority": "Low",
+    "data": "Patient QA Patient; UID KQA-001; action Lab Reports",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Navigation @REQ-14 @SC-31"
+  },
+  {
+    "id": "KY_PAT_TC_115",
+    "module": "Linked Actions",
+    "risk": "Low",
+    "title": "Open View Progress for selected patient",
+    "pre": "Authenticated nutritionist; Patients list has fixture patient QA Patient, UID KQA-001, with editable profile data; patient detail panel open.",
+    "steps": [
+      "Click View Progress in QA Patient’s detail panel.",
+      "Inspect the destination patient identity."
+    ],
+    "expected": [
+      "The selected patient’s progress area opens",
+      "The destination identifies QA Patient or UID KQA-001, without opening another patient."
+    ],
+    "priority": "Low",
+    "data": "Patient QA Patient; UID KQA-001; action View Progress",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Navigation @REQ-14 @SC-31"
+  },
+  {
+    "id": "KY_PAT_TC_116",
+    "module": "Linked Actions",
+    "risk": "Low",
+    "title": "Open row Meal Plan",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Click Meal Plan in Sophie’s row.",
+      "Inspect the destination."
+    ],
+    "expected": [
+      "The meal-plan area opens.",
+      "It is scoped to Sophie, UID #K00002."
+    ],
+    "priority": "Low",
+    "data": "Sophie; UID #K00002",
+    "automatable": "Yes",
+    "auto_type": "UI",
+    "tags": "@Navigation @REQ-14 @SC-31"
+  },
+  {
+    "id": "KY_PAT_TC_117",
+    "module": "Linked Actions",
+    "risk": "Low",
+    "title": "Open send-email destination",
+    "pre": "Authenticated as Family Health (Test) / Nutritionist; Patients list open.",
+    "steps": [
+      "Open Sophie’s row action menu and click Send email.",
+      "Inspect the destination or email composer."
+    ],
+    "expected": [
+      "The Send email action activates.",
+      "The destination is addressed to Sophie’s saved email; no message is sent merely by opening it."
+    ],
+    "priority": "Low",
+    "data": "Sophie; email sophie-reyer@t-online.de",
+    "automatable": "Partial",
+    "auto_type": "UI",
+    "tags": "@Navigation @REQ-14 @SC-31"
+  }
+]
