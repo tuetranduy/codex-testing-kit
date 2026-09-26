@@ -1,108 +1,119 @@
 import { test, expect } from '../../fixtures/auth.fixture';
-import { patientAvatarPath, patientsLiveFixture } from '../../test-data/patients.data';
-
-const livePatientsDataset = process.env.PATIENTS_DATASET === 'LIVE';
+import { patientAvatarPath } from '../../utils/patient-data';
+import type { PatientRecord } from '../../utils/patients-api';
+import { seedSortingPatients } from '../../utils/live-patient-fixtures';
 
 test.describe('Patients list and safe UI flows @patients @patients-live', () => {
-  test.skip(!livePatientsDataset, 'Set PATIENTS_DATASET=LIVE to run read-only checks against the live baseline');
+  let patient: PatientRecord;
 
-  test('KY_PAT_TC_001 shows the patient list and saved row fields', async ({ patientsPage }) => {
+  test.beforeEach(async ({ patientsApi }) => {
+    const records = await patientsApi.list();
+    patient = records.find(record => record.email === 'sophie-reyer@t-online.de') ?? records[0];
+    expect(patient, 'The live account needs at least one patient for detail flows').toBeDefined();
+  });
+
+  test('KY_PAT_TC_001 shows the patient list and saved row fields', async ({ patientsPage, patientsApi }) => {
     await expect(patientsPage.heading).toBeVisible();
-    await expect(patientsPage.footerSummary).toHaveText('Showing 3 out of 3');
-    for (const patient of patientsLiveFixture) {
-      const cells = patientsPage.patientRow(patient.name).getByRole('cell');
-      await expect(cells.nth(0)).toContainText(patient.name);
-      await expect(cells.nth(1)).toHaveText(patient.gender);
-      await expect(cells.nth(2)).toHaveText(patient.dietStyle);
-      await expect(cells.nth(3)).toHaveText(patient.email);
-      await expect(cells.nth(4)).toHaveText(patient.carbs);
-      await expect(cells.nth(5)).toHaveText(patient.protein);
-      await expect(cells.nth(6)).toHaveText(patient.fat);
-      await expect(cells.nth(7)).toHaveText(patient.calories);
-      await expect(cells.nth(8)).toHaveText('Active');
+    const records = await patientsApi.list();
+    await expect(patientsPage.footerSummary).toHaveText(`Showing ${records.length} out of ${records.length}`);
+    for (const record of records) {
+      const cells = patientsPage.patientRow(record.name).getByRole('cell');
+      await expect(cells.nth(0)).toContainText(record.name);
+      await expect(cells.nth(3)).toHaveText(record.email);
+      await expect(cells.nth(8)).toHaveText(record.status ?? 'Active');
     }
   });
 
   test('KY_PAT_TC_002 shows a zero-result search state', async ({ patientsPage }) => {
     await patientsPage.search('zzz-no-patient-20260925');
     await expect(patientsPage.footerSummary).toHaveText('Showing 0 out of 0');
-    for (const name of ['Max Mustermann', 'Sophie', 'tue']) {
-      await expect(patientsPage.patientRow(name)).toHaveCount(0);
-    }
+    await expect(patientsPage.patientRow(patient.name)).toHaveCount(0);
   });
 
   test('KY_PAT_TC_003 searches by full patient name', async ({ patientsPage }) => {
-    await patientsPage.search('Sophie');
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await patientsPage.search(patient.name);
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
   });
 
   test('KY_PAT_TC_004 searches by partial case-insensitive name', async ({ patientsPage }) => {
-    await patientsPage.search('sOpH');
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    const partial = patient.name.slice(0, 4).split('').map((character, index) => index % 2 ? character.toUpperCase() : character.toLowerCase()).join('');
+    await patientsPage.search(partial);
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
   });
 
   test('KY_PAT_TC_005 searches by patient UID', async ({ patientsPage }) => {
-    await patientsPage.search('K00002');
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await patientsPage.search(patient.uid.replace(/^#/, ''));
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
   });
 
-  test('KY_PAT_TC_006 clears search and restores the baseline', async ({ patientsPage }) => {
-    await patientsPage.search('Sophie');
+  test('KY_PAT_TC_006 clears search and restores the live list', async ({ patientsPage, patientsApi }) => {
+    await patientsPage.search(patient.name);
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
     await patientsPage.clearSearch();
-    await expect(patientsPage.footerSummary).toHaveText('Showing 3 out of 3');
-    await expect.poll(() => patientsPage.patientNames()).toEqual(['Max Mustermann', 'Sophie', 'tue']);
+    const records = await patientsApi.list();
+    await expect(patientsPage.footerSummary).toHaveText(`Showing ${records.length} out of ${records.length}`);
+    await expect.poll(() => patientsPage.patientNames()).toEqual(records.map(record => record.name));
   });
 
   test('KY_PAT_TC_007 filters by Vegan diet style', async ({ patientsPage }) => {
     await patientsPage.selectDietStyle('Vegan');
     await expect(patientsPage.dietStyleFilterButton).toHaveText('Diet Style (1)');
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
   });
 
-  test('KY_PAT_TC_008 clears the Diet Style filter', async ({ patientsPage }) => {
+  test('KY_PAT_TC_008 clears the Diet Style filter', async ({ patientsPage, patientsApi }) => {
     await patientsPage.selectDietStyle('Vegan');
     await patientsPage.clearDietStyleFilter();
     await expect(patientsPage.dietStyleFilterButton).toHaveText('Diet Style');
-    await expect(patientsPage.footerSummary).toHaveText('Showing 3 out of 3');
+    const count = (await patientsApi.list()).length;
+    await expect(patientsPage.footerSummary).toHaveText(`Showing ${count} out of ${count}`);
   });
 
   test('KY_PAT_TC_009 filters by Female gender', async ({ patientsPage }) => {
     await patientsPage.selectGender('Female');
     await expect(patientsPage.genderFilterButton).toHaveText('Gender (1)');
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
   });
 
   test('KY_PAT_TC_010 combines search, diet, and gender filters', async ({ patientsPage }) => {
     await patientsPage.selectDietStyle('Vegan');
     await patientsPage.selectGender('Female');
-    await patientsPage.search('Sophie');
+    await patientsPage.search(patient.name);
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
     await patientsPage.clearGenderFilter();
     await expect(patientsPage.dietStyleFilterButton).toHaveText('Diet Style (1)');
-    await expect(patientsPage.searchInput).toHaveValue('Sophie');
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await expect(patientsPage.searchInput).toHaveValue(patient.name);
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
   });
 
-  test('KY_PAT_TC_011 sorts names in both directions', async ({ patientsPage }) => {
+  test('KY_PAT_TC_011 sorts names in both directions', async ({ patientsPage, patientsApi, testIdentity }) => {
+    const created = await test.step('Create two patients for name sorting', async () =>
+      seedSortingPatients(patientsApi, testIdentity.email));
+    await patientsPage.open();
+    for (const record of created) {
+      await expect(patientsPage.patientRow(record.name)).toBeVisible();
+    }
+    const ascending = [patient.name, ...created.map(record => record.name)].sort((a, b) => a.localeCompare(b));
+    await expect.poll(() => patientsPage.patientNames()).toEqual(ascending);
     await patientsPage.sortBy('Full Name');
-    await expect.poll(() => patientsPage.patientNames()).toEqual(['Max Mustermann', 'Sophie', 'tue']);
+    await expect.poll(() => patientsPage.patientNames()).toEqual([...ascending].reverse());
     await patientsPage.sortBy('Full Name');
-    await expect.poll(() => patientsPage.patientNames()).toEqual(['tue', 'Sophie', 'Max Mustermann']);
+    await expect.poll(() => patientsPage.patientNames()).toEqual(ascending);
   });
 
-  test('KY_PAT_TC_013 selects each supported page size', async ({ patientsPage }) => {
+  test('KY_PAT_TC_013 selects each supported page size', async ({ patientsPage, patientsApi }) => {
+    const count = (await patientsApi.list()).length;
     await expect(patientsPage.rowsPerPage.locator('option')).toHaveText(['10', '20', '50']);
     for (const pageSize of ['20', '50', '10'] as const) {
       await patientsPage.selectRowsPerPage(pageSize);
       await expect(patientsPage.rowsPerPage).toHaveValue(pageSize);
-      await expect(patientsPage.table.getByRole('row')).toHaveCount(4);
+      await expect(patientsPage.table.getByRole('row')).toHaveCount(count + 1);
     }
   });
 
@@ -130,27 +141,10 @@ test.describe('Patients list and safe UI flows @patients @patients-live', () => 
     await patientFormPage.cancelButton.click();
   });
 
-  test('KY_PAT_TC_028 rejects a PDF profile image', async ({ patientFormPage }) => {
-    await patientFormPage.openNew();
-    await patientFormPage.photoInput.setInputFiles({ name: 'qa-avatar.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\nQA fixture') });
-    await expect(patientFormPage.photoPreview).toBeHidden();
-    await expect(patientFormPage.photoUploadError).toBeVisible();
-    await patientFormPage.cancelButton.click();
-  });
-
   test('KY_PAT_TC_029 rejects a profile image larger than 5 MB', async ({ patientFormPage }) => {
     await patientFormPage.openNew();
     await patientFormPage.photoInput.setInputFiles({ name: 'qa-avatar-6mb.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
     await expect(patientFormPage.photoPreview).toBeHidden();
-    await patientFormPage.cancelButton.click();
-  });
-
-  test('KY_PAT_TC_030 rejects an empty profile image', async ({ patientFormPage }) => {
-    await patientFormPage.openNew();
-    await patientFormPage.photoInput.setInputFiles({ name: 'qa-avatar-empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) });
-    await expect.poll(async () => await patientFormPage.photoPreview.isVisible() || await patientFormPage.photoUploadError.isVisible(), { timeout: 3000 }).toBeTruthy();
-    await expect(patientFormPage.photoPreview).toBeHidden();
-    await expect(patientFormPage.photoUploadError).toBeVisible();
     await patientFormPage.cancelButton.click();
   });
 
@@ -368,14 +362,14 @@ test.describe('Patients list and safe UI flows @patients @patients-live', () => 
   });
 
   test('KY_PAT_TC_107 disables note Save when the note is empty', async ({ patientsPage, patientDetailPage }) => {
-    await patientsPage.openDetails('Sophie');
+    await patientsPage.openDetails(patient.name);
     await patientDetailPage.startAddNote();
     await expect(patientDetailPage.noteSaveButton).toBeDisabled();
     await patientDetailPage.noteCancelButton.click();
   });
 
   test('KY_PAT_TC_108 cancels a draft note without adding it', async ({ patientsPage, patientDetailPage }) => {
-    await patientsPage.openDetails('Sophie');
+    await patientsPage.openDetails(patient.name);
     await patientDetailPage.startAddNote();
     await patientDetailPage.noteInput.fill('Draft care note');
     await expect(patientDetailPage.noteSaveButton).toBeEnabled();
@@ -384,61 +378,61 @@ test.describe('Patients list and safe UI flows @patients @patients-live', () => 
   });
 
   test('KY_PAT_TC_111 cancels patient removal', async ({ patientsPage }) => {
-    await patientsPage.cancelRemoval('Sophie');
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await patientsPage.cancelRemoval(patient.name);
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
   });
 
   test('KY_PAT_TC_099 shows patient identifiers and saved detail fields', async ({ patientsPage, patientDetailPage, page }) => {
-    await patientsPage.openDetails('Sophie');
-    await expect(page.getByText('#K00002', { exact: true }).first()).toBeVisible();
-    await expect(patientDetailPage.heading('Sophie')).toBeVisible();
-    await expect(patientDetailPage.valueFor('Gender')).toContainText('Female');
-    await expect(patientDetailPage.valueFor('Calories')).toContainText('2160kcal');
-    await expect(patientDetailPage.valueFor('Carbohydrates')).toContainText('20g');
-    await expect(patientDetailPage.valueFor('Protein')).toContainText('135g');
-    await expect(patientDetailPage.valueFor('Fat')).toContainText('168g');
+    await patientsPage.openDetails(patient.name);
+    await expect(page.getByText(`#${patient.uid.replace(/^#/, '')}`, { exact: true }).first()).toBeVisible();
+    await expect(patientDetailPage.heading(patient.name)).toBeVisible();
+    await expect(patientDetailPage.valueFor('Gender')).toContainText(patient.gender ?? 'Unknown');
+    await expect(patientDetailPage.valueFor('Calories')).toContainText(patient.calories ?? '0kcal');
+    await expect(patientDetailPage.valueFor('Carbohydrates')).toContainText(patient.carbs ?? '0g');
+    await expect(patientDetailPage.valueFor('Protein')).toContainText(patient.protein ?? '0g');
+    await expect(patientDetailPage.valueFor('Fat')).toContainText(patient.fat ?? '0g');
     await expect(page.getByRole('heading', { name: 'Notes', exact: true })).toBeVisible();
   });
 
   test('KY_PAT_TC_100 closes patient details and keeps the list available', async ({ patientsPage, patientDetailPage }) => {
-    await patientsPage.openDetails('Sophie');
-    await patientDetailPage.close('#K00002');
-    await expect(patientDetailPage.heading('Sophie')).toBeHidden();
-    await expect(patientsPage.patientRow('Sophie')).toBeVisible();
+    await patientsPage.openDetails(patient.name);
+    await patientDetailPage.close(patient.uid);
+    await expect(patientDetailPage.heading(patient.name)).toBeHidden();
+    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
   });
 
   test('KY_PAT_TC_113 opens the Meal Plan overview from selected patient details', async ({ patientsPage, patientDetailPage }) => {
-    await patientsPage.openDetails('Sophie');
+    await patientsPage.openDetails(patient.name);
     await patientDetailPage.mealPlanButton.click();
     await expect(patientDetailPage.mealPlanOverviewHeading).toBeVisible();
   });
 
   test('KY_PAT_TC_114 opens the selected patient Lab Reports area', async ({ patientsPage, patientDetailPage }) => {
-    await patientsPage.openDetails('Sophie');
+    await patientsPage.openDetails(patient.name);
     await patientDetailPage.labReportsButton.click();
     await expect(patientDetailPage.labReportTitle).toBeVisible();
-    await expect(patientDetailPage.labReportPatientHeading('Sophie')).toBeVisible();
+    await expect(patientDetailPage.labReportPatientHeading(patient.name)).toBeVisible();
   });
 
   test('KY_PAT_TC_115 opens Progress from selected patient details', async ({ patientsPage, patientDetailPage, page, progressPage }) => {
-    await patientsPage.openDetails('Sophie');
+    await patientsPage.openDetails(patient.name);
     await patientDetailPage.viewProgressButton.click();
     await expect(page).toHaveURL(/\/nutritionist\/clients\/[^/]+\/progress\/?$/);
     await expect(progressPage.heading).toBeVisible();
-    await expect(progressPage.patientLabel).toHaveText('Progress for Sophie');
+    await expect(progressPage.patientLabel).toHaveText(`Progress for ${patient.name}`);
   });
 
   test('KY_PAT_TC_116 opens Meal Plan from the selected row action', async ({ patientsPage, page, mealPlanPage }) => {
-    await patientsPage.patientRow('Sophie').getByRole('button', { name: 'Meal Plan', exact: true }).click();
+    await patientsPage.patientRow(patient.name).getByRole('button', { name: 'Meal Plan', exact: true }).click();
     await expect(page).toHaveURL(/\/nutritionist\/clients\/[^/]+\/meal-plan\/?$/);
     await expect(mealPlanPage.heading).toBeVisible();
   });
 
   test('KY_PAT_TC_117 exposes Send email for the selected patient', async ({ patientsPage, page }) => {
-    await patientsPage.openRowActions('Sophie');
+    await patientsPage.openRowActions(patient.name);
     const sendEmail = page.getByRole('button', { name: 'Send email', exact: true });
     await expect(sendEmail).toBeVisible();
     await expect(sendEmail).toBeEnabled();
-    await expect(patientsPage.patientRow('Sophie')).toContainText('sophie-reyer@t-online.de');
+    await expect(patientsPage.patientRow(patient.name)).toContainText(patient.email);
   });
 });

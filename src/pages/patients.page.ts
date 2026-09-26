@@ -126,8 +126,10 @@ export class PatientsPage extends BasePage {
   }
 
   async openDetails(nameOrEmail: string): Promise<void> {
-    await this.patientRow(nameOrEmail).getByRole('button', { name: 'View', exact: true }).click();
-    const heading = this.page.getByRole('heading', { name: nameOrEmail.toUpperCase(), exact: true }).first();
+    const row = this.patientRow(nameOrEmail);
+    const name = (await row.getByRole('cell').first().innerText()).trim();
+    await row.getByRole('button', { name: 'View', exact: true }).click();
+    const heading = this.page.getByRole('heading', { name: name.toUpperCase(), exact: true }).first();
     await heading.waitFor({ state: 'visible' });
   }
 

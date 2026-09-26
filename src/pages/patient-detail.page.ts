@@ -43,7 +43,7 @@ export class PatientDetailPage extends BasePage {
 
   async close(uid?: string): Promise<void> {
     const identifier = uid
-      ? this.page.getByText(uid, { exact: true }).first()
+      ? this.page.getByText(uid.startsWith('#') ? uid : `#${uid}`, { exact: true }).first()
       : this.page.getByText(/^#K\d+$/).first();
     await identifier.locator('..').getByRole('button').last().click();
   }

@@ -7,7 +7,7 @@ export default defineConfig({
   globalSetup: './src/config/global-setup.ts',
   fullyParallel: false,
   forbidOnly: environment.ci,
-  retries: environment.ci ? 1 : 0,
+  retries: environment.retries,
   workers: environment.workers,
   timeout: environment.testTimeout,
   expect: { timeout: environment.expectTimeout },
@@ -34,11 +34,6 @@ export default defineConfig({
   },
   projects: [{
     name: 'chromium',
-    testIgnore: ['**/dashboard/**', '**/patients/**'],
-    use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
-  }, {
-    name: 'authenticated',
-    testMatch: ['**/dashboard/**', '**/patients/**'],
     use: {
       ...devices['Desktop Chrome'],
       viewport: { width: 1920, height: 1080 },

@@ -6,6 +6,8 @@ import { ProgressPage } from '../pages/progress.page';
 import { PatientsPage } from '../pages/patients.page';
 import { PatientFormPage } from '../pages/patient-form.page';
 import { PatientDetailPage } from '../pages/patient-detail.page';
+import { PatientsApi } from '../utils/patients-api';
+import { patientIdentity } from '../utils/patient-data';
 
 export const test = base.extend<{
   dashboardPage: DashboardPage;
@@ -14,6 +16,8 @@ export const test = base.extend<{
   patientsPage: PatientsPage;
   patientFormPage: PatientFormPage;
   patientDetailPage: PatientDetailPage;
+  patientsApi: PatientsApi;
+  preparedPatient: { name: string; email: string };
 }>({
   dashboardPage: async ({ page, loginPage }, use) => {
     const { email, password } = getCredentials();
@@ -37,6 +41,20 @@ export const test = base.extend<{
   patientDetailPage: async ({ page, patientsPage }, use) => {
     await patientsPage.heading.waitFor({ state: 'visible' });
     await use(new PatientDetailPage(page));
+  },
+  patientsApi: async ({ dashboardPage }, use) => {
+    const patientsApi = new PatientsApi(dashboardPage.page.request);
+    try {
+      await use(patientsApi);
+    } finally {
+      await patientsApi.cleanup();
+    }
+  },
+  preparedPatient: async ({ patientsApi, patientsPage, testIdentity }, use) => {
+    const patient = patientIdentity(testIdentity.email);
+    await patientsApi.create(patient);
+    await patientsPage.open();
+    await use(patient);
   },
 });
 

@@ -1,6 +1,7 @@
 import { config } from 'dotenv';
+import defaults from './environment.json';
 
-config({ path: process.env.ENV_FILE || '.env', quiet: true });
+config({ path: process.env.ENV_FILE || defaults.envFile, quiet: true });
 
 function positiveInteger(name: string, fallback: number): number {
   const value = process.env[name];
@@ -18,7 +19,7 @@ function boolean(name: string, fallback: boolean): boolean {
   return value === 'true';
 }
 
-const baseURL = new URL(process.env.BASE_URL || 'https://dashboard.kysana.health');
+const baseURL = new URL(process.env.BASE_URL || defaults.baseURL);
 if (!['https:', 'http:'].includes(baseURL.protocol) || baseURL.username || baseURL.password) {
   throw new Error('BASE_URL must be an HTTP(S) URL without embedded credentials');
 }
@@ -26,13 +27,17 @@ if (baseURL.pathname !== '/' || baseURL.search || baseURL.hash) {
   throw new Error('BASE_URL must be an origin without a path, query, or fragment');
 }
 
+const ci = Boolean(process.env.CI && process.env.CI !== 'false');
+const mode = ci ? 'ci' : 'local';
+
 export const environment = Object.freeze({
   baseURL: baseURL.origin,
-  name: process.env.TEST_ENV || 'production',
-  ci: Boolean(process.env.CI && process.env.CI !== 'false'),
-  headless: boolean('HEADLESS', Boolean(process.env.CI && process.env.CI !== 'false')),
-  workers: positiveInteger('WORKERS', 1),
-  testTimeout: positiveInteger('TEST_TIMEOUT', 30_000),
-  expectTimeout: positiveInteger('EXPECT_TIMEOUT', 10_000),
-  navigationTimeout: positiveInteger('NAVIGATION_TIMEOUT', 30_000),
+  name: process.env.TEST_ENV || defaults.name,
+  ci,
+  headless: boolean('HEADLESS', defaults.headless[mode]),
+  retries: defaults.retries[mode],
+  workers: positiveInteger('WORKERS', defaults.workers),
+  testTimeout: positiveInteger('TEST_TIMEOUT', defaults.testTimeout),
+  expectTimeout: positiveInteger('EXPECT_TIMEOUT', defaults.expectTimeout),
+  navigationTimeout: positiveInteger('NAVIGATION_TIMEOUT', defaults.navigationTimeout),
 });

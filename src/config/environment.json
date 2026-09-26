@@ -1,0 +1,17 @@
+{
+  "envFile": ".env",
+  "baseURL": "https://dashboard.kysana.health",
+  "name": "production",
+  "headless": {
+    "local": true,
+    "ci": true
+  },
+  "retries": {
+    "local": 0,
+    "ci": 1
+  },
+  "workers": 5,
+  "testTimeout": 30000,
+  "expectTimeout": 10000,
+  "navigationTimeout": 30000
+}

@@ -16,7 +16,7 @@ Initial authentication timeout resolved by waiting for page load before interact
 - [x] Step 1: Analyze `manual-tests/test_cases_dashboard.md` and map all 36 dashboard cases.
 - [x] Step 2: Survey the authenticated UI at 1920×1080 and verify live locators and routes.
 - [x] Step 3: Extend the Page Object Model with Dashboard, Progress, and Meal Plan pages.
-- [x] Step 4: Separate Dataset A, B, and C expectations into `src/test-data/dashboard.data.ts`.
+- [x] Step 4: Separate Dataset A, B, and C expectations into `test-data/dashboard.json`.
 - [x] Step 5: Implement live, controlled-fixture, and opt-in mutation test scripts.
 - [x] Step 6: Run the live suite and self-heal locator/assertion failures; confirm stability twice.
 
@@ -51,7 +51,7 @@ Initial authentication timeout resolved by waiting for page load before interact
 - `src/pages/progress.page.ts`
 - `src/pages/meal-plan.page.ts`
 - `src/fixtures/auth.fixture.ts`
-- `src/test-data/dashboard.data.ts`
+- `test-data/dashboard.json`
 - `src/tests/dashboard/dashboard.spec.ts`
 - `src/tests/dashboard/controlled-dashboard.spec.ts`
 - `src/tests/dashboard/notification-mutations.spec.ts`
@@ -87,7 +87,8 @@ Stability check for the 53 passing live cases: 105/106 passed across two repetit
 - `src/pages/patients.page.ts`
 - `src/pages/patient-form.page.ts`
 - `src/pages/patient-detail.page.ts`
-- `src/test-data/patients.data.ts`
+- `test-data/patients.json`
+- `src/utils/patient-data.ts`
 - `src/tests/patients/patients-live.spec.ts`
 - `src/tests/patients/patients-controlled.spec.ts`
 - `src/tests/patients/patients-mutations.spec.ts`

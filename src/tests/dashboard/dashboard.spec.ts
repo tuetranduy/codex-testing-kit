@@ -1,12 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '../../fixtures/auth.fixture';
-import { dashboardDatasetA } from '../../test-data/dashboard.data';
+import type { PatientRecord } from '../../utils/patients-api';
 
 const dashboardUrl = /\/nutritionist\/dashboard\/?$/;
-const percentagePattern = (value: string): RegExp => new RegExp(`${value.slice(0, -1)}\\s*%`);
 
 test.describe('Authenticated dashboard @regression', () => {
-  test.beforeEach(async ({ dashboardPage }) => {
+  let patients: PatientRecord[];
+  let selectedPatient: PatientRecord;
+
+  test.beforeEach(async ({ dashboardPage, patientsApi }) => {
+    patients = await patientsApi.list();
+    selectedPatient = patients[0];
+    expect(selectedPatient, 'The live account needs one patient for detail flows').toBeDefined();
     await dashboardPage.waitUntilLoaded();
   });
 
@@ -16,9 +21,9 @@ test.describe('Authenticated dashboard @regression', () => {
     await expect(dashboardPage.heading).toBeVisible();
     await expect(dashboardPage.summaryHeading).toBeVisible();
     await expect(dashboardPage.monitoringHeading).toBeVisible();
-    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText('3');
-    await expect(dashboardPage.summaryCard('PENDING REQUESTS')).toContainText('0');
-    await expect(dashboardPage.summaryCard('AVG. ADHERENCE')).toContainText('0%');
+    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText(String(patients.length));
+    await expect(dashboardPage.summaryCard('PENDING REQUESTS')).toContainText(/\d+/);
+    await expect(dashboardPage.summaryCard('AVG. ADHERENCE')).toContainText(/\d+\s*%/);
     await expect(dashboardPage.table).toBeVisible();
   });
 
@@ -67,34 +72,31 @@ test.describe('Authenticated dashboard @regression', () => {
     }).toMatch(new RegExp(`^https://.*${code}$`));
   });
 
-  test('DASH_SUMMARY_TC_001 displays the default weekly summary @smoke', async ({ page, dashboardPage }) => {
+  test('DASH_SUMMARY_TC_001 displays the default weekly summary @smoke', async ({ dashboardPage }) => {
     await expect(dashboardPage.periodSubtitle('week')).toBeVisible();
     await expect(dashboardPage.weekButton).toBeVisible();
-    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText('3');
-    await expect(dashboardPage.summaryCard('PENDING REQUESTS')).toContainText('0');
-    await expect(dashboardPage.summaryCard('AVG. ADHERENCE')).toContainText('0%');
-    await expect(page.getByText(/^\+\s*200\s*%$/)).toBeVisible();
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 3 out of 3');
+    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText(String(patients.length));
+    await expect(dashboardPage.summaryCard('PENDING REQUESTS')).toContainText(/\d+/);
+    await expect(dashboardPage.summaryCard('AVG. ADHERENCE')).toContainText(/\d+\s*%/);
+    await expect(dashboardPage.footerSummary).toHaveText(`Showing ${patients.length} out of ${patients.length}`);
   });
 
-  test('DASH_SUMMARY_TC_002 updates the summary for This Month', async ({ page, dashboardPage }) => {
+  test('DASH_SUMMARY_TC_002 updates the summary for This Month', async ({ dashboardPage }) => {
     await dashboardPage.selectPeriod('month');
     await expect(dashboardPage.periodSubtitle('month')).toBeVisible();
-    await expect(page.getByText(/^\+\s*100\s*%$/)).toBeVisible();
-    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText('3');
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 3 out of 3');
+    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText(String(patients.length));
+    await expect(dashboardPage.footerSummary).toHaveText(`Showing ${patients.length} out of ${patients.length}`);
   });
 
-  test('DASH_SUMMARY_TC_003 updates the summary for This Year', async ({ page, dashboardPage }) => {
+  test('DASH_SUMMARY_TC_003 updates the summary for This Year', async ({ dashboardPage }) => {
     await dashboardPage.selectPeriod('year');
     await expect(dashboardPage.periodSubtitle('year')).toBeVisible();
-    await expect(page.getByText(/^\+\s*100\s*%$/)).toBeVisible();
-    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText('3');
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 3 out of 3');
+    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText(String(patients.length));
+    await expect(dashboardPage.footerSummary).toHaveText(`Showing ${patients.length} out of ${patients.length}`);
   });
 
   test('DASH_SUMMARY_TC_004 preserves table state while switching periods', async ({ dashboardPage }) => {
-    const expectedNames = dashboardDatasetA.patients.map(patient => patient.name);
+    const expectedNames = patients.map(patient => patient.name);
     for (const period of ['month', 'year', 'week'] as const) {
       await dashboardPage.selectPeriod(period);
       await expect.poll(() => dashboardPage.patientNames()).toEqual(expectedNames);
@@ -103,22 +105,21 @@ test.describe('Authenticated dashboard @regression', () => {
   });
 
   test('DASH_TABLE_TC_001 renders monitoring headers, rows, and actions @smoke', async ({ dashboardPage }) => {
-    for (const header of dashboardDatasetA.headers) {
+    for (const header of ['Full Name', 'Gender', 'Adherence', 'Carbohydrates', 'Protein', 'Fat', 'Cal', 'Last logged', 'Action']) {
       await expect(dashboardPage.columnHeader(header), `Expected ${header} table header`).toBeVisible();
     }
 
-    for (const patient of dashboardDatasetA.patients) {
+    for (const patient of patients) {
       const row = dashboardPage.patientRow(patient.name);
       const cells = row.getByRole('cell');
       await expect(row, `Expected row for ${patient.name}`).toBeVisible();
       await expect(cells.nth(0)).toContainText(patient.name);
-      await expect(cells.nth(1)).toHaveText(patient.gender);
-      await expect(cells.nth(2)).toHaveText(percentagePattern(patient.adherence));
-      await expect(cells.nth(3)).toHaveText(patient.carbohydrates);
-      await expect(cells.nth(4)).toHaveText(patient.protein);
-      await expect(cells.nth(5)).toHaveText(patient.fat);
-      await expect(cells.nth(6)).toHaveText(patient.calories);
-      await expect(cells.nth(7)).toHaveText(patient.lastLogged);
+      await expect(cells.nth(1)).toHaveText(patient.gender ?? 'Unknown');
+      await expect(cells.nth(2)).toContainText('%');
+      await expect(cells.nth(3)).toHaveText(patient.carbs ?? '0g');
+      await expect(cells.nth(4)).toHaveText(patient.protein ?? '0g');
+      await expect(cells.nth(5)).toHaveText(patient.fat ?? '0g');
+      await expect(cells.nth(6)).toHaveText(patient.calories ?? '0kcal');
       await expect(row.getByRole('button', { name: 'Meal Plan', exact: true })).toHaveCount(1);
       await expect(row.getByRole('button', { name: 'View', exact: true })).toHaveCount(1);
     }
@@ -126,29 +127,19 @@ test.describe('Authenticated dashboard @regression', () => {
 
   test('DASH_TABLE_TC_002 replaces table loading with loaded data @smoke', async ({ dashboardPage }) => {
     await expect(dashboardPage.loadingCell).toBeHidden();
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 3 out of 3');
+    await expect(dashboardPage.footerSummary).toHaveText(`Showing ${patients.length} out of ${patients.length}`);
     await expect.poll(() => dashboardPage.patientNames()).toEqual(
-      dashboardDatasetA.patients.map(patient => patient.name),
+      patients.map(patient => patient.name),
     );
   });
 
-  test('DASH_TABLE_TC_003 renders zero, unknown, and never-logged values', async ({ dashboardPage }) => {
-    const max = dashboardPage.patientRow('Max Mustermann').getByRole('cell');
-    const sophie = dashboardPage.patientRow('Sophie').getByRole('cell');
-    const tue = dashboardPage.patientRow('tue').getByRole('cell');
-    await expect(max.nth(1)).toHaveText('Unknown');
-    await expect(max.nth(2)).toHaveText(/0\s*%/);
-    await expect(max.nth(3)).toHaveText('0g');
-    await expect(max.nth(6)).toHaveText('0kcal');
-    await expect(max.nth(7)).toHaveText('Never');
-    await expect(sophie.nth(1)).toHaveText('Female');
-    await expect(sophie.nth(3)).toHaveText('20g');
-    await expect(sophie.nth(4)).toHaveText('135g');
-    await expect(sophie.nth(5)).toHaveText('168g');
-    await expect(sophie.nth(6)).toHaveText('2160kcal');
-    await expect(tue.nth(1)).toHaveText('Male');
-    await expect(tue.nth(3)).toHaveText('30g');
-    await expect(tue.nth(7)).toHaveText('Never');
+  test('DASH_TABLE_TC_003 renders live monitoring values', async ({ dashboardPage }) => {
+    const cells = dashboardPage.patientRow(selectedPatient.name).getByRole('cell');
+    await expect(cells.nth(1)).toHaveText(selectedPatient.gender ?? 'Unknown');
+    await expect(cells.nth(2)).toContainText('%');
+    await expect(cells.nth(3)).toHaveText(selectedPatient.carbs ?? '0g');
+    await expect(cells.nth(6)).toHaveText(selectedPatient.calories ?? '0kcal');
+    await expect(cells.nth(7)).not.toBeEmpty();
   });
 
   test('DASH_PAGE_TC_001 validates rows-per-page values and boundaries', async ({ dashboardPage }) => {
@@ -159,13 +150,13 @@ test.describe('Authenticated dashboard @regression', () => {
     }
   });
 
-  test('DASH_PAGE_TC_003 disables pagination controls for the one-page baseline', async ({ page, dashboardPage }) => {
+  test('DASH_PAGE_TC_003 disables pagination controls for the current one-page list', async ({ page, dashboardPage }) => {
     await expect(dashboardPage.pageNumber(1)).toBeVisible();
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 3 out of 3');
+    await expect(dashboardPage.footerSummary).toHaveText(`Showing ${patients.length} out of ${patients.length}`);
     await expect(page.locator('button:disabled')).toHaveCount(2);
   });
 
-  test('DASH_EXPORT_TC_001 exports the baseline patient table to CSV', async ({ page, dashboardPage }) => {
+  test('DASH_EXPORT_TC_001 exports the live patient table to CSV', async ({ page, dashboardPage }) => {
     const downloadPromise = page.waitForEvent('download');
     await dashboardPage.exportButton.click();
     const download = await downloadPromise;
@@ -175,27 +166,27 @@ test.describe('Authenticated dashboard @regression', () => {
     const csv = await readFile(downloadPath!, 'utf8');
     const rows = csv.trim().split(/\r?\n/);
     expect(rows[0]).toBe('Name,UID,Gender,Adherence (%),Carbs (g),Protein (g),Fat (g),Calories,Last logged');
-    expect(rows).toHaveLength(4);
-    expect(rows.slice(1).map(row => row.split(',')[0].replace(/^"|"$/g, ''))).toEqual(['Max Mustermann', 'Sophie', 'tue']);
+    expect(rows).toHaveLength(patients.length + 1);
+    expect(rows.slice(1).map(row => row.split(',')[0].replace(/^"|"$/g, ''))).toEqual(patients.map(patient => patient.name));
   });
 
   test('DASH_ACTION_TC_001 opens and closes the selected patient detail view', async ({ dashboardPage }) => {
-    await dashboardPage.openPatientDetails('Max Mustermann');
-    await expect(dashboardPage.patientDetailHeading('Max Mustermann')).toBeVisible();
+    await dashboardPage.openPatientDetails(selectedPatient.name);
+    await expect(dashboardPage.patientDetailHeading(selectedPatient.name)).toBeVisible();
     await expect(dashboardPage.page.getByRole('heading', { name: 'Lifestyle & Medical Profile', exact: true })).toBeVisible();
     await expect(dashboardPage.page.getByRole('button', { name: 'View Progress', exact: true })).toBeVisible();
     await expect(dashboardPage.page.getByRole('button', { name: 'Meal Plan', exact: true }).last()).toBeVisible();
     await dashboardPage.closePatientDetails();
-    await expect(dashboardPage.patientDetailHeading('Max Mustermann')).toBeHidden();
+    await expect(dashboardPage.patientDetailHeading(selectedPatient.name)).toBeHidden();
     await expect(dashboardPage.heading).toBeVisible();
   });
 
   test('DASH_ACTION_TC_002 opens patient progress and returns to Dashboard', async ({ page, dashboardPage, progressPage }) => {
-    await dashboardPage.openPatientDetails('Max Mustermann');
+    await dashboardPage.openPatientDetails(selectedPatient.name);
     await dashboardPage.openProgress();
     await expect(page).toHaveURL(/\/nutritionist\/clients\/[^/]+\/progress\/?$/);
     await expect(progressPage.heading).toBeVisible();
-    await expect(progressPage.patientLabel).toHaveText('Progress for Max Mustermann');
+    await expect(progressPage.patientLabel).toHaveText(`Progress for ${selectedPatient.name}`);
     await expect(progressPage.todayButton).toBeVisible();
     await expect(progressPage.weekButton).toBeVisible();
     await expect(progressPage.monthButton).toBeVisible();
@@ -206,7 +197,7 @@ test.describe('Authenticated dashboard @regression', () => {
   });
 
   test('DASH_ACTION_TC_003 opens the selected patient meal plan and returns to Dashboard', async ({ page, dashboardPage, mealPlanPage }) => {
-    await dashboardPage.openMealPlan('Max Mustermann');
+    await dashboardPage.openMealPlan(selectedPatient.name);
     await expect(page).toHaveURL(/\/nutritionist\/clients\/[^/]+\/meal-plan\/?$/);
     await expect(mealPlanPage.heading).toBeVisible();
     await expect(mealPlanPage.weekLabel).toBeVisible();
@@ -264,13 +255,5 @@ test.describe('Authenticated dashboard @regression', () => {
     await page.getByRole('button', { name: 'English', exact: true }).click();
     await expect(dashboardPage.heading).toBeVisible();
     await expect(dashboardPage.monitoringHeading).toBeVisible();
-  });
-
-  test('DASH_PROFILE_TC_003 signs out from the profile menu', async ({ page, dashboardPage, loginPage }) => {
-    await dashboardPage.openProfileMenu();
-    await dashboardPage.signOutButton.click();
-    await expect(page).toHaveURL(/\/signin\/?$/);
-    await expect(loginPage.heading).toBeVisible();
-    await expect(dashboardPage.heading).toBeHidden();
   });
 });

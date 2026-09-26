@@ -1,0 +1,27 @@
+{
+  "liveFixture": [
+    { "name": "Max Mustermann", "gender": "Unknown", "dietStyle": "All", "email": "s.reyer@dinnova.ch", "carbs": "0g", "protein": "0g", "fat": "0g", "calories": "0kcal" },
+    { "name": "Sophie", "gender": "Female", "dietStyle": "Vegan", "email": "sophie-reyer@t-online.de", "carbs": "20g", "protein": "135g", "fat": "168g", "calories": "2160kcal" },
+    { "name": "tue", "gender": "Male", "dietStyle": "All", "email": "tueqa@mailinator.com", "carbs": "30g", "protein": "0g", "fat": "0g", "calories": "0kcal" }
+  ],
+  "controlledFixtureB": [
+    { "name": "Patient Alpha", "uid": "KTEST-001", "gender": "Female", "dietStyle": "Vegetarian", "carbs": 0, "protein": 0, "fat": 0, "calories": 0 },
+    { "name": "Patient Beta", "uid": "KTEST-002", "gender": "Male", "dietStyle": "All", "carbs": 20, "protein": 40, "fat": 30, "calories": 1500 },
+    { "name": "Patient Gamma", "uid": "KTEST-003", "gender": "Unknown", "dietStyle": "Vegan", "carbs": 40, "protein": 80, "fat": 60, "calories": 2200 }
+  ],
+  "controlledFixtureCPatientNames": [
+    "Patient 001", "Patient 002", "Patient 003", "Patient 004", "Patient 005", "Patient 006", "Patient 007",
+    "Patient 008", "Patient 009", "Patient 010", "Patient 011", "Patient 012", "Patient 013", "Patient 014",
+    "Patient 015", "Patient 016", "Patient 017", "Patient 018", "Patient 019", "Patient 020", "Patient 021"
+  ],
+  "identityNamePrefix": "Auto Patient ",
+  "avatarFiles": { "jpeg": "qa-avatar.jpg", "png": "qa-avatar.png" },
+  "boundary": {
+    "blank": "",
+    "spaces": "   ",
+    "invalidEmailNoAt": "qa-patient.example.test",
+    "invalidEmailNoDomain": "qa-patient@",
+    "unicodeName": "Nguyễn Thị Ánh",
+    "traceNotePrefix": "Care note "
+  }
+}

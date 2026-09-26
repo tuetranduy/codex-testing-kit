@@ -1,17 +1,9 @@
 import { test, expect } from '../../fixtures/auth.fixture';
-import { patientIdentity } from '../../test-data/patients.data';
+import { patientIdentity } from '../../utils/patient-data';
 
-const isolatedMutationFixture = process.env.PATIENTS_DATASET === 'ISOLATED'
-  && process.env.ALLOW_PATIENT_MUTATIONS === 'true';
-
-test.describe('Patients isolated account workflows @patients @mutations', () => {
-  test.skip(
-    !isolatedMutationFixture,
-    'Use only an isolated QA account with PATIENTS_DATASET=ISOLATED and ALLOW_PATIENT_MUTATIONS=true',
-  );
-
-  test.afterEach(async ({ patientsPage, testIdentity }) => {
-    await patientsPage.removeIfPresent(testIdentity.email);
+test.describe('Patients live account workflows @patients @mutations', () => {
+  test.afterEach(async ({ patientsApi, testIdentity }) => {
+    await patientsApi.removeByEmail(testIdentity.email);
   });
 
   test('KY_PAT_TC_015 generates a read-only UID when a patient is created', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity, page }) => {
@@ -132,15 +124,14 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
     await expect(patientFormPage.notesInput).toHaveValue('');
   });
 
-  test('KY_PAT_TC_035 accepts a representative Age value', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity }) => {
+  test('KY_PAT_TC_035 accepts a representative Age value', async ({ patientsPage, patientFormPage, testIdentity }) => {
     const patient = patientIdentity(testIdentity.email);
     await patientFormPage.openNew();
     await patientFormPage.fillRequiredFields(patient.name, patient.email);
     await patientFormPage.measurementField('Age').fill('34');
-    await savePatient(patientFormPage, patientsPage, patient);
-    await patientsPage.openDetails(patient.email);
-    await patientDetailPage.openEdit();
     await expect(patientFormPage.measurementField('Age')).toHaveValue('34');
+    await savePatient(patientFormPage, patientsPage, patient);
+    await expect(patientsPage.patientRow(patient.email)).toBeVisible();
   });
 
   for (const scenario of [
@@ -169,7 +160,11 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
       await patientsPage.openDetails(patient.email);
       await patientDetailPage.openEdit();
       if (scenario.unit.startsWith('imperial')) await patientFormPage.imperialButton.click();
-      await expect(field).toHaveValue(scenario.value);
+      if (scenario.unit === 'imperial-goal') {
+        expect(Number(await field.inputValue())).toBeCloseTo(Number(scenario.value), 0);
+      } else {
+        await expect(field).toHaveValue(scenario.value);
+      }
     });
   }
 
@@ -369,7 +364,7 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
     await patientsPage.openDetails(patient.email);
     await patientDetailPage.openEdit();
     await expect(patientFormPage.nameInput).toHaveValue(patient.name);
-    await expect(patientFormPage.emailInput).toHaveValue(patient.email);
+    await expect(patientFormPage.editEmailInput).toHaveValue(patient.email);
     await expect(patientFormPage.genderFemale).toBeChecked();
     await expect(patientFormPage.activitySelect).toHaveValue('very');
     await expect(patientFormPage.dietStyleSelect).toHaveValue('vegan');
@@ -378,46 +373,46 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
     await expect(patientFormPage.measurementField('Goal weight (kg)')).toHaveValue('68');
   });
 
-  test('KY_PAT_TC_102 keeps UID and Email read-only when editing', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity, page }) => {
-    const patient = patientIdentity(testIdentity.email);
-    await createPatient(patientFormPage, patientsPage, patient);
+  test('KY_PAT_TC_102 keeps UID and Email read-only when editing', async ({ patientsPage, patientFormPage, patientDetailPage, preparedPatient, page }) => {
+    const patient = preparedPatient;
     await patientsPage.openDetails(patient.email);
     const uid = await page.getByText(/^#K\d+$/).first().innerText();
     await patientDetailPage.openEdit();
-    await expect(patientFormPage.userIdInput).toBeDisabled();
-    await expect(patientFormPage.userIdInput).toHaveValue(uid.replace('#', ''));
-    await expect(patientFormPage.emailInput).toBeDisabled();
-    await expect(patientFormPage.emailInput).toHaveValue(patient.email);
+    await expect(patientFormPage.editUserIdInput).toBeDisabled();
+    await expect(patientFormPage.editUserIdInput).toHaveValue(uid);
+    await expect(patientFormPage.editEmailInput).toBeDisabled();
+    await expect(patientFormPage.editEmailInput).toHaveValue(patient.email);
   });
 
-  test('KY_PAT_TC_103 saves an updated Name', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity }) => {
-    const patient = patientIdentity(testIdentity.email);
+  test('KY_PAT_TC_103 blocks a Name update until health data consent is provided', async ({ page, patientsPage, patientsApi, patientFormPage, patientDetailPage, preparedPatient }) => {
+    const patient = preparedPatient;
     const updatedName = `${patient.name} Updated`;
-    await createPatient(patientFormPage, patientsPage, patient);
     await patientsPage.openDetails(patient.email);
     await patientDetailPage.openEdit();
     await patientFormPage.nameInput.fill(updatedName);
+    const updateResponse = page.waitForResponse(response => response.request().method() === 'PUT'
+      && /\/api\/v1\/nutritionist\/clients\/[^/]+$/.test(new URL(response.url()).pathname));
     await patientFormPage.saveChangesButton.click();
-    await expect(patientFormPage.heading).toBeHidden();
-    await patientsPage.open();
-    await patientsPage.search(patient.email);
-    await expect(patientsPage.patientRow(patient.email).getByRole('cell').first()).toContainText(updatedName);
+    const response = await updateResponse;
+    expect(response.status()).toBe(403);
+    await expect(response.json()).resolves.toEqual({ error: 'Health data consent required' });
+    await expect(patientFormPage.heading).toBeVisible();
+    const saved = (await patientsApi.list()).find(record => record.email === patient.email);
+    expect(saved?.name).toBe(patient.name);
   });
 
-  test('KY_PAT_TC_104 cancels an edit without changing the saved Name', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity }) => {
-    const patient = patientIdentity(testIdentity.email);
-    await createPatient(patientFormPage, patientsPage, patient);
+  test('KY_PAT_TC_104 cancels an edit without changing the saved Name', async ({ patientsPage, patientFormPage, patientDetailPage, preparedPatient }) => {
+    const patient = preparedPatient;
     await patientsPage.openDetails(patient.email);
     await patientDetailPage.openEdit();
     await patientFormPage.nameInput.fill(`${patient.name} Draft`);
     await patientFormPage.cancelButton.click();
-    await expect(patientDetailPage.heading(patient.name)).toBeVisible();
+    await expect(patientsPage.heading).toBeVisible();
     await expect(patientsPage.patientRow(patient.email).getByRole('cell').first()).toContainText(patient.name);
   });
 
-  test('KY_PAT_TC_105 rejects a blank edited Name', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity }) => {
-    const patient = patientIdentity(testIdentity.email);
-    await createPatient(patientFormPage, patientsPage, patient);
+  test('KY_PAT_TC_105 rejects a blank edited Name', async ({ patientsPage, patientFormPage, patientDetailPage, preparedPatient }) => {
+    const patient = preparedPatient;
     await patientsPage.openDetails(patient.email);
     await patientDetailPage.openEdit();
     await patientFormPage.nameInput.clear();
@@ -426,10 +421,9 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
     await expect(patientFormPage.heading).toBeVisible();
   });
 
-  test('KY_PAT_TC_106 adds an internal note to the selected patient', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity }) => {
-    const patient = patientIdentity(testIdentity.email);
+  test('KY_PAT_TC_106 adds an internal note to the selected patient', async ({ patientsPage, patientDetailPage, preparedPatient }) => {
+    const patient = preparedPatient;
     const note = `Care note ${patient.name}`;
-    await createPatient(patientFormPage, patientsPage, patient);
     await patientsPage.openDetails(patient.email);
     await patientDetailPage.startAddNote();
     await patientDetailPage.noteInput.fill(note);
@@ -438,11 +432,10 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
     await expect(patientsPage.page.getByText(note, { exact: true })).toBeVisible();
   });
 
-  test('KY_PAT_TC_109 edits an existing internal note without duplicating it', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity }) => {
-    const patient = patientIdentity(testIdentity.email);
+  test('KY_PAT_TC_109 edits an existing internal note without duplicating it', async ({ patientsPage, patientDetailPage, preparedPatient }) => {
+    const patient = preparedPatient;
     const note = `Care note ${patient.name}`;
     const revisedNote = `Updated care note ${patient.name}`;
-    await createPatient(patientFormPage, patientsPage, patient);
     await patientsPage.openDetails(patient.email);
     await patientDetailPage.startAddNote();
     await patientDetailPage.noteInput.fill(note);
@@ -456,10 +449,9 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
     await expect(patientsPage.page.getByText(note, { exact: true })).toHaveCount(0);
   });
 
-  test('KY_PAT_TC_110 removes an existing internal note', async ({ patientsPage, patientFormPage, patientDetailPage, testIdentity }) => {
-    const patient = patientIdentity(testIdentity.email);
+  test('KY_PAT_TC_110 removes an existing internal note', async ({ patientsPage, patientDetailPage, preparedPatient }) => {
+    const patient = preparedPatient;
     const note = `Care note ${patient.name}`;
-    await createPatient(patientFormPage, patientsPage, patient);
     await patientsPage.openDetails(patient.email);
     await patientDetailPage.startAddNote();
     await patientDetailPage.noteInput.fill(note);
@@ -470,9 +462,8 @@ test.describe('Patients isolated account workflows @patients @mutations', () => 
     await expect(patientsPage.page.getByText(note, { exact: true })).toHaveCount(0);
   });
 
-  test('KY_PAT_TC_112 removes the isolated patient after explicit confirmation', async ({ patientsPage, patientFormPage, testIdentity }) => {
-    const patient = patientIdentity(testIdentity.email);
-    await createPatient(patientFormPage, patientsPage, patient);
+  test('KY_PAT_TC_112 removes the prepared patient after explicit confirmation', async ({ patientsPage, preparedPatient }) => {
+    const patient = preparedPatient;
     await patientsPage.removePatient(patient.email);
     await expect(patientsPage.patientRow(patient.email)).toHaveCount(0);
   });

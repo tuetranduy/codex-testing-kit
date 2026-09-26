@@ -1,0 +1,27 @@
+{
+  "datasetA": {
+    "summary": {
+      "week": { "subtitle": "Practice summary for this week", "trend": "+ 200 %" },
+      "month": { "subtitle": "Practice summary for this month", "trend": "+ 100 %" },
+      "year": { "subtitle": "Practice summary for this year", "trend": "+ 100 %" }
+    },
+    "patients": [
+      { "name": "Max Mustermann", "gender": "Unknown", "adherence": "0%", "carbohydrates": "0g", "protein": "0g", "fat": "0g", "calories": "0kcal", "lastLogged": "Never" },
+      { "name": "Sophie", "gender": "Female", "adherence": "0%", "carbohydrates": "20g", "protein": "135g", "fat": "168g", "calories": "2160kcal", "lastLogged": "Never" },
+      { "name": "tue", "gender": "Male", "adherence": "0%", "carbohydrates": "30g", "protein": "0g", "fat": "0g", "calories": "0kcal", "lastLogged": "Never" }
+    ],
+    "headers": ["Full Name", "Gender", "Adherence", "Carbohydrates", "Protein", "Fat", "Cal", "Last logged", "Action"]
+  },
+  "datasetB": {
+    "patients": [
+      { "name": "Patient Alpha", "uid": "KTEST-001", "gender": "Female", "adherence": "0%", "carbohydrates": "0g", "protein": "0g", "fat": "0g", "calories": "0kcal", "lastLogged": "Never" },
+      { "name": "Patient Beta", "uid": "KTEST-002", "gender": "Male", "adherence": "50%", "carbohydrates": "20g", "protein": "40g", "fat": "30g", "calories": "1500kcal", "lastLogged": "Sep 23, 2026" },
+      { "name": "Patient Gamma", "uid": "KTEST-003", "gender": "Unknown", "adherence": "100%", "carbohydrates": "40g", "protein": "80g", "fat": "60g", "calories": "2200kcal", "lastLogged": "Sep 24, 2026" }
+    ]
+  },
+  "datasetCPatientNames": [
+    "Patient 001", "Patient 002", "Patient 003", "Patient 004", "Patient 005", "Patient 006", "Patient 007",
+    "Patient 008", "Patient 009", "Patient 010", "Patient 011", "Patient 012", "Patient 013", "Patient 014",
+    "Patient 015", "Patient 016", "Patient 017", "Patient 018", "Patient 019", "Patient 020", "Patient 021"
+  ]
+}

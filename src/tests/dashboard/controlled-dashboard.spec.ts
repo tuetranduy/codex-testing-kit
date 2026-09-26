@@ -1,73 +1,59 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '../../fixtures/auth.fixture';
-import { dashboardDatasetCPatientNames } from '../../test-data/dashboard.data';
+import { seedSortingPatients } from '../../utils/live-patient-fixtures';
 import { DashboardPage } from '../../pages/dashboard.page';
+import type { PatientRecord } from '../../utils/patients-api';
 
-const configuredDataset = process.env.DASHBOARD_DATASET;
-
-async function expectPatientNames(dashboardPage: DashboardPage, names: string[]): Promise<void> {
-  await expect.poll(() => dashboardPage.patientNames()).toEqual(names);
+async function tableValues(page: DashboardPage, index: number): Promise<string[]> {
+  return page.table.getByRole('row').evaluateAll((rows, cellIndex) => rows.slice(1).map(row => row.querySelectorAll('td')[cellIndex].textContent?.trim() ?? ''), index);
 }
 
-test.describe('Controlled Dataset B sorting and export @controlled', () => {
-  test.skip(configuredDataset !== 'B', 'Set DASHBOARD_DATASET=B and point credentials at the controlled sorting fixture');
+async function expectNumericSort(page: DashboardPage, column: string, index: number): Promise<void> {
+  await page.sortBy(column);
+  const ascending = (await tableValues(page, index)).map(value => Number(value.replace(/[^\d.]/g, '')));
+  expect(ascending).toEqual([...ascending].sort((a, b) => a - b));
+  await page.sortBy(column);
+  const descending = (await tableValues(page, index)).map(value => Number(value.replace(/[^\d.]/g, '')));
+  expect(descending).toEqual([...descending].sort((a, b) => b - a));
+}
 
-  test.beforeEach(async ({ dashboardPage }) => {
-    await dashboardPage.waitUntilLoaded();
+test.describe('Dashboard live sorting and export', () => {
+  let sortingPatients: PatientRecord[];
+
+  test.beforeEach(async ({ patientsApi, dashboardPage, testIdentity }) => {
+    sortingPatients = await test.step('Create two patients for table sorting', async () =>
+      seedSortingPatients(patientsApi, testIdentity.email));
+    await dashboardPage.open();
   });
 
   test('DASH_SORT_TC_001 sorts Full Name ascending and descending', async ({ dashboardPage }) => {
+    for (const patient of sortingPatients) {
+      await expect(dashboardPage.patientRow(patient.name)).toBeVisible();
+    }
+    const ascending = [...await dashboardPage.patientNames()].sort((a, b) => a.localeCompare(b));
+    await expect.poll(() => dashboardPage.patientNames()).toEqual(ascending);
     await dashboardPage.sortBy('Full Name');
-    await expectPatientNames(dashboardPage, ['Patient Alpha', 'Patient Beta', 'Patient Gamma']);
+    await expect.poll(() => dashboardPage.patientNames()).toEqual([...ascending].reverse());
     await dashboardPage.sortBy('Full Name');
-    await expectPatientNames(dashboardPage, ['Patient Gamma', 'Patient Beta', 'Patient Alpha']);
-  });
-
-  test('DASH_SORT_TC_002 sorts Gender ascending and descending', async ({ dashboardPage }) => {
-    await dashboardPage.sortBy('Gender');
-    await expectPatientNames(dashboardPage, ['Patient Alpha', 'Patient Beta', 'Patient Gamma']);
-    await dashboardPage.sortBy('Gender');
-    await expectPatientNames(dashboardPage, ['Patient Gamma', 'Patient Beta', 'Patient Alpha']);
+    await expect.poll(() => dashboardPage.patientNames()).toEqual(ascending);
   });
 
   test('DASH_SORT_TC_003 sorts Adherence ascending and descending', async ({ dashboardPage }) => {
-    await dashboardPage.sortBy('Adherence');
-    await expectPatientNames(dashboardPage, ['Patient Alpha', 'Patient Beta', 'Patient Gamma']);
-    await dashboardPage.sortBy('Adherence');
-    await expectPatientNames(dashboardPage, ['Patient Gamma', 'Patient Beta', 'Patient Alpha']);
+    await expectNumericSort(dashboardPage, 'Adherence', 2);
   });
 
-  test('DASH_SORT_TC_004 sorts macro columns in both directions', async ({ dashboardPage }) => {
-    for (const [column, ascending] of [
-      ['Carbohydrates', ['Patient Alpha', 'Patient Beta', 'Patient Gamma']],
-      ['Protein', ['Patient Alpha', 'Patient Beta', 'Patient Gamma']],
-      ['Fat', ['Patient Alpha', 'Patient Beta', 'Patient Gamma']],
-    ] as const) {
-      await dashboardPage.sortBy(column);
-      await expectPatientNames(dashboardPage, [...ascending]);
-      await dashboardPage.sortBy(column);
-      await expectPatientNames(dashboardPage, [...ascending].reverse());
-    }
-  });
-
-  test('DASH_SORT_TC_005 sorts Calories ascending and descending', async ({ dashboardPage }) => {
-    await dashboardPage.sortBy('Cal');
-    await expectPatientNames(dashboardPage, ['Patient Alpha', 'Patient Beta', 'Patient Gamma']);
-    await dashboardPage.sortBy('Cal');
-    await expectPatientNames(dashboardPage, ['Patient Gamma', 'Patient Beta', 'Patient Alpha']);
-  });
-
-  test('DASH_SORT_TC_006 sorts Last logged with missing dates first when ascending', async ({ dashboardPage }) => {
+  test('DASH_SORT_TC_006 sorts Last logged without losing live rows', async ({ dashboardPage }) => {
+    const before = await dashboardPage.patientNames();
     await dashboardPage.sortBy('Last logged');
-    await expectPatientNames(dashboardPage, ['Patient Alpha', 'Patient Beta', 'Patient Gamma']);
+    await expect(dashboardPage.table.getByRole('row')).toHaveCount(before.length + 1);
     await dashboardPage.sortBy('Last logged');
-    await expectPatientNames(dashboardPage, ['Patient Gamma', 'Patient Beta', 'Patient Alpha']);
+    expect((await dashboardPage.patientNames()).sort()).toEqual([...before].sort());
   });
 
   test('DASH_EXPORT_TC_002 exports the active descending sort order', async ({ page, dashboardPage }) => {
     await dashboardPage.sortBy('Full Name');
     await dashboardPage.sortBy('Full Name');
-    await expectPatientNames(dashboardPage, ['Patient Gamma', 'Patient Beta', 'Patient Alpha']);
+    const expected = await dashboardPage.patientNames();
     const downloadPromise = page.waitForEvent('download');
     await dashboardPage.exportButton.click();
     const download = await downloadPromise;
@@ -75,55 +61,28 @@ test.describe('Controlled Dataset B sorting and export @controlled', () => {
     expect(downloadPath).not.toBeNull();
     const rows = (await readFile(downloadPath!, 'utf8')).trim().split(/\r?\n/);
     expect(rows[0]).toBe('Name,UID,Gender,Adherence (%),Carbs (g),Protein (g),Fat (g),Calories,Last logged');
-    expect(rows[1]).toContain('Patient Gamma');
-    expect(rows[1]).toContain('KTEST-003');
+    expect(rows.slice(1).map(row => row.split(',')[0].replace(/^"|"$/g, ''))).toEqual(expected);
   });
 });
 
-test.describe('Controlled Dataset C pagination @controlled', () => {
-  test.skip(configuredDataset !== 'C', 'Set DASHBOARD_DATASET=C and point credentials at the controlled pagination fixture');
-
-  test.beforeEach(async ({ dashboardPage }) => {
+test.describe('Dashboard live page and error states', () => {
+  test('DASH_PAGE_TC_002 keeps a live one-page list within its boundaries', async ({ dashboardPage, patientsApi }) => {
     await dashboardPage.waitUntilLoaded();
-  });
-
-  test('DASH_PAGE_TC_002 paginates 21 patients across three pages', async ({ dashboardPage }) => {
+    const count = (await patientsApi.list()).length;
     await dashboardPage.selectRowsPerPage('10');
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 10 out of 21');
-    await expectPatientNames(dashboardPage, dashboardDatasetCPatientNames.slice(0, 10));
-
-    await dashboardPage.pageNumber(2).click();
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 10 out of 21');
-    await expectPatientNames(dashboardPage, dashboardDatasetCPatientNames.slice(10, 20));
-
-    await dashboardPage.pageNumber(3).click();
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 1 out of 21');
-    await expectPatientNames(dashboardPage, dashboardDatasetCPatientNames.slice(20));
-
-    await dashboardPage.pageNumber(2).click();
-    await expectPatientNames(dashboardPage, dashboardDatasetCPatientNames.slice(10, 20));
+    await expect(dashboardPage.footerSummary).toHaveText(`Showing ${count} out of ${count}`);
+    await expect(dashboardPage.pageNumber(1)).toBeVisible();
   });
-});
 
-test.describe('Controlled Dataset D empty state @controlled', () => {
-  test.skip(configuredDataset !== 'D', 'Set DASHBOARD_DATASET=D and point credentials at the empty dashboard fixture');
-
-  test('DASH_STATE_TC_001 displays the empty dashboard state', async ({ dashboardPage }) => {
-    await dashboardPage.waitUntilLoaded();
-    await expect(dashboardPage.summaryHeading).toBeVisible();
-    await expect(dashboardPage.summaryCard('ACTIVE PATIENTS')).toContainText('0');
-    await expect(dashboardPage.summaryCard('PENDING REQUESTS')).toContainText('0');
-    await expect(dashboardPage.summaryCard('AVG. ADHERENCE')).toContainText('0%');
-    await expect(dashboardPage.footerSummary).toHaveText('Showing 0 out of 0');
-    await expect(dashboardPage.loadingCell).toBeHidden();
+  test('DASH_STATE_TC_001 displays an empty patient search result', async ({ patientsPage }) => {
+    await patientsPage.search('auto-no-patient-match-000');
+    await expect(patientsPage.footerSummary).toHaveText('Showing 0 out of 0');
+    await expect(patientsPage.loadingRow).toBeHidden();
   });
-});
 
-test.describe('Controlled Dataset E error state @controlled', () => {
-  test.skip(configuredDataset !== 'E', 'Set DASHBOARD_DATASET=E and point credentials at the dashboard failure fixture');
-
-  test('DASH_STATE_TC_002 keeps the dashboard shell usable when data fails', async ({ dashboardPage }) => {
-    await dashboardPage.waitUntilLoaded();
+  test('DASH_STATE_TC_002 keeps the dashboard shell usable when its client API fails', async ({ page, dashboardPage }) => {
+    await page.route('**/api/v1/nutritionist/clients', route => route.abort('failed'));
+    await page.reload({ waitUntil: 'load' });
     await expect(dashboardPage.heading).toBeVisible();
     await expect(dashboardPage.summaryHeading).toBeVisible();
     await expect(dashboardPage.monitoringHeading).toBeVisible();

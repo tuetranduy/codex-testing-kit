@@ -6,6 +6,8 @@ export class PatientFormPage extends BasePage {
   readonly nameInput: Locator;
   readonly emailInput: Locator;
   readonly userIdInput: Locator;
+  readonly editUserIdInput: Locator;
+  readonly editEmailInput: Locator;
   readonly emailControl: Locator;
   readonly genderMale: Locator;
   readonly genderFemale: Locator;
@@ -32,6 +34,8 @@ export class PatientFormPage extends BasePage {
     this.nameInput = page.getByPlaceholder('Full Name', { exact: true });
     this.emailInput = page.getByPlaceholder('Email', { exact: true });
     this.userIdInput = page.getByPlaceholder('Auto-generated', { exact: true });
+    this.editUserIdInput = page.getByText('User ID', { exact: true }).locator('..').getByRole('textbox');
+    this.editEmailInput = page.getByText('Email', { exact: true }).locator('..').getByRole('textbox');
     this.emailControl = page.locator('input[type="email"]');
     this.genderMale = page.getByRole('radio', { name: 'Male', exact: true });
     this.genderFemale = page.getByRole('radio', { name: 'Female', exact: true });
