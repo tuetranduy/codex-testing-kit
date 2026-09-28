@@ -21,7 +21,7 @@ export class MealPlanPage extends BasePage {
     this.saveButton = page.getByRole('button', { name: 'Save', exact: true });
     this.previousWeekButton = page.getByRole('button', { name: 'Previous week', exact: true });
     this.nextWeekButton = page.getByRole('button', { name: 'Next week', exact: true });
-    this.weekLabel = page.getByText(/^[A-Z][a-z]{2} \d{2}, \d{4} - [A-Z][a-z]{2} \d{2}, \d{4}$/);
+    this.weekLabel = page.getByText(/^[A-Z][a-z]{2} \d{1,2}, \d{4} - [A-Z][a-z]{2} \d{1,2}, \d{4}$/);
     this.chartViewButton = page.getByRole('button', { name: 'Chart View', exact: true });
     this.addMealSlotButton = page.getByRole('button', { name: 'Add Meal Slot', exact: true });
     this.exportButton = page.getByRole('button', { name: 'Export', exact: true });

@@ -9,6 +9,7 @@ export class PatientsPage extends BasePage {
   readonly dietStyleFilterButton: Locator;
   readonly genderFilterButton: Locator;
   readonly newPatientButton: Locator;
+  readonly sendEmailButton: Locator;
   readonly rowsPerPage: Locator;
   readonly footerSummary: Locator;
   readonly loadingRow: Locator;
@@ -25,6 +26,7 @@ export class PatientsPage extends BasePage {
     this.dietStyleFilterButton = this.filterToolbar.getByRole('button', { name: /^Diet Style(?: \(\d+\))?$/ });
     this.genderFilterButton = this.filterToolbar.getByRole('button', { name: /^Gender(?: \(\d+\))?$/ });
     this.newPatientButton = page.getByRole('button', { name: 'New Patient', exact: true });
+    this.sendEmailButton = page.getByRole('button', { name: 'Send email', exact: true });
     this.rowsPerPage = page.getByRole('combobox').first();
     this.footerSummary = page.getByText(/^Showing \d+ out of \d+$/);
     this.loadingRow = page.getByRole('row', { name: 'Loading...', exact: true });
@@ -140,6 +142,11 @@ export class PatientsPage extends BasePage {
 
   async openRowActions(nameOrEmail: string): Promise<void> {
     await this.rowActionsButton(nameOrEmail).click();
+  }
+
+  async openSendEmail(nameOrEmail: string): Promise<void> {
+    await this.openRowActions(nameOrEmail);
+    await this.sendEmailButton.click();
   }
 
   async cancelRemoval(nameOrEmail: string): Promise<void> {

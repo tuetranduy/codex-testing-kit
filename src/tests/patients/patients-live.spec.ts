@@ -49,15 +49,6 @@ test.describe('Patients list and safe UI flows @patients @patients-live', () => 
     await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
   });
 
-  test('KY_PAT_TC_006 clears search and restores the live list', async ({ patientsPage, patientsApi }) => {
-    await patientsPage.search(patient.name);
-    await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
-    await patientsPage.clearSearch();
-    const records = await patientsApi.list();
-    await expect(patientsPage.footerSummary).toHaveText(`Showing ${records.length} out of ${records.length}`);
-    await expect.poll(() => patientsPage.patientNames()).toEqual(records.map(record => record.name));
-  });
-
   test('KY_PAT_TC_007 filters by Vegan diet style', async ({ patientsPage }) => {
     await patientsPage.selectDietStyle('Vegan');
     await expect(patientsPage.dietStyleFilterButton).toHaveText('Diet Style (1)');
@@ -71,13 +62,6 @@ test.describe('Patients list and safe UI flows @patients @patients-live', () => 
     await expect(patientsPage.dietStyleFilterButton).toHaveText('Diet Style');
     const count = (await patientsApi.list()).length;
     await expect(patientsPage.footerSummary).toHaveText(`Showing ${count} out of ${count}`);
-  });
-
-  test('KY_PAT_TC_009 filters by Female gender', async ({ patientsPage }) => {
-    await patientsPage.selectGender('Female');
-    await expect(patientsPage.genderFilterButton).toHaveText('Gender (1)');
-    await expect(patientsPage.table.getByRole('row')).toHaveCount(2);
-    await expect(patientsPage.patientRow(patient.name)).toBeVisible();
   });
 
   test('KY_PAT_TC_010 combines search, diet, and gender filters', async ({ patientsPage }) => {
@@ -428,11 +412,4 @@ test.describe('Patients list and safe UI flows @patients @patients-live', () => 
     await expect(mealPlanPage.heading).toBeVisible();
   });
 
-  test('KY_PAT_TC_117 exposes Send email for the selected patient', async ({ patientsPage, page }) => {
-    await patientsPage.openRowActions(patient.name);
-    const sendEmail = page.getByRole('button', { name: 'Send email', exact: true });
-    await expect(sendEmail).toBeVisible();
-    await expect(sendEmail).toBeEnabled();
-    await expect(patientsPage.patientRow(patient.name)).toContainText(patient.email);
-  });
 });

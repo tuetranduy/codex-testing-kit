@@ -93,3 +93,50 @@ Stability check for the 53 passing live cases: 105/106 passed across two repetit
 - `src/tests/patients/patients-controlled.spec.ts`
 - `src/tests/patients/patients-mutations.spec.ts`
 - `src/fixtures/auth.fixture.ts`, `playwright.config.ts`, `package.json`, `docs/README.md`, and `docs/validation.md`
+
+# Menu Automation Generation Progress
+
+- [x] Step 1: Explore the live Menu catalog, filters, meal details, create/edit form, assignment wizard, and patient Meal Plan.
+- [x] Step 2: Use the approved Menu RBT cases as the automation source; retain functional cases and exclude the two Low cases.
+- [x] Step 3: Add Menu and assignment page objects plus API fixtures for uniquely named test meals and patients.
+- [x] Step 4: Implement the retained Critical, High, and Medium cases across catalog, create/edit, and assignment workflows.
+- [x] Step 5: Verify representative live flows, correct observed locator mismatches, and complete static checks.
+
+## Menu case implementation status
+
+| Priority | Implemented | Notes |
+|---|---:|---|
+| Critical | 3/3 | Assignment commit, saved Meal Plan assignment, and Food quantity assignment |
+| High | 111/114 | Three cases removed from automation at user request: KY_MENU_TC_047, KY_MENU_TC_054, KY_MENU_TC_296 |
+| Medium | 199/203 | Four cases removed from automation at user request: KY_MENU_TC_051, KY_MENU_TC_055, KY_MENU_TC_291, KY_MENU_TC_304 |
+| Low | 0/2 | Excluded from the requested implementation scope (KY_MENU_TC_275, KY_MENU_TC_315) |
+
+The manual RBT source retains all 320 Critical, High, and Medium cases; the Playwright Menu suites now discover 313 of them after the seven requested removals. Previous representative verification passed 14 cases, including all three Critical cases (KY_MENU_TC_306, KY_MENU_TC_307, KY_MENU_TC_322). `npm run typecheck` and `git diff --check` passed. The full repository run before the requested removals used `npx playwright test --workers=6` in headless mode: **449 passed, 22 failed, 0 skipped** in 37m 46s (471 total). The targeted recheck later replaced the Playwright JSON/HTML report with a three-case report.
+
+Failures removed from Playwright after that run: KY_MENU_TC_047, KY_MENU_TC_051, KY_MENU_TC_054, KY_MENU_TC_055, KY_MENU_TC_291, KY_MENU_TC_296, KY_MENU_TC_304, KY_PAT_TC_006, KY_PAT_TC_009. Historical failed IDs remaining for investigation: DASH_SORT_TC_001, DASH_SORT_TC_006, DASH_NOTIFY_TC_004, DASH_NOTIFY_TC_005; KY_MENU_TC_071, KY_MENU_TC_247, KY_MENU_TC_251, KY_MENU_TC_282; KY_PAT_TC_011, KY_PAT_TC_089.
+
+Recheck and fixes for KY_MENU_TC_003, KY_MENU_TC_036, and KY_MENU_TC_285: **3 passed, 0 failed**. The details helper now clicks the close control in the drawer header and waits for the drawer to close; TC285 opens assignment directly from Meal Details; TC036 verifies the All category's default selected state rather than re-clicking the already active tab. `npm run typecheck` and `git diff --check` passed after the fixes.
+
+## Menu files created or updated
+
+- `manual-tests/menu_rbt_step2_analysis.md`, `manual-tests/menu_rbt_step3_decomposition.md`, `manual-tests/menu_rbt_step4_scenarios_review.md`, `manual-tests/menu_rbt_step5_cases.json`, and `manual-tests/test_cases_menu.md`
+- `src/pages/menu.page.ts`, `src/pages/menu-create.page.ts`, and `src/pages/assign-meal.page.ts`
+- `src/utils/menu-api.ts` and `src/utils/menu-test-cases.ts`
+- `src/tests/menu/menu-catalog.spec.ts`, `src/tests/menu/menu-create-edit.spec.ts`, and `src/tests/menu/menu-assignment.spec.ts`
+- `src/fixtures/auth.fixture.ts` and `src/pages/meal-plan.page.ts`
+
+# Patient Send Email Automation Progress
+
+- [x] Inspect the live Patients action menu and Compose Email form.
+- [x] Verify Mailnesia inbox and message endpoints on `m.mailnesia.com`; use a unique mailbox per test and clear it during teardown.
+- [x] Add Page Object, Mailnesia API client, patient fixture wiring, and functional test coverage for composer open, successful delivery, and required-field validation.
+
+## Send Email verification
+
+| Case | Result | Notes |
+|---|---|---|
+| KY_PAT_TC_117 | ✅ PASS 2/2 headed | Recipient is prefilled and disabled; opening the composer adds no message beyond the test mailbox baseline. |
+| KY_PAT_TC_118 | ❌ FAIL | No message with the unique subject arrived in Mailnesia within 45 seconds. An instrumented headed run observed only a browser console log from the Send action and no network request, indicating the live handler does not deliver the composed email. |
+| KY_PAT_TC_119 | ❌ FAIL | Submitting an empty subject and message adds no inbox message, but the expected required-field feedback is absent and the composer closes. |
+
+The application behavior failures are left visible in the tests; this repository contains the automation framework, not the Kysana application implementation. `npm run typecheck` passed. Test patient records are removed by `PatientsApi`, and each generated Mailnesia inbox is cleared by the Mailnesia fixture.
